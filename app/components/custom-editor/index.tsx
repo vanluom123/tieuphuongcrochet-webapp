@@ -1,11 +1,41 @@
+"use client";
+
 import { CKEditor } from "@ckeditor/ckeditor5-react";
-import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import type { EventInfo } from "@ckeditor/ckeditor5-utils";
-import type { Editor } from "@ckeditor/ckeditor5-core";
+import {
+  Autoformat,
+  BlockQuote,
+  Bold,
+  ClassicEditor,
+  Code,
+  CodeBlock,
+  Essentials,
+  Heading,
+  HorizontalLine,
+  Image,
+  ImageCaption,
+  ImageResize,
+  ImageStyle,
+  ImageToolbar,
+  ImageUpload,
+  Indent,
+  Italic,
+  Link,
+  List,
+  MediaEmbed,
+  Paragraph,
+  PasteFromMarkdownExperimental,
+  PasteFromOffice,
+  Strikethrough,
+  Table,
+  TableToolbar,
+  TodoList,
+  type EventInfo,
+} from "ckeditor5";
+import "ckeditor5/ckeditor5.css";
 import { MyCustomUploadAdapterPluginWithMeta } from "./MyUploadAdapter";
 
 interface EditorProps {
-  onBlur?: (event: EventInfo, editor: Editor) => void;
+  onBlur?: (event: EventInfo, editor: ClassicEditor) => void;
   placeholder?: string;
   initialData?: string;
   page: string;
@@ -24,12 +54,76 @@ const CustomEditor = ({
       editor={ClassicEditor}
       data={initialData}
       config={{
+        plugins: [
+          Essentials,
+          Paragraph,
+          Heading,
+          Bold,
+          Italic,
+          Strikethrough,
+          Code,
+          CodeBlock,
+          Link,
+          List,
+          TodoList,
+          BlockQuote,
+          Table,
+          TableToolbar,
+          Image,
+          ImageCaption,
+          ImageStyle,
+          ImageToolbar,
+          ImageUpload,
+          ImageResize,
+          MediaEmbed,
+          HorizontalLine,
+          Autoformat,
+          Indent,
+          PasteFromOffice,
+          PasteFromMarkdownExperimental,
+        ],
         extraPlugins: [
           MyCustomUploadAdapterPluginWithMeta({
             page,
             category,
           }),
         ],
+        toolbar: [
+          "undo",
+          "redo",
+          "|",
+          "heading",
+          "|",
+          "bold",
+          "italic",
+          "strikethrough",
+          "code",
+          "|",
+          "link",
+          "uploadImage",
+          "mediaEmbed",
+          "insertTable",
+          "blockQuote",
+          "codeBlock",
+          "horizontalLine",
+          "|",
+          "bulletedList",
+          "numberedList",
+          "todoList",
+          "outdent",
+          "indent",
+        ],
+        image: {
+          toolbar: [
+            "imageTextAlternative",
+            "imageStyle:inline",
+            "imageStyle:block",
+            "imageStyle:side",
+          ],
+        },
+        table: {
+          contentToolbar: ["tableColumn", "tableRow", "mergeTableCells"],
+        },
         placeholder: placeholder || "Enter the text",
         mediaEmbed: {
           previewsInData: true,
