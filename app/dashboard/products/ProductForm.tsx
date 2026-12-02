@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Button, Col, Flex, Form, Input, InputNumber, Row, Space, Spin, Switch, TreeSelect } from "antd";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 
 import { Category, ResponseData, FileUpload, Product } from "@/app/lib/definitions";
 import { CURRENCY_LIST, ROUTE_PATH } from "@/app/lib/constant";
@@ -10,9 +11,12 @@ import UploadFiles from "@/app/components/upload-files";
 import {createUpdateProduct, fetchProductDetail} from "@/app/lib/service/productService";
 import Select from "antd/es/select";
 import type { DataNode } from "rc-tree-select/lib/interface";
-import CustomEditor from "@/app/components/custom-editor";
 import { uploadMultipleImagesToServer } from "@/app/lib/utils";
 import { notification } from "@/app/lib/notify";
+
+const CustomEditor = dynamic(() => import("@/app/components/custom-editor"), {
+    ssr: false,
+});
 
 interface ProductFormProps {
     params?: {
