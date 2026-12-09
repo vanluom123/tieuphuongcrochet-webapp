@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PlusOutlined } from '@ant-design/icons'
 import { FloatButton } from 'antd'
@@ -36,6 +36,9 @@ const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
 
   // Use session to track user changes
   const { data: session, status: sessionStatus } = useSession()
+  const hasHydratedRef = useRef(false)
+  const lastUserIdRef = useRef<string | undefined>(undefined)
+  const lastParamsRef = useRef(memoizedParams)
 
   // Helper function để load patterns
   const loadPatterns = useCallback(async (fetchParams: typeof params) => {
@@ -114,37 +117,51 @@ const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
   }, [memoizedParams, loadPatterns])
 
   useEffect(() => {
-    // Delay fetch until session is determined (authenticated or unauthenticated)
+    // Delay until session settles; skip the initial hydration fetch since SSR already provided initialData
     if (sessionStatus === 'loading') {
       return
     }
 
+    const currentUserId = session?.user?.id
+    if (!hasHydratedRef.current) {
+      hasHydratedRef.current = true
+      lastUserIdRef.current = currentUserId
+      lastParamsRef.current = memoizedParams
+      return
+    }
+
+    if (lastUserIdRef.current === currentUserId && lastParamsRef.current === memoizedParams) {
+      return
+    }
+    lastUserIdRef.current = currentUserId
+    lastParamsRef.current = memoizedParams
+
+    let cancelled = false
     const loadData = async () => {
       setState((prev) => ({ ...prev, loading: true }))
       try {
         const response = await loadPatterns(memoizedParams)
         if (!response) throw new Error('No response from server')
-
-        setState({
-          loading: false,
-          data: response.data || [],
-          totalRecord: response.totalRecords || 0,
-        })
+        if (!cancelled) {
+          setState({
+            loading: false,
+            data: response.data || [],
+            totalRecord: response.totalRecords || 0,
+          })
+        }
       } catch (error) {
         console.error('Error fetching free patterns:', error)
-        setState({ loading: false, data: [], totalRecord: 0 })
+        if (!cancelled) {
+          setState({ loading: false, data: [], totalRecord: 0 })
+        }
       }
     }
 
     loadData()
-  }, [
-    memoizedParams,
-    initialData,
-    session?.user?.id,
-    session?.user?.accessToken,
-    sessionStatus,
-    loadPatterns,
-  ])
+    return () => {
+      cancelled = true
+    }
+  }, [memoizedParams, session?.user?.id, sessionStatus, loadPatterns])
 
   const onAddPattern = useCallback(async () => {
     await getValidAccessToken()

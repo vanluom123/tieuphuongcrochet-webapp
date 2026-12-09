@@ -1,10 +1,9 @@
-import { getTranslations } from "next-intl/server";
-import Home from "./components/home/Home";
-import { fetchHomeData } from "@/app/lib/services/homeService";
-import "./ui/home.scss";
-import StructuredData, {
-  createWebPageSchema,
-} from "./components/StructureData";
+import { getTranslations } from 'next-intl/server'
+
+import Home from '@/app/components/home/Home'
+import StructuredData, { createWebPageSchema } from '@/app/components/StructureData'
+import { fetchHomeData } from '@/app/lib/services/homeService'
+import '@/app/ui/home.scss'
 
 export async function generateMetadata() {
   const t = await getTranslations("App");

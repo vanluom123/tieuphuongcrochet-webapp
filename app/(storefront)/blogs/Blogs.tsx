@@ -1,7 +1,7 @@
 'use client'
 import {Alert, Flex} from "antd";
 import {useRouter} from "next/navigation";
-import {useEffect, useState, useCallback} from "react";
+import { useEffect, useRef, useState, useCallback } from 'react'
 import {useTranslations} from "next-intl";
 
 import ViewTable from '@/app/components/view-table';
@@ -19,6 +19,7 @@ const Blogs = ({initialData, blogCategories}: BlogsProps) => {
 
     const [state, setState] = useState(initialData);
     const [params, setParams] = useState(initialListParams);
+    const isInitialMount = useRef(true);
 
     const t = useTranslations("Blog");
     const router = useRouter();
@@ -33,13 +34,28 @@ const Blogs = ({initialData, blogCategories}: BlogsProps) => {
     }
 
     useEffect(() => {
-        setState(prevState => ({...prevState, loading: true}));
-        fetchBlogs(params)
-            .then(({data, totalRecords}) => {
-                setState(prevState => ({...prevState, data, totalRecord: totalRecords}));
-            }).finally(() => {
-            setState(prevState => ({...prevState, loading: false}));
-        });
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            return;
+        }
+        let cancelled = false;
+        const load = async () => {
+            setState(prevState => ({...prevState, loading: true}));
+            try {
+                const {data, totalRecords} = await fetchBlogs(params);
+                if (!cancelled) {
+                    setState(prevState => ({...prevState, data, totalRecord: totalRecords}));
+                }
+            } finally {
+                if (!cancelled) {
+                    setState(prevState => ({...prevState, loading: false}));
+                }
+            }
+        };
+        load();
+        return () => {
+            cancelled = true;
+        };
     }, [params]);
 
     const onSearchPosts = (value: string) => {

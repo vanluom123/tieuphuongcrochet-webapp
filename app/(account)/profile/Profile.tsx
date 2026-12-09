@@ -15,15 +15,15 @@ import { notification } from '@/app/lib/notify';
 import SingleUpload from '@/app/components/upload-files/SingleUpload';
 import PremiumCrown from '@/app/components/premium/PremiumCrown';
 import { GENDER, USER_ROLES } from '@/app/lib/constants';
-import UserInfo from '../../components/profile/UserInfo';
-import defaultUser from '../../../public/default-user.png';
-import defaultBackground from '../../../public/default-background.jpg';
-import '../../ui/components/profile.scss';
+import UserInfo from '@/app/components/profile/UserInfo';
+import defaultUser from '@/public/default-user.png';
+import defaultBackground from '@/public/default-background.jpg';
+import '@/app/ui/components/profile.scss';
 import Collections from "@/app/components/profile/Collections";
 
-const FreePatterns = dynamic(() => import('../../components/profile/FreePatterns'), { ssr: false });
-const LikedPatterns = dynamic(() => import('../../components/profile/LikedPatterns'), { ssr: false });
-const ChangePassword = dynamic(() => import('../../components/profile/ChangePassword'), { ssr: false });
+const FreePatterns = dynamic(() => import('@/app/components/profile/FreePatterns'), { ssr: false });
+const LikedPatterns = dynamic(() => import('@/app/components/profile/LikedPatterns'), { ssr: false });
+const ChangePassword = dynamic(() => import('@/app/components/profile/ChangePassword'), { ssr: false });
 
 interface ProfileDetailProps {
     params: {

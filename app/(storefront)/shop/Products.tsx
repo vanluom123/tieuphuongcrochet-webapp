@@ -1,5 +1,5 @@
 'use client'
-import {useEffect, useState, useCallback} from "react";
+import { useEffect, useRef, useState } from 'react'
 import {useRouter} from "next/navigation";
 import HeaderPart from '@/app/components/header-part';
 import {ALL_ITEM, ROUTE_PATH} from '@/app/lib/constants';
@@ -17,6 +17,7 @@ interface ProductsProps {
 const Products = ({initialData, categories}: ProductsProps) => {
     const [state, setState] = useState(initialData);
     const [params, setParams] = useState(initialListParams);
+    const isInitialMount = useRef(true);
 
     const router = useRouter();
 
@@ -30,13 +31,28 @@ const Products = ({initialData, categories}: ProductsProps) => {
     }
 
     useEffect(() => {
-        setState(prevState => ({...prevState, loading: true}));
-        fetchProducts(params)
-            .then(({data, totalRecords}) => {
-                setState(prevState => ({...prevState, data, totalRecord: totalRecords}));
-            }).finally(() => {
-            setState(prevState => ({...prevState, loading: false}));
-        });
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            return;
+        }
+        let cancelled = false;
+        const load = async () => {
+            setState(prevState => ({...prevState, loading: true}));
+            try {
+                const {data, totalRecords} = await fetchProducts(params);
+                if (!cancelled) {
+                    setState(prevState => ({...prevState, data, totalRecord: totalRecords}));
+                }
+            } finally {
+                if (!cancelled) {
+                    setState(prevState => ({...prevState, loading: false}));
+                }
+            }
+        };
+        load();
+        return () => {
+            cancelled = true;
+        };
     }, [params]);
 
     const onSearchProducts = (value: string) => {

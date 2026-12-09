@@ -1,49 +1,61 @@
-import { Viewport } from "next";
-import { AntdRegistry } from "@ant-design/nextjs-registry";
-import LayoutPage from "./components/layout-page";
-import { NextIntlClientProvider } from "next-intl";
-import { ThemeProvider } from "./components/theme-provider";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import AuthProvider from "./context/AuthProvider";
-import { AuthModalProvider } from "./context/AuthModalProvider";
-import GoogleTag from "./components/GoogleTag";
-import VideoPopup from "./components/video-popup/VideoPopup";
-import "./globals.scss";
+import type { Metadata, Viewport } from 'next'
+import { Playfair_Display, Rubik } from 'next/font/google'
+import type { ReactNode } from 'react'
+import { AntdRegistry } from '@ant-design/nextjs-registry'
+import { NextIntlClientProvider } from 'next-intl'
+import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 
-export async function generateMetadata() {
-  const t = await getTranslations("App");
+import GoogleTag from './components/GoogleTag'
+import { ThemeProvider } from './components/theme-provider'
+import { AuthModalProvider } from './context/AuthModalProvider'
+import AuthProvider from './context/AuthProvider'
+import './globals.scss'
+
+const rubik = Rubik({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-rubik',
+  display: 'swap',
+})
+
+const playfairDisplay = Playfair_Display({
+  subsets: ['latin', 'vietnamese'],
+  variable: '--font-playfair',
+  display: 'swap',
+})
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('App')
 
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://www.tieuphuongcrochet.com"),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://www.tieuphuongcrochet.com'),
     title: {
-      template: `%s | ${t("title")}`,
-      default: t("title"),
+      template: `%s | ${t('title')}`,
+      default: t('title'),
     },
-    description: t("description"),
-    // Add the following SEO-related metadata
+    description: t('description'),
     openGraph: {
-      title: t("title"),
-      description: t("description"),
-      type: "website",
-      locale: "vi_VN", // Changed to Vietnamese locale
-      siteName: t("title"),
+      title: t('title'),
+      description: t('description'),
+      type: 'website',
+      locale: 'vi_VN',
+      siteName: t('title'),
       images: [
         {
           url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.jpg`,
           width: 1200,
           height: 630,
-          alt: t("title"),
-        }
+          alt: t('title'),
+        },
       ],
     },
     twitter: {
-      card: "summary_large_image",
-      title: t("title"),
-      description: t("description"),
+      card: 'summary_large_image',
+      title: t('title'),
+      description: t('description'),
       images: [
         {
           url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.jpg`,
-        }
+        },
       ],
     },
     robots: {
@@ -51,10 +63,10 @@ export async function generateMetadata() {
       follow: true,
     },
     icons: {
-      icon: "/favicon.ico",
-      apple: "/opengraph-image.jpg",
-    }
-  };
+      icon: '/favicon.ico',
+      apple: '/opengraph-image.jpg',
+    },
+  }
 }
 
 export const viewport: Viewport = {
@@ -65,34 +77,25 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode
 }>) {
-
-  const locale = await getLocale();
-
-  // Providing all messages to the client
-  // side is the easiest way to get started
-  const messages = await getMessages();
+  const locale = await getLocale()
+  const messages = await getMessages()
 
   return (
-    <html lang={locale}>
-      <body>
+    <html lang={locale} className={`${rubik.variable} ${playfairDisplay.variable}`}>
+      <body className={rubik.className}>
         <AuthProvider>
           <GoogleTag />
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <ThemeProvider>
-              <AntdRegistry>
-                <AuthModalProvider>
-                  <LayoutPage>
-                    {children}
-                  </LayoutPage>
-                  <VideoPopup />
-                </AuthModalProvider>
-              </AntdRegistry>
-            </ThemeProvider>
+            <AntdRegistry>
+              <ThemeProvider>
+                <AuthModalProvider>{children}</AuthModalProvider>
+              </ThemeProvider>
+            </AntdRegistry>
           </NextIntlClientProvider>
         </AuthProvider>
       </body>
     </html>
-  );
+  )
 }

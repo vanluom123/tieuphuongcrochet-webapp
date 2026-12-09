@@ -1,30 +1,33 @@
-"use client";
+'use client'
 
-import "@ant-design/v5-patch-for-react-19";
-import * as React from "react";
-import { ConfigProvider } from "antd";
+import '@ant-design/v5-patch-for-react-19'
+import type { ReactNode } from 'react'
+import { App, ConfigProvider } from 'antd'
 
-type Props = {
-	children: React.ReactNode
+import Notify from '@/app/lib/notify'
+
+interface Props {
+  children: ReactNode
 }
 
 export function ThemeProvider({ children }: Props) {
-	return (
-		<ConfigProvider
-			theme={{
-				token: {
-					colorPrimary: '#fc8282',
-				},
-				/* here is your component tokens */
-				components: {
-					Segmented: {
-						itemSelectedBg: '#fecdcd',
-					},
-				},
-
-			}}
-		>
-			{children}
-		</ConfigProvider>
-	);
+  return (
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: '#fc8282',
+        },
+        components: {
+          Segmented: {
+            itemSelectedBg: '#fecdcd',
+          },
+        },
+      }}
+    >
+      <App component={false} notification={{ placement: 'topRight' }}>
+        <Notify />
+        {children}
+      </App>
+    </ConfigProvider>
+  )
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import ProfileDetail from "@/app/(main)/profile/Profile";
+import ProfileDetail from '../Profile';
 import {Metadata} from "next";
 import {getTranslations} from "next-intl/server";
 import {ROUTE_PATH} from "@/app/lib/constants";
