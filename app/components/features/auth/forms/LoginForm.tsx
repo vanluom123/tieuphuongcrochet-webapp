@@ -1,118 +1,122 @@
-'use client';
+'use client'
 
-import React, { useEffect, useState } from 'react';
-import { LockOutlined, MailOutlined, GoogleOutlined, ReloadOutlined } from '@ant-design/icons';
-import { Alert, Button, Checkbox, Divider, Flex, Form, Input, Spin } from 'antd';
-import { signIn } from 'next-auth/react';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
 
-import { User } from '@/app/lib/types';
-import { REGEX } from '@/app/lib/constants';
-import { resendVerificationEmail } from '@/app/lib/services/registerService';
-import { notification } from '@/app/lib/notify';
-import AuthTextLink from '@/app/components/features/auth/primitives/AuthTextLink';
+import { GoogleOutlined, LockOutlined, MailOutlined, ReloadOutlined } from '@ant-design/icons'
+import { Alert, Button, Checkbox, Divider, Flex, Form, Input, Spin } from 'antd'
+import { signIn } from 'next-auth/react'
+import { useTranslations } from 'next-intl'
 
-const SAVED_EMAIL_KEY = 'saved_login_email';
+import { REGEX } from '@/app/lib/constants'
+import { notification } from '@/app/lib/notify'
+import { resendVerificationEmail } from '@/app/lib/services/registerService'
+
+import AuthTextLink from '../primitives/AuthTextLink'
+
+import type { User } from '@/app/lib/types'
+
+import styles from './AuthForm.module.scss'
+
+const SAVED_EMAIL_KEY = 'saved_login_email'
 
 interface LoginFormProps {
-  onNavigate: (view: 'register' | 'forgot') => void;
-  onLoginSuccess: () => void | Promise<void>;
+  onNavigate: (view: 'register' | 'forgot') => void
+  onLoginSuccess: () => void | Promise<void>
 }
 
 const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => {
-  const [form] = Form.useForm();
-  const t = useTranslations('Login');
+  const [form] = Form.useForm()
+  const t = useTranslations('Login')
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [unverifiedEmail, setUnverifiedEmail] = useState('');
-  const [isResending, setIsResending] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
+  const [unverifiedEmail, setUnverifiedEmail] = useState('')
+  const [isResending, setIsResending] = useState(false)
 
   // Pre-fill saved email on mount
   useEffect(() => {
-    const savedEmail = localStorage.getItem(SAVED_EMAIL_KEY);
+    const savedEmail = localStorage.getItem(SAVED_EMAIL_KEY)
     if (savedEmail) {
-      form.setFieldsValue({ email: savedEmail, rememberMe: true });
+      form.setFieldsValue({ email: savedEmail, rememberMe: true })
     }
-  }, [form]);
+  }, [form])
 
   const onFinish = async (values: User & { rememberMe?: boolean }) => {
-    setIsLoading(true);
+    setIsLoading(true)
     try {
-      const rememberMe = !!values.rememberMe;
+      const rememberMe = !!values.rememberMe
       const result = await signIn('credentials', {
         email: values.email,
         password: values.password,
         rememberMe: String(rememberMe),
         redirect: false,
-      });
+      })
 
       if (result?.error === 'EMAIL_NOT_VERIFIED' || result?.error?.includes('not verified')) {
-        setUnverifiedEmail(values.email);
+        setUnverifiedEmail(values.email)
         notification.warning({
           message: t('unverified_account_alert'),
           description: t('unverified_account_desc'),
-        });
+        })
       } else if (result?.error) {
-        const description =
-          result.status === 401 ? t('error_login_401_description') : result.error;
-        notification.error({ message: t('error_login_title'), description });
+        const description = result.status === 401 ? t('error_login_401_description') : result.error
+        notification.error({ message: t('error_login_title'), description })
       } else if (result?.ok) {
         // Persist or clear saved email based on rememberMe
         if (rememberMe) {
-          localStorage.setItem(SAVED_EMAIL_KEY, values.email);
+          localStorage.setItem(SAVED_EMAIL_KEY, values.email)
         } else {
-          localStorage.removeItem(SAVED_EMAIL_KEY);
+          localStorage.removeItem(SAVED_EMAIL_KEY)
         }
-        await onLoginSuccess();
+        await onLoginSuccess()
       }
-    } catch (error) {
+    } catch (error: unknown) {
       if (error instanceof Error) {
-        notification.error({ message: t('error_login_title'), description: error.message });
+        notification.error({ message: t('error_login_title'), description: error.message })
       } else {
         notification.error({
           message: t('error_login_title'),
           description: t('error_login_unknown_error'),
-        });
+        })
       }
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  };
+  }
 
   const handleResendFromLogin = async () => {
-    if (!unverifiedEmail) return;
-    setIsResending(true);
+    if (!unverifiedEmail) return
+    setIsResending(true)
     try {
-      const res = await resendVerificationEmail(unverifiedEmail);
+      const res = await resendVerificationEmail(unverifiedEmail)
       if (res.status) {
         notification.success({
           message: t('btn_resend_verification'),
           description: t('unverified_account_desc'),
-        });
+        })
       } else {
         const description =
           res.statusCode === 429
             ? res.data?.message || t('rate_limit_error')
-            : res.data?.message || t('error_login_unknown_error');
+            : res.data?.message || t('error_login_unknown_error')
         notification.error({
           message: t('error_login_title'),
           description,
-        });
+        })
       }
     } catch {
       notification.error({
         message: t('error_login_title'),
         description: t('error_login_unknown_error'),
-      });
+      })
     } finally {
-      setIsResending(false);
+      setIsResending(false)
     }
-  };
+  }
 
   return (
     <Spin spinning={isLoading} tip="Loading...">
-      <div className="auth-form">
+      <div className={styles.authForm}>
         {unverifiedEmail && (
           <Alert
             type="warning"
@@ -200,9 +204,11 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
             >
               {t('btn_login')}
             </Button>
-            <p className="auth-form-switch">
+            <p className={styles.authFormSwitch}>
               <span>{t('text_Or')}&nbsp;</span>
-              <AuthTextLink onClick={() => onNavigate('register')}>{t('btn_register')}</AuthTextLink>
+              <AuthTextLink onClick={() => onNavigate('register')}>
+                {t('btn_register')}
+              </AuthTextLink>
             </p>
           </Form.Item>
         </Form>
@@ -225,7 +231,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
         </Link>
       </div>
     </Spin>
-  );
-};
+  )
+}
 
-export default LoginForm;
+export default LoginForm

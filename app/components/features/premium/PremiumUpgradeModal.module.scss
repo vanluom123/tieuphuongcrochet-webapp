@@ -1,0 +1,331 @@
+@use '../../../variables.module.scss' as *;
+
+$premium-ink: #8e4838;
+$premium-ink-hover: #7a3d2f;
+$premium-ink-light: #a65d4c;
+$premium-muted: #665a4a;
+$premium-gold: #775a19;
+$premium-gold-light: #9e7d3b;
+$premium-dark: #1c1c19;
+
+.premiumUpgradeModal {
+  :global(.ant-modal-content) {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :global(.ant-modal-body) {
+    padding: 0;
+  }
+}
+
+.premiumModalContainer {
+  position: relative;
+  overflow: hidden;
+  padding: 40px 32px;
+  border: 1px solid rgba(217, 193, 188, 0.3);
+  border-radius: 24px;
+  background: rgba(253, 249, 244, 0.9);
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(28, 28, 25, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: modalFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    z-index: 0;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(142, 72, 56, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    animation: rotateGradient 20s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rotateGradient {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.premiumModalTitle {
+  &:global(.ant-typography) {
+    position: relative;
+    z-index: 1;
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-family: 'Noto Serif', serif;
+    font-weight: $fontWeight_semibold;
+    color: $premium-ink;
+  }
+}
+
+.premiumModalDescription {
+  &:global(.ant-typography) {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 32px;
+    font-size: $fontSize_middle;
+    line-height: 1.6;
+    color: $premium-muted;
+  }
+}
+
+.premiumModalFeatures {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-bottom: 40px;
+  text-align: left;
+}
+
+.featureItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  transition: transform 0.2s ease;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:hover {
+    transform: translateX(4px);
+
+    .featureIcon {
+      transform: scale(1.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.featureIcon {
+  margin-top: 4px;
+  font-size: $fontSize_large;
+  color: $premium-gold;
+  transition: transform 0.3s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.featureTitle {
+  display: block;
+  font-size: $fontSize_middle;
+  font-weight: $fontWeight_semibold;
+  color: $premium-dark;
+}
+
+.featureDesc {
+  font-size: $fontSize_small;
+  color: $premium-muted;
+}
+
+.planSelectionContainer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.planCard {
+  position: relative;
+  flex: 1;
+  padding: 24px 20px;
+  border: 1px solid rgba(217, 193, 188, 0.4);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    border-color: rgba(142, 72, 56, 0.5);
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 24px rgba(142, 72, 56, 0.12);
+    transform: translateY(-4px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $premium-ink;
+    outline-offset: 2px;
+  }
+
+  &.active {
+    border: 2px solid $premium-ink;
+    background: rgba(142, 72, 56, 0.08);
+    box-shadow: 0 12px 32px rgba(142, 72, 56, 0.15);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 1px rgba(142, 72, 56, 0.2);
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.planCardTitle {
+  display: block;
+  font-size: $fontSize_middle;
+  font-weight: $fontWeight_semibold;
+  color: $premium-dark;
+}
+
+.planCardPrice {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  font-size: 26px;
+  font-weight: $fontWeight_bold;
+  color: $premium-ink;
+}
+
+.planCardBilling {
+  font-size: $fontSize_12;
+  color: $premium-muted;
+}
+
+.saveBadge {
+  position: absolute;
+  top: -12px;
+  right: 12px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, $premium-gold 0%, $premium-gold-light 100%);
+  font-size: 11px;
+  font-weight: $fontWeight_semibold;
+  letter-spacing: 0.5px;
+  color: $backgroundColor;
+  box-shadow: 0 4px 10px rgba(119, 90, 25, 0.3);
+  animation: pulse 2s infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.premiumModalActions {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.upgradeButton {
+  &:global(.ant-btn) {
+    height: 56px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, $premium-ink 0%, $premium-ink-light 100%);
+    font-size: $fontSize_middle;
+    font-weight: $fontWeight_semibold;
+    color: $backgroundColor;
+    box-shadow: 0 6px 20px rgba(142, 72, 56, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, $premium-ink-hover 0%, $premium-ink 100%);
+      box-shadow: 0 8px 24px rgba(142, 72, 56, 0.4);
+      transform: translateY(-2px);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    &:disabled {
+      background: rgba(142, 72, 56, 0.5);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:hover:not(:disabled) {
+        transform: none;
+      }
+    }
+  }
+}
+
+.cancelButton {
+  &:global(.ant-btn) {
+    height: auto;
+    margin-top: 8px;
+    padding: 8px 0;
+    font-size: 15px;
+    font-weight: $fontWeight_medium;
+    color: #7f7361;
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+      background: rgba(142, 72, 56, 0.05);
+      color: $premium-ink;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}

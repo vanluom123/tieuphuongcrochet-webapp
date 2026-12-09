@@ -1,0 +1,41 @@
+@use '../../../../variables.module.scss' as *;
+
+.authForm {
+  font-family: 'Rubik', 'HelveticaNeue', 'Helvetica Neue', sans-serif;
+
+  label {
+    color: $textPrimaryColor;
+  }
+}
+
+.note {
+  margin-bottom: 16px;
+  font-size: $fontSize_small;
+  font-style: italic;
+  color: $textSecondColor;
+}
+
+.authFormSwitch {
+  margin: 14px 0 0;
+  font-size: $fontSize_small;
+  color: $textSecondColor;
+}
+
+.authFormInstruction {
+  margin: 0 0 20px;
+  font-size: $fontSize_small;
+  line-height: 1.5;
+  text-align: left;
+  color: $textSecondColor;
+}
+
+.authFormBack {
+  margin: 16px 0 0;
+  text-align: center;
+}
+
+.authFormRegister {
+  .authFormSwitch {
+    margin-bottom: 16px;
+  }
+}

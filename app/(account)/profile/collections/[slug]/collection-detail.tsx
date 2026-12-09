@@ -1,20 +1,25 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
-import { Breadcrumb, Button, Col, Empty, Row, Spin, Typography } from 'antd'
-import { useTranslations } from 'next-intl'
-import { HomeOutlined } from '@ant-design/icons'
-import { useRouter } from 'next/navigation'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 
-import { Collection, initialListParams, IResponseList, Pattern } from '@/app/lib/types'
+import { HomeOutlined } from '@ant-design/icons'
+import { Breadcrumb, Button, Col, Empty, Row, Spin, Typography } from 'antd'
+import { useSession } from 'next-auth/react'
+import { useTranslations } from 'next-intl'
+
+import FreePatternCard from '@/app/components/features/patterns/PatternCard'
+import { ROUTE_PATH } from '@/app/lib/constants'
 import {
   fetchCollectionById,
   fetchFreePatternsByCollection,
 } from '@/app/lib/services/profileService'
-import { ROUTE_PATH } from '@/app/lib/constants'
-import FreePatternCard from '@/app/components/features/patterns/PatternCard'
+import { initialListParams } from '@/app/lib/types'
+
+import type { Collection, IResponseList, Pattern } from '@/app/lib/types'
+
+import styles from '@/app/components/features/profile/ProfileShared.module.scss'
 
 const { Title, Paragraph } = Typography
 
@@ -25,61 +30,56 @@ interface CollectionDetailProps {
 }
 
 const CollectionDetail = ({ params }: CollectionDetailProps) => {
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
   const router = useRouter()
   const t = useTranslations('Profile')
   const collectionId = params.slug
-  const [loading, setLoading] = useState(true)
-  // Memoize para object to prevent unnecessary re-renders
-  const para = useMemo(() => initialListParams, [])
+
   const [patterns, setPatterns] = useState<IResponseList<Pattern>>({
     data: [],
     totalRecords: 0,
   })
   const [collection, setCollection] = useState<Collection>()
   const [fetchCount, setFetchCount] = useState(0)
-  const [hasLoaded, setHasLoaded] = useState(false)
+  const [fetchVersion, setFetchVersion] = useState(0)
+  const [loadedKey, setLoadedKey] = useState<string | null>(null)
+
+  const userId = session?.user?.id
+  const queryKey = userId && collectionId ? `${userId}:${collectionId}:${fetchVersion}` : null
+  const loading = status === 'loading' || (queryKey !== null && loadedKey !== queryKey)
 
   useEffect(() => {
-    const fetchCollectionData = async () => {
-      if (!collectionId) {
-        return
-      }
+    if (!userId || !collectionId || !queryKey) return
 
-      if (!session?.user?.id) {
-        return
-      }
-
-      // Prevent multiple concurrent fetches
-      if (hasLoaded && collection) {
-        return
-      }
-      setFetchCount((prev) => prev + 1)
-      setLoading(true)
-
-      try {
-        const userId = session.user.id
-
-        const [colData, patternsData] = await Promise.all([
-          fetchCollectionById(userId, collectionId),
-          fetchFreePatternsByCollection(userId, collectionId, para),
-        ])
-
+    let cancelled = false
+    Promise.all([
+      fetchCollectionById(userId, collectionId),
+      fetchFreePatternsByCollection(userId, collectionId, initialListParams),
+    ])
+      .then(([colData, patternsData]) => {
+        if (cancelled) return
         setCollection(colData.data)
         setPatterns({
           data: (patternsData.data as Pattern[]) || [],
           totalRecords: patternsData.totalRecords || 0,
         })
-        setHasLoaded(true)
-      } catch (error) {
-        console.error('❌ Error loading collection data:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
+        setFetchCount((prev) => prev + 1)
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          console.error('Error loading collection data:', error)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadedKey(queryKey)
+        }
+      })
 
-    fetchCollectionData()
-  }, [collectionId, session?.user?.id, para]) // Only depend on stable values
+    return () => {
+      cancelled = true
+    }
+  }, [userId, collectionId, queryKey])
 
   const onViewPattern = (id: string | number) => {
     router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)
@@ -88,14 +88,13 @@ const CollectionDetail = ({ params }: CollectionDetailProps) => {
   const resetData = () => {
     setCollection(undefined)
     setPatterns({ data: [], totalRecords: 0 })
-    setHasLoaded(false)
     setFetchCount(0)
+    setFetchVersion((prev) => prev + 1)
   }
 
   return (
     <Spin spinning={loading} size="large">
-      <div className="collection-detail-container">
-        {/* Breadcrumb */}
+      <div className={styles.collectionDetailContainer}>
         <Breadcrumb
           className="mb-4"
           items={[
@@ -122,9 +121,8 @@ const CollectionDetail = ({ params }: CollectionDetailProps) => {
           ]}
         />
 
-        {/* Collection header */}
         {collection && (
-          <div className="collection-header mb-6">
+          <div className={`${styles.collectionHeader} mb-6`}>
             <div
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}
             >
@@ -149,20 +147,17 @@ const CollectionDetail = ({ params }: CollectionDetailProps) => {
           </div>
         )}
 
-        {/* Patterns grid */}
-        <div className="patterns-grid">
+        <div>
           {patterns.data.length > 0 ? (
             <Row gutter={[16, 16]}>
-              {patterns.data.map((pattern, index) => {
-                return (
-                  <Col xs={24} sm={12} md={8} lg={6} key={pattern.id}>
-                    <FreePatternCard
-                      pattern={pattern}
-                      onReadDetail={() => onViewPattern(pattern.id || '')}
-                    />
-                  </Col>
-                )
-              })}
+              {patterns.data.map((pattern) => (
+                <Col xs={24} sm={12} md={8} lg={6} key={pattern.id}>
+                  <FreePatternCard
+                    pattern={pattern}
+                    onReadDetail={() => onViewPattern(pattern.id || '')}
+                  />
+                </Col>
+              ))}
             </Row>
           ) : (
             <Empty

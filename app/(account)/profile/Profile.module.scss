@@ -1,0 +1,158 @@
+@use '../../variables.module.scss' as *;
+
+.profileContainer {
+  position: relative;
+  width: 100%;
+
+  :global(.container) {
+    padding-top: unset;
+  }
+}
+
+.profileHeader {
+  position: relative;
+  width: 100%;
+  height: 250px;
+}
+
+.profileDark {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  opacity: 0.5;
+}
+
+.profileCoverImage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.profileCoverImageUpload {
+  position: absolute;
+  right: 40px;
+  bottom: 50px;
+  z-index: 999;
+}
+
+.skeletonCover {
+  &:global(.ant-skeleton) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.coverImage {
+  object-fit: cover;
+}
+
+.profileAvatar {
+  position: absolute;
+  top: 30px;
+  left: 20px;
+  z-index: 1;
+  width: 100%;
+  font-size: 24px;
+  color: $backgroundColor;
+
+  @media screen and (max-width: 767px) {
+    left: 0;
+    flex-direction: column;
+  }
+
+  img {
+    min-height: 120px;
+    border: 2px solid $backgroundColor;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.profileAvatarImage {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  overflow: visible;
+  border-radius: 50%;
+}
+
+.profileAvatarImageUpload {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  z-index: 2;
+}
+
+.skeletonAvatar {
+  &:global(.ant-skeleton-element) {
+    position: absolute;
+    top: 0;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    line-height: 120px;
+  }
+
+  :global(.ant-skeleton-image) {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+  }
+}
+
+.profileInfoName {
+  font-size: 24px;
+  font-weight: $fontWeight_semibold;
+
+  @media screen and (max-width: 767px) {
+    font-size: $fontSize_large;
+  }
+}
+
+.premiumTag {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.profileInfoGender {
+  font-size: $fontSize_middle;
+}
+
+.profilePage {
+  position: relative;
+}
+
+.profileTabs {
+  border-radius: 8px;
+  background: $backgroundColor;
+
+  :global(.ant-tabs-nav) {
+    margin-bottom: 24px;
+  }
+}
+
+.profileBackButton {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  font-size: $fontSize_small;
+  color: $colorPrimary;
+  cursor: pointer;
+
+  &:hover {
+    color: $colorPrimary;
+  }
+}

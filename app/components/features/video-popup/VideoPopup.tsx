@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
+
 import { useSession } from 'next-auth/react'
+
 import { useAuthModal } from '@/app/context/AuthModalProvider'
 import { USER_ROLES } from '@/app/lib/constants'
-import { VideoPopup as VideoPopupItem } from '@/app/lib/types'
 import { fetchActiveVideoPopups } from '@/app/lib/services/videoPopupService'
+
 import {
   hasBlockingOverlay,
   isWithinCooldown,
@@ -17,6 +19,8 @@ import {
   VIDEO_POPUP_RETRY_MS,
   VIDEO_POPUP_SHOW_DELAY_MS,
 } from './videoPopup.utils'
+
+import type { VideoPopup as VideoPopupItem } from '@/app/lib/types'
 
 const VideoPopupModal = dynamic(() => import('./VideoPopupModal'), { ssr: false })
 
@@ -37,17 +41,24 @@ export default function VideoPopup() {
   const [popup, setPopup] = useState<VideoPopupItem | null>(null)
 
   const authModalOpenRef = useRef(authModalOpen)
-  authModalOpenRef.current = authModalOpen
+
+  useEffect(() => {
+    authModalOpenRef.current = authModalOpen
+  }, [authModalOpen])
 
   const isExcludedPath = VIDEO_POPUP_EXCLUDED_PATHS.some((path) => pathname.startsWith(path))
   const isExempt = isExemptRole(session?.user?.role)
 
   useEffect(() => {
-    if (isExempt || isExcludedPath) {
-      setPopup(null)
+    if (
+      isExempt ||
+      isExcludedPath ||
+      status === 'loading' ||
+      popup !== null ||
+      isWithinCooldown()
+    ) {
       return
     }
-    if (status === 'loading' || popup !== null || isWithinCooldown()) return
 
     let cancelled = false
     let timerId: number | null = null
@@ -83,5 +94,7 @@ export default function VideoPopup() {
 
   if (!popup || isExempt || isExcludedPath) return null
 
-  return <VideoPopupModal key={popup.id ?? popup.title} popup={popup} onCompleted={handleCompleted} />
+  return (
+    <VideoPopupModal key={popup.id ?? popup.title} popup={popup} onCompleted={handleCompleted} />
+  )
 }

@@ -1,141 +1,142 @@
-"use client"
+'use client'
 
-import React, { useEffect, useState } from 'react';
-import { Badge, Popover, List, Typography, Button, Empty, Spin, Avatar } from 'antd';
-import { BellOutlined, CheckOutlined, CommentOutlined, FileOutlined, ShoppingOutlined, ReadOutlined } from '@ant-design/icons';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import React, { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
-import { notificationService, Notification } from '@/app/lib/services/notificationService';
-import '@/app/ui/components/notificationBell.scss';
-import { timeUtils } from '@/app/lib/utils';
+import {
+  BellOutlined,
+  CheckOutlined,
+  CommentOutlined,
+  FileOutlined,
+  ReadOutlined,
+  ShoppingOutlined,
+} from '@ant-design/icons'
+import { Avatar, Badge, Button, Empty, List, Popover, Spin, Typography } from 'antd'
+import { useSession } from 'next-auth/react'
+import { useLocale, useTranslations } from 'next-intl'
 
-const { Text, Title } = Typography;
+import { notificationService } from '@/app/lib/services/notificationService'
+import { timeUtils } from '@/app/lib/utils'
+
+import type { Notification } from '@/app/lib/services/notificationService'
+
+import styles from './NotificationBell.module.scss'
+
+const { Text, Title } = Typography
+
+const NOTIFICATION_TYPE_ICONS: Record<string, React.ReactNode> = {
+  COMMENT: <CommentOutlined />,
+  SYSTEM: <BellOutlined />,
+  NEW_PATTERN: <FileOutlined />,
+  NEW_PRODUCT: <ShoppingOutlined />,
+  NEW_BLOG: <ReadOutlined />,
+}
 
 const NotificationBell: React.FC = () => {
-  const { data: session } = useSession();
-  const router = useRouter();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [unreadCount, setUnreadCount] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [visible, setVisible] = useState<boolean>(false);
-  const t = useTranslations('Notification');
-  const locale = useLocale();
+  const { data: session } = useSession()
+  const router = useRouter()
+  const [notifications, setNotifications] = useState<Notification[]>([])
+  const [unreadCount, setUnreadCount] = useState<number>(0)
+  const [loading, setLoading] = useState<boolean>(false)
+  const [visible, setVisible] = useState<boolean>(false)
+  const t = useTranslations('Notification')
+  const locale = useLocale()
 
-  const fetchNotifications = async () => {
-    if (!session?.user?.id) return;
-
-    try {
-      setLoading(true);
-      const response = await notificationService.getNotifications(0, 5);
-      setNotifications(response.contents);
-    } catch (error) {
-      console.error('Error fetching notifications:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchUnreadCount = async () => {
-    if (!session?.user?.id) return;
-
-    try {
-      const count = await notificationService.getUnreadCount();
-      setUnreadCount(count);
-    } catch (error) {
-      console.error('Error fetching unread count:', error);
-    }
-  };
+  const userId = session?.user?.id
 
   useEffect(() => {
-    if (session?.user?.id) {
-      fetchUnreadCount();
+    if (!userId) return
 
-      // Set up polling for unread count (every 30 seconds)
-      const interval = setInterval(fetchUnreadCount, 30000);
-      return () => clearInterval(interval);
+    let cancelled = false
+    const loadUnreadCount = async () => {
+      try {
+        const count = await notificationService.getUnreadCount()
+        if (!cancelled) {
+          setUnreadCount(count)
+        }
+      } catch (error: unknown) {
+        console.error('Error fetching unread count:', error)
+      }
     }
-  }, [session?.user?.id]);
 
-  useEffect(() => {
-    if (visible) {
-      fetchNotifications();
+    void loadUnreadCount()
+    const interval = setInterval(() => {
+      void loadUnreadCount()
+    }, 30000)
+
+    return () => {
+      cancelled = true
+      clearInterval(interval)
     }
-  }, [visible]);
+  }, [userId])
+
+  const handleOpenChange = (nextVisible: boolean) => {
+    setVisible(nextVisible)
+    if (!nextVisible || !userId) return
+
+    setLoading(true)
+    notificationService
+      .getNotifications(0, 5)
+      .then((response) => {
+        setNotifications(response.contents)
+      })
+      .catch((error: unknown) => {
+        console.error('Error fetching notifications:', error)
+      })
+      .finally(() => {
+        setLoading(false)
+      })
+  }
 
   const handleNotificationClick = (notification: Notification) => {
-    // Mark as read
-    notificationService.markAsRead(notification.id)
-      .then(() => {
-        fetchUnreadCount();
-        setNotifications(prevNotifications =>
-          prevNotifications.map(n =>
-            n.id === notification.id ? { ...n, read: true } : n
-          )
-        );
+    notificationService
+      .markAsRead(notification.id)
+      .then(async () => {
+        const count = await notificationService.getUnreadCount()
+        setUnreadCount(count)
+        setNotifications((prevNotifications) =>
+          prevNotifications.map((n) => (n.id === notification.id ? { ...n, read: true } : n)),
+        )
       })
-      .catch(error => console.error('Error marking notification as read:', error));
+      .catch((error: unknown) => console.error('Error marking notification as read:', error))
 
-    // Navigate if there's a link
     if (notification.link) {
-      router.push(notification.link);
-      setVisible(false);
+      router.push(notification.link)
+      setVisible(false)
     }
-  };
+  }
 
   const markAllAsRead = () => {
-    notificationService.markAllAsRead()
+    notificationService
+      .markAllAsRead()
       .then(() => {
-        setUnreadCount(0);
-        setNotifications(prevNotifications =>
-          prevNotifications.map(n => ({ ...n, read: true }))
-        );
+        setUnreadCount(0)
+        setNotifications((prevNotifications) =>
+          prevNotifications.map((n) => ({ ...n, read: true })),
+        )
       })
-      .catch(error => console.error('Error marking all as read:', error));
-  };
+      .catch((error: unknown) => console.error('Error marking all as read:', error))
+  }
 
   const viewAllNotifications = () => {
-    router.push('/notifications');
-    setVisible(false);
-  };
-
-  const getNotificationTypeIcon = (type: string) => {
-    switch (type) {
-      case 'COMMENT':
-        return <CommentOutlined />;
-      case 'SYSTEM':
-        return <BellOutlined />;
-      case 'NEW_PATTERN':
-        return <FileOutlined />;
-      case 'NEW_PRODUCT':
-        return <ShoppingOutlined />;
-      case 'NEW_BLOG':
-        return <ReadOutlined />;
-      default:
-        return <BellOutlined />;
-    }
-  };
+    router.push('/notifications')
+    setVisible(false)
+  }
 
   const notificationContent = (
-    <div className="notification-popup">
-      <div className="notification-header">
+    <div className={styles.notificationPopup}>
+      <div className={styles.notificationHeader}>
         <Title level={5}>{t('title')}</Title>
         {unreadCount > 0 && (
-          <Button
-            type="text"
-            size="small"
-            icon={<CheckOutlined />}
-            onClick={markAllAsRead}
-          >
+          <Button type="text" size="small" icon={<CheckOutlined />} onClick={markAllAsRead}>
             {t('mark_all_as_read')}
           </Button>
         )}
       </div>
 
-      <div className="notification-content">
+      <div className={styles.notificationContent}>
         {loading ? (
-          <div className="notification-loading">
+          <div className={styles.notificationLoading}>
             <Spin />
           </div>
         ) : notifications.length > 0 ? (
@@ -143,27 +144,29 @@ const NotificationBell: React.FC = () => {
             dataSource={notifications}
             renderItem={(notification) => (
               <List.Item
-                className={`notification-item ${!notification.read ? 'unread' : ''}`}
+                className={`${styles.notificationItem} ${!notification.read ? styles.unread : ''}`.trim()}
                 onClick={() => handleNotificationClick(notification)}
               >
-                <div className="notification-item-avatar">
-                  <div className="avatar-container">
-                    <Avatar 
-                      size={32} 
-                      src={notification.senderImageUrl} 
-                      className="user-avatar"
+                <div className={styles.notificationItemAvatar}>
+                  <div className={styles.avatarContainer}>
+                    <Avatar
+                      size={32}
+                      src={notification.senderImageUrl}
+                      className={styles.userAvatar}
                     >
-                      {notification.senderName ? notification.senderName.charAt(0).toUpperCase() : '?'}
+                      {notification.senderName
+                        ? notification.senderName.charAt(0).toUpperCase()
+                        : '?'}
                     </Avatar>
-                    <div className="notification-badge">
-                      {getNotificationTypeIcon(notification.notificationType)}
+                    <div className={styles.notificationBadge}>
+                      {NOTIFICATION_TYPE_ICONS[notification.notificationType] ?? <BellOutlined />}
                     </div>
                   </div>
                 </div>
-                <div className="notification-item-content">
+                <div className={styles.notificationItemContent}>
                   <Text strong>{notification.title}</Text>
                   <Text>{notification.message}</Text>
-                  <Text type="secondary" className="notification-time">
+                  <Text type="secondary" className={styles.notificationTime}>
                     {timeUtils.timeAgo(notification.createdAt, locale)}
                   </Text>
                 </div>
@@ -175,31 +178,31 @@ const NotificationBell: React.FC = () => {
         )}
       </div>
 
-      <div className="notification-footer">
+      <div className={styles.notificationFooter}>
         <Button type="link" onClick={viewAllNotifications}>
           {t('view_all')}
         </Button>
       </div>
     </div>
-  );
+  )
 
-  if (!session?.user?.id) return null;
+  if (!userId) return null
 
   return (
-    <div className="notification-bell">
+    <div className={styles.notificationBell}>
       <Popover
         content={notificationContent}
         trigger="click"
         open={visible}
-        onOpenChange={setVisible}
-        overlayClassName="notification-popover"
+        onOpenChange={handleOpenChange}
+        overlayClassName={styles.notificationPopover}
       >
         <Badge count={unreadCount} overflowCount={99}>
-          <BellOutlined className="bell-icon" />
+          <BellOutlined className={styles.bellIcon} />
         </Badge>
       </Popover>
     </div>
-  );
-};
+  )
+}
 
-export default NotificationBell; 
+export default NotificationBell

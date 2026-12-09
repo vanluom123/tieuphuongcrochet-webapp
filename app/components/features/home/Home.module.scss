@@ -1,0 +1,28 @@
+@use '../../../variables.module.scss' as *;
+
+.homePage {
+  :global(.ant-row) {
+    justify-content: center;
+  }
+}
+
+.readMore {
+  display: flex;
+  justify-content: center;
+  padding-top: 50px;
+}
+
+.blogs {
+  margin-top: 100px;
+  padding: 40px 30px 30px;
+  border-top: 1px solid $borderColor;
+  background-color: #fff5f5;
+
+  @media screen and (min-width: $md) {
+    padding: 40px 50px 50px;
+  }
+
+  @media screen and (min-width: $xl) {
+    padding: 40px 100px 100px;
+  }
+}

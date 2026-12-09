@@ -1,18 +1,23 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { Form, Input, Button, Spin } from 'antd';
+import React, { useState } from 'react'
 
-import { User } from '@/app/lib/types';
-import { REGEX } from '@/app/lib/constants';
-import { registerService } from '@/app/lib/services/registerService';
-import { notification } from '@/app/lib/notify';
-import ActiveAccountModal from '@/app/components/features/auth/ActiveAccountModal';
-import AuthTextLink from '@/app/components/features/auth/primitives/AuthTextLink';
+import { Button, Form, Input, Spin } from 'antd'
+import { useTranslations } from 'next-intl'
+
+import { REGEX } from '@/app/lib/constants'
+import { notification } from '@/app/lib/notify'
+import { registerService } from '@/app/lib/services/registerService'
+
+import ActiveAccountModal from '../ActiveAccountModal'
+import AuthTextLink from '../primitives/AuthTextLink'
+
+import type { User } from '@/app/lib/types'
+
+import styles from './AuthForm.module.scss'
 
 interface RegisterFormProps {
-  onNavigateLogin: () => void;
+  onNavigateLogin: () => void
 }
 
 const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
@@ -20,44 +25,46 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
     isDisable: false,
     isModalVisible: false,
     isLoading: false,
-  });
-  const [registeredEmail, setRegisteredEmail] = useState('');
-  const [form] = Form.useForm();
-  const t = useTranslations('Register');
+  })
+  const [registeredEmail, setRegisteredEmail] = useState('')
+  const [form] = Form.useForm()
+  const t = useTranslations('Register')
 
   const onSubmitRegister = async (values: User) => {
-    setFormState((prev) => ({ ...prev, isDisable: true, isLoading: true }));
-    setRegisteredEmail(values.email);
-    const res = await registerService(values);
+    setFormState((prev) => ({ ...prev, isDisable: true, isLoading: true }))
+    setRegisteredEmail(values.email)
+    const res = await registerService(values)
     if (res?.status) {
-      setFormState((prev) => ({ ...prev, isModalVisible: true, isLoading: false, isDisable: false }));
+      setFormState((prev) => ({
+        ...prev,
+        isModalVisible: true,
+        isLoading: false,
+        isDisable: false,
+      }))
     } else {
-      const hasStatusCodeKey =
-        res?.statusCode && (res.statusCode === 400 || res.statusCode === 500);
+      const hasStatusCodeKey = res?.statusCode && (res.statusCode === 400 || res.statusCode === 500)
       const description =
         res?.data?.message ||
-        (hasStatusCodeKey
-          ? t(`error_register_${res.statusCode}`)
-          : t('error_register_default'));
+        (hasStatusCodeKey ? t(`error_register_${res.statusCode}`) : t('error_register_default'))
       notification.error({
         message: t('error_register_title'),
         description,
-      });
-      setFormState((prev) => ({ ...prev, isDisable: false, isLoading: false }));
+      })
+      setFormState((prev) => ({ ...prev, isDisable: false, isLoading: false }))
     }
-  };
+  }
 
   const onSignIn = () => {
-    setFormState((prev) => ({ ...prev, isModalVisible: false }));
-    form.resetFields();
-    onNavigateLogin();
-  };
+    setFormState((prev) => ({ ...prev, isModalVisible: false }))
+    form.resetFields()
+    onNavigateLogin()
+  }
 
   return (
     <>
       <Spin spinning={formState.isLoading}>
-        <div className="auth-form auth-form-register">
-          <p className="auth-form-switch">
+        <div className={`${styles.authForm} ${styles.authFormRegister}`}>
+          <p className={styles.authFormSwitch}>
             {t('account_exist')}{' '}
             <AuthTextLink onClick={onNavigateLogin}>{t('btn_sign_in')}</AuthTextLink>
           </p>
@@ -109,16 +116,16 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
                 {
                   validator: async (_, value) => {
                     if (!value || form.getFieldValue('password') === value) {
-                      return Promise.resolve();
+                      return Promise.resolve()
                     }
-                    throw new Error(t('error_msg_not_match_confirm_password'));
+                    throw new Error(t('error_msg_not_match_confirm_password'))
                   },
                 },
               ]}
             >
               <Input.Password autoComplete="new-password" />
             </Form.Item>
-            <div className="note">
+            <div className={styles.note}>
               <p>
                 <strong>{t('note_title')}:</strong>
               </p>
@@ -149,7 +156,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
         onEditEmail={() => setFormState((prev) => ({ ...prev, isModalVisible: false }))}
       />
     </>
-  );
-};
+  )
+}
 
-export default RegisterForm;
+export default RegisterForm
