@@ -1,19 +1,25 @@
 'use client'
-import { Input, Flex, Col, Pagination, Empty, Row, Spin, Affix } from 'antd'
-import React, { useMemo, useState, useCallback } from 'react'
-import { SegmentedValue } from 'antd/es/segmented'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+import { Affix, Col, Empty, Flex, Input, Pagination, Row, Spin } from 'antd'
 import { useTranslations } from 'next-intl'
-import { ALL_ITEM, TRANSLATION_STATUS, TRANSLATION_OPTIONS } from '@/app/lib/constants'
-import { DataType, Pattern, Post, Product, TabsItem, TDirection } from '@/app/lib/types'
-import { mapTabsData, onScrollBody, debounce } from '@/app/lib/utils'
-import ProductCard from '@/app/components/features/products/ProductCard'
-import FreePatternStatus from '@/app/components/features/patterns/TranslationStatusTag'
+
 import BlogCard from '@/app/components/features/blogs/BlogCard'
+import ListViewItem from '@/app/components/features/catalog/CatalogListItem'
 import FreePatternCard from '@/app/components/features/patterns/PatternCard'
+import FreePatternStatus from '@/app/components/features/patterns/TranslationStatusTag'
+import ProductCard from '@/app/components/features/products/ProductCard'
+import { ALL_ITEM, TRANSLATION_OPTIONS, TRANSLATION_STATUS } from '@/app/lib/constants'
+import { mapTabsData } from '@/app/lib/utils'
+
 import CategoryMenu from './CategoryFilterMenu'
 import DirectionGroup from './DirectionGroup'
-import ListViewItem from '@/app/components/features/catalog/CatalogListItem'
-import '@/app/ui/components/viewTable.scss'
+
+import type { SegmentedValue } from 'antd/es/segmented'
+import type { DataType, Pattern, Post, Product, TDirection } from '@/app/lib/types'
+
+import styles from './CatalogGrid.module.scss'
 
 export interface ViewTableProps {
   dataSource: DataType[]
@@ -31,6 +37,8 @@ export interface ViewTableProps {
   onStatusFilter?: (value: SegmentedValue) => void
   isShowStatusFilter?: boolean
 }
+
+const DEBOUNCE_MS = 500
 
 const ViewTable = ({
   dataSource,
@@ -50,49 +58,58 @@ const ViewTable = ({
 }: ViewTableProps) => {
   const [direction, setDirection] = useState<TDirection>('horizontal')
   const { Search } = Input
+  const containerRef = useRef<HTMLDivElement>(null)
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const t = useTranslations('App')
   const tViewTable = useTranslations('ViewTable')
 
-  // Debounced search handlers
-  const debouncedSearch = useCallback(
-    debounce((value: string) => {
-      if (onSearch instanceof Function) {
-        onSearch(value)
-        onScrollBody('.data-list')
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current)
+    }
+  }, [])
+
+  const scrollToTop = useCallback((): void => {
+    window.scrollTo(0, containerRef.current?.offsetTop ?? 0)
+  }, [])
+
+  const handleSearchBtn = useCallback(
+    (value: string) => {
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current)
       }
-    }, 500),
-    [onSearch],
+      searchTimerRef.current = setTimeout(() => {
+        if (onSearch) {
+          onSearch(value)
+          scrollToTop()
+        }
+      }, DEBOUNCE_MS)
+    },
+    [onSearch, scrollToTop],
   )
 
-  const debouncedStatusChange = useCallback(
-    debounce((value: SegmentedValue) => {
-      if (onStatusFilter instanceof Function) {
-        onStatusFilter(value)
+  const handleChangeStatus = useCallback(
+    (value: SegmentedValue) => {
+      if (statusTimerRef.current) {
+        clearTimeout(statusTimerRef.current)
       }
-    }, 500),
+      statusTimerRef.current = setTimeout(() => {
+        onStatusFilter?.(value)
+      }, DEBOUNCE_MS)
+    },
     [onStatusFilter],
   )
 
-  const onSearchBtn = (value: string) => {
-    debouncedSearch(value)
+  const handlePageChange = (page: number, nextPageSize: number): void => {
+    onPageChange(page, nextPageSize)
+    scrollToTop()
   }
 
-  const onChangeStatus = (value: SegmentedValue) => {
-    debouncedStatusChange(value)
-  }
-
-  const onChange = (page: number, pageSize: number) => {
-    if (onPageChange instanceof Function) {
-      onPageChange(page, pageSize)
-      onScrollBody('.data-list')
-    }
-  }
-
-  const onClickMenu = (key: string | number) => {
-    if (onTabChange instanceof Function) {
-      onTabChange(key)
-    }
+  const handleClickMenu = (key: string | number): void => {
+    onTabChange?.(key)
   }
 
   const items = useMemo(
@@ -106,8 +123,8 @@ const ViewTable = ({
     [itemsTabs],
   )
 
-  const getCardItem = useMemo(() => {
-    const renderCardItem = (item: DataType) => {
+  const renderCardItem = useCallback(
+    (item: DataType) => {
       switch (mode) {
         case 'Product':
           return (
@@ -128,57 +145,48 @@ const ViewTable = ({
         default:
           return <BlogCard item={item as Post} onReadDetail={() => onReadDetail(item.key)} />
       }
-    }
-    return renderCardItem
-  }, [mode, loading, onReadDetail])
+    },
+    [mode, loading, onReadDetail],
+  )
 
   return (
-    <div className="data-list">
-      <Affix offsetTop={0} className="affix-search-area">
+    <div ref={containerRef} className={styles.dataList}>
+      <Affix offsetTop={0} className={styles.affixSearchArea}>
         <div>
-          {/* search area */}
-          <Flex className="search-wrap" justify="space-between">
-            {/* Search */}
+          <Flex className={styles.searchWrap} justify="space-between">
             <Search
               allowClear
               placeholder={tViewTable('search_placeholder')}
               style={{ width: 304 }}
-              onSearch={onSearchBtn}
+              onSearch={handleSearchBtn}
             />
 
-            {/* Translation status on large-screen*/}
             {isShowStatusFilter && (
               <FreePatternStatus
-                className="large-screen"
+                className={styles.largeScreen}
                 defaultValue={TRANSLATION_STATUS.ALL}
-                onChange={onChangeStatus}
+                onChange={handleChangeStatus}
                 options={TRANSLATION_OPTIONS}
               />
             )}
 
-            {/* direction icon */}
             <DirectionGroup direction={direction} setDirection={setDirection} />
           </Flex>
 
-          {/* Translation status on small-screen*/}
           {isShowStatusFilter && (
             <FreePatternStatus
-              className="small-screen"
+              className={styles.smallScreen}
               defaultValue={TRANSLATION_STATUS.ALL}
-              onChange={onChangeStatus}
+              onChange={handleChangeStatus}
               options={TRANSLATION_OPTIONS}
             />
           )}
 
-          {/* Tabs categories */}
-          {isShowTabs && items && (
-            <CategoryMenu items={items as TabsItem[]} onClickMenu={(key) => onClickMenu(key)} />
-          )}
+          {isShowTabs && items && <CategoryMenu items={items} onClickMenu={handleClickMenu} />}
         </div>
       </Affix>
 
       <Spin spinning={loading} tip={t('loading')}>
-        {/* Data source */}
         {direction === 'vertical' ? (
           <Flex vertical className="list-view">
             {dataSource &&
@@ -198,25 +206,23 @@ const ViewTable = ({
             {dataSource &&
               dataSource.map((item, index) => (
                 <Col className="col-data" key={`freepattern_${index}`} xs={12} sm={8} lg={6}>
-                  {getCardItem(item)}
+                  {renderCardItem(item)}
                 </Col>
               ))}
           </Row>
         )}
 
-        {/* Pagination area */}
         {dataSource?.length > 0 ? (
           <Pagination
-            className="pagination"
+            className={`${styles.pagination} pagination`}
             responsive
             total={total}
-            // if not use value = -1}
             {...(pageIndex !== -1 ? { current: pageIndex + 1 } : {})}
             pageSize={pageSize}
             showSizeChanger
             showQuickJumper
-            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-            onChange={onChange}
+            showTotal={(totalItems, range) => `${range[0]}-${range[1]} of ${totalItems} items`}
+            onChange={handlePageChange}
           />
         ) : (
           <Empty styles={{ image: { height: 80 } }} image={Empty.PRESENTED_IMAGE_SIMPLE} />

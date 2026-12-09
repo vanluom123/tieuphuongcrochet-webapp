@@ -1,35 +1,64 @@
 'use client'
-import { useState } from 'react';
-import { Document, Page, pdfjs } from 'react-pdf';
 
-import '@/app/ui/components/pdfViewer.scss';
+import { useEffect, useRef, useState } from 'react'
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+import { Document, Page, pdfjs } from 'react-pdf'
 
-const PdfViewer = ({ pdfFile }: { pdfFile: File | string }) => { // Specify a more precise type
-  const [numPages, setNumPages] = useState<number>();
+import styles from './PdfViewer.module.scss'
 
-  function onDocumentLoadSuccess({ numPages }: { numPages: number }): void {
-    setNumPages(numPages);
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
+
+interface PdfViewerProps {
+  pdfFile: File | string
+}
+
+const PdfViewer = ({ pdfFile }: PdfViewerProps) => {
+  const [numPages, setNumPages] = useState<number>(0)
+  const [containerWidth, setContainerWidth] = useState<number>(0)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const element = containerRef.current
+    if (!element) {
+      return
+    }
+
+    const updateWidth = () => {
+      setContainerWidth(Math.floor(element.clientWidth))
+    }
+
+    updateWidth()
+
+    if (typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const observer = new ResizeObserver(updateWidth)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  const handleDocumentLoadSuccess = ({ numPages: loadedPages }: { numPages: number }): void => {
+    setNumPages(loadedPages)
   }
 
   return (
-    <div className='view-pdf-wrap'>
-      <Document
-        file={pdfFile}
-        onLoadSuccess={onDocumentLoadSuccess}
-      >
-        {[...Array(numPages)].map((_, i) => ( // Use spread operator
-          <Page
-            key={i} // Add key prop
-            pageNumber={i + 1}
-            renderTextLayer={false}
-            renderAnnotationLayer={false}
-          />
-        ))}
-      </Document>
+    <div className={styles.viewPdfWrap}>
+      <div ref={containerRef}>
+        <Document file={pdfFile} onLoadSuccess={handleDocumentLoadSuccess}>
+          {Array.from({ length: numPages }, (_, index) => (
+            <Page
+              key={`pdf-page-${index + 1}`}
+              pageNumber={index + 1}
+              width={containerWidth > 0 ? containerWidth : undefined}
+              renderTextLayer={false}
+              renderAnnotationLayer={false}
+            />
+          ))}
+        </Document>
+      </div>
     </div>
-  );
+  )
 }
 
-export default PdfViewer;
+export default PdfViewer

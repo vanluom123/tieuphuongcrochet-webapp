@@ -1,24 +1,25 @@
-import Link from "next/link";
-import React from "react";
-import { useTranslations } from "next-intl";
-import  styles from '@/app/ui/components/btnReadMore.module.scss';
+'use client'
+
+import Link from 'next/link'
+
+import { useTranslations } from 'next-intl'
+
+import styles from './ReadMoreButton.module.scss'
 
 interface ReadMoreBtnProps {
-	path: string;
-	className?: string;
+  path: string
+  className?: string
 }
 
 const ReadMoreBtn = ({ path, className = '' }: ReadMoreBtnProps) => {
-	const t = useTranslations("Btn");
-	const classess = `${styles.readmoreBtn} ${className}`;
+  const t = useTranslations('Btn')
+  const classes = [styles.readmoreBtn, className].filter(Boolean).join(' ')
 
-	return (
-		<div className={classess}>
-			<Link href={path} >
-				{t('readMore')}
-			</Link>
-		</div>
-	)
+  return (
+    <div className={classes}>
+      <Link href={path}>{t('readMore')}</Link>
+    </div>
+  )
 }
 
-export default ReadMoreBtn;
+export default ReadMoreBtn
