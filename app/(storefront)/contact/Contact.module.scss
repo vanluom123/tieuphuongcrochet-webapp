@@ -1,0 +1,27 @@
+@use '@/app/variables.module.scss' as *;
+
+.contactPage {
+  .formContact {
+    padding: 30px;
+    border-radius: 3px;
+    background-color: #fff;
+    box-shadow: 0 10px 10px 0 $colorPrimary;
+    opacity: 0;
+    transform: translateY(100px);
+    transition: all 0.7s ease 0s;
+    -webkit-transition: all 0.7s ease 0s;
+
+    input,
+    textarea {
+      border-color: $borderColor;
+      border-radius: 0;
+    }
+  }
+
+  &:global(.scrolling) {
+    .formContact {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

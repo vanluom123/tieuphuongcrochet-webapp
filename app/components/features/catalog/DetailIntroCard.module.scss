@@ -1,31 +1,52 @@
-@use "../../variables.module.scss" as *;
+@use '@/app/variables.module.scss' as *;
 
-.introduction-card {
-  .card-title {
-    font-size: $fontSize_middle;
-    font-weight: 600;
+.introductionCard {
+  .cardTitle {
     margin: 0;
+    font-size: $fontSize_middle;
+    font-weight: $fontWeight_semibold;
+
+    @media screen and (min-width: $md) {
+      font-size: $fontSize_large;
+    }
   }
 
   .author {
     margin-top: 20px;
     font-size: $fontSize_middle;
-    font-weight: 500;
+    font-weight: $fontWeight_medium;
     line-height: 48px;
   }
 
-  .thumbnail-photos {
+  .metaRow {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+
+  .statItem {
+    color: #666;
+    font-size: 13px;
+  }
+
+  .statIconHeader {
+    font-size: 15px;
+  }
+
+  .statIconMeta {
+    font-size: 14px;
+  }
+
+  .thumbnailPhotos {
+    position: relative;
     width: 100%;
     padding: 10px 30px 0;
-    position: relative;
 
-    &.show-prev-next {
+    &.showPrevNext {
       &:hover {
-
         .prev,
         .next {
           transform: scale(1);
-          transition: 0.3;
+          transition: 0.3s;
         }
       }
     }
@@ -45,8 +66,7 @@
       right: 15px;
     }
 
-    .images-outer {
-
+    .imagesOuter {
       position: relative;
       overflow-x: scroll;
       transform: translate3d(0, 0, 0);
@@ -56,41 +76,24 @@
       }
 
       .images {
-
-        .ant-image {
+        :global(.ant-image) {
           &:not(:last-child) {
             margin-right: 10px;
           }
 
-          .thumbnail-item {
+          .thumbnailItem {
             opacity: 0.5;
             object-fit: fill;
 
             &:hover {
-              opacity: .7;
+              opacity: 0.7;
             }
 
-            &.active-thumbnail {
+            &.activeThumbnail {
               opacity: 1;
             }
           }
         }
-
-        // @media screen and (min-width: $xs) {
-        // 	width: 435px;
-        // }
-
-        // @media screen and (min-width: $md) {
-        // 	width: 600px;
-        // }
-
-        // @media screen and (min-width: $xl) {
-        // 	width: 900px;
-        // }
-
-        // @media screen and (min-width: $xxl) {
-        // 	width: 1000px;
-        // }
       }
     }
   }
@@ -99,10 +102,10 @@
     display: flex;
     align-items: center;
 
-    .creator-link {
-      font-size: $fontSize_middle;
-      color: $textPrimaryColor;
+    .creatorLink {
       margin-left: 5px;
+      color: $textPrimaryColor;
+      font-size: $fontSize_middle;
       font-weight: $fontWeight_medium;
 
       &:hover {
@@ -111,7 +114,7 @@
     }
   }
 
-  .introduction-card_creator{
+  .creatorBar {
     padding: 10px 0;
     background-color: $backgroundColor;
   }

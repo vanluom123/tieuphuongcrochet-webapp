@@ -1,361 +1,193 @@
 'use client'
 
-import React, {useState} from 'react';
-import {Avatar, Button, Dropdown, Form, Input, Menu, Space, Typography} from 'antd';
-import {CommentData} from '@/app/lib/types';
-import {DeleteOutlined, EditOutlined, EllipsisOutlined, UserOutlined} from '@ant-design/icons';
-import {createUpdateComment, deleteComment, fetchCommentReplies} from '@/app/lib/services/commentService';
-import CommentForm from './CommentForm';
-import {useSession} from 'next-auth/react';
-import {useRouter} from 'next/navigation';
-import {ROUTE_PATH, USER_ROLES} from '@/app/lib/constants';
-import {timeUtils} from '@/app/lib/utils';
-import { notification } from '@/app/lib/notify';
-import {useLocale} from "next-intl";
+import React from 'react'
 
-const {TextArea} = Input;
+import { UserOutlined } from '@ant-design/icons'
+import { Avatar, Button, Form, Input, Space, Typography } from 'antd'
+import { useLocale } from 'next-intl'
+
+import CommentActionBar from './CommentActionBar'
+import CommentForm from './CommentForm'
+import CommentReplyList from './CommentReplyList'
+import { useCommentActions } from './useCommentActions'
+
+import type { CommentData } from '@/app/lib/types'
+
+const { TextArea } = Input
 
 interface CommentItemProps {
-    comment: CommentData;
-    blogPostId?: string;
-    productId?: string;
-    freePatternId?: string;
-    onCommentUpdate: (isDelete?: boolean) => void;
-    level?: number;
+  comment: CommentData
+  blogPostId?: string
+  productId?: string
+  freePatternId?: string
+  onCommentUpdate: (isDelete?: boolean) => void
+  level?: number
 }
 
 const CommentItem: React.FC<CommentItemProps> = ({
-                                                     comment,
-                                                     blogPostId,
-                                                     productId,
-                                                     freePatternId,
-                                                     onCommentUpdate,
-                                                     level = 0
-                                                 }) => {
-    const {data: session} = useSession();
-    const router = useRouter();
-    const [showReplies, setShowReplies] = useState(false);
-    const [isReplying, setIsReplying] = useState(false);
-    const [isEditing, setIsEditing] = useState(false);
-    const [editContent, setEditContent] = useState(comment.content || '');
-    const [submitting, setSubmitting] = useState(false);
-    const [replies, setReplies] = useState<CommentData[]>(comment.replies || []);
-    const [loadedReplies, setLoadedReplies] = useState(false);
-    const [loadingReplies, setLoadingReplies] = useState(false);
-    const locale = useLocale();
+  comment,
+  blogPostId,
+  productId,
+  freePatternId,
+  onCommentUpdate,
+  level = 0,
+}) => {
+  const locale = useLocale()
+  const {
+    commentId,
+    canEdit,
+    canDelete,
+    showReplies,
+    isReplying,
+    isEditing,
+    editContent,
+    submitting,
+    replies,
+    loadingReplies,
+    setEditContent,
+    navigateToUserProfile,
+    handleReplyClick,
+    handleLoadReplies,
+    handleDelete,
+    handleEdit,
+    handleCancelEdit,
+    handleSaveEdit,
+    handleReplySuccess,
+    handleChildCommentUpdate,
+  } = useCommentActions({
+    comment,
+    blogPostId,
+    productId,
+    freePatternId,
+    onCommentUpdate,
+    level,
+  })
 
-    // Lấy ký tự đầu tiên của tên user nếu ảnh không tải được
-    const fallbackCharacter = comment.username.charAt(0).toUpperCase();
+  const fallbackCharacter = comment.username.charAt(0).toUpperCase()
 
-    // Đảm bảo comment.id luôn có giá trị
-    const commentId = comment.id || `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  return (
+    <div className="comment-item" style={{ marginBottom: 16, marginLeft: level > 0 ? 40 : 0 }}>
+      <div className="comment-content" style={{ display: 'flex' }}>
+        <Avatar
+          src={comment.userAvatar}
+          style={{ backgroundColor: '#FF8282', verticalAlign: 'middle', cursor: 'pointer' }}
+          icon={!comment.userAvatar && <UserOutlined />}
+          alt={comment.username || 'Ẩn danh'}
+          onClick={() => navigateToUserProfile(comment.userId)}
+        >
+          {fallbackCharacter}
+        </Avatar>
 
-    // Navigate to user profile
-    const navigateToUserProfile = (userId: string) => {
-        if (userId) {
-            router.push(`${ROUTE_PATH.PROFILE}/${userId}`);
-        }
-    };
-
-    const handleReplyClick = async () => {
-        setIsReplying(!isReplying);
-
-        if (!loadedReplies && comment.replyCount > 0) {
-            try {
-                setLoadingReplies(true);
-                const fetchedReplies = await fetchCommentReplies(commentId);
-                setReplies(fetchedReplies);
-                setLoadedReplies(true);
-                setLoadingReplies(false);
-            } catch (error) {
-                console.error('Failed to load replies:', error);
-                setLoadingReplies(false);
-            }
-        }
-
-        if (comment.replyCount > 0) {
-            setShowReplies(!showReplies);
-        }
-    };
-
-    const handleLoadReplies = async () => {
-        if (!loadedReplies) {
-            try {
-                setLoadingReplies(true);
-                const fetchedReplies = await fetchCommentReplies(commentId);
-                setReplies(fetchedReplies);
-                setLoadedReplies(true);
-                setLoadingReplies(false);
-            } catch (error) {
-                console.error('Failed to load replies:', error);
-                setLoadingReplies(false);
-            }
-        }
-        setShowReplies(!showReplies);
-    };
-
-    const handleDelete = async () => {
-        const result = await deleteComment(commentId);
-        if (!result.success) {
-            notification.error({ message: 'Failed', description: result.message });
-            return;
-        }
-        if (level > 0 && comment.parentId) {
-            // Nếu là reply, thông báo cho parent và chỉ rõ đây là thao tác xóa
-            onCommentUpdate(true);
-        } else {
-            // Nếu là comment gốc, chỉ cần gọi onCommentUpdate
-            onCommentUpdate();
-        }
-    };
-
-    const handleEdit = () => {
-        setIsEditing(true);
-        setEditContent(comment.content || '');
-    };
-
-    const handleCancelEdit = () => {
-        setIsEditing(false);
-    };
-
-    const handleSaveEdit = async () => {
-        if (!editContent.trim()) return;
-
-        setSubmitting(true);
-        try {
-            const result = await createUpdateComment({
-                id: commentId,
-                blogPostId,
-                productId,
-                freePatternId,
-                content: editContent,
-                parentId: comment.parentId || undefined
-            });
-
-            if (result.success) {
-                setIsEditing(false);
-                
-                // Cập nhật comment hiện tại với nội dung mới
-                if (level > 0 && comment.parentId) {
-                    // Nếu đây là một reply, thông báo cho parent component 
-                    // truyền false để biết đây không phải là xóa mà là sửa
-                    onCommentUpdate(false);
-                } else {
-                    // Nếu là root comment thì chỉ cần gọi onCommentUpdate
-                    onCommentUpdate();
-                }
-            }
-        } catch (error) {
-            console.error('Error updating comment:', error);
-        } finally {
-            setSubmitting(false);
-        }
-    };
-
-    const dropdownMenu = (
-        <Menu>
-            {session?.user?.id === comment.userId ? (
-                <>
-                    <Menu.Item key="edit" onClick={handleEdit} icon={<EditOutlined/>}>
-                        Sửa
-                    </Menu.Item>
-                    <Menu.Item key="delete" onClick={handleDelete} icon={<DeleteOutlined/>}>
-                        Xóa
-                    </Menu.Item>
-                </>
-            ) : session?.user?.role === USER_ROLES.ADMIN && (
-                <Menu.Item key="delete" onClick={handleDelete} icon={<DeleteOutlined/>}>
-                    Xóa
-                </Menu.Item>
-            )}
-        </Menu>
-    );
-
-    // Hàm tạo key duy nhất cho mỗi reply
-    const getReplyKey = (reply: CommentData, index: number) => {
-        return reply.id ? reply.id.toString() : `reply-${commentId}-${index}-${Date.now()}`;
-    };
-
-    return (
-        <div className="comment-item" style={{marginBottom: 16, marginLeft: level > 0 ? 40 : 0}}>
-            <div className="comment-content" style={{display: 'flex'}}>
-                <Avatar
-                    src={comment.userAvatar}
-                    style={{backgroundColor: '#FF8282', verticalAlign: 'middle', cursor: 'pointer'}}
-                    icon={!comment.userAvatar && <UserOutlined/>}
-                    alt={comment.username || 'Ẩn danh'}
-                    onClick={() => navigateToUserProfile(comment.userId)}
-                >
-                    {fallbackCharacter}
-                </Avatar>
-
-                <div style={{marginLeft: 12, flex: 1}}>
-                    {isEditing ? (
-                        <div className="comment-edit-form" style={{marginTop: 8}}>
-                            <Form layout="vertical">
-                                <Form.Item style={{marginBottom: 12}}>
-                                    <TextArea
-                                        value={editContent}
-                                        onChange={(e) => setEditContent(e.target.value)}
-                                        autoSize={{minRows: 2, maxRows: 6}}
-                                    />
-                                </Form.Item>
-                                <div style={{display: 'flex', justifyContent: 'flex-end'}}>
-                                    <Space>
-                                        <Button size="small" onClick={handleCancelEdit}>
-                                            Hủy
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            size="small"
-                                            onClick={handleSaveEdit}
-                                            loading={submitting}
-                                        >
-                                            Lưu
-                                        </Button>
-                                    </Space>
-                                </div>
-                            </Form>
-                        </div>
-                    ) : (
-                        <>
-                            <div className="comment-bubble" style={{
-                                backgroundColor: '#f0f2f5',
-                                borderRadius: 18,
-                                padding: '8px 12px',
-                                display: 'inline-block',
-                                maxWidth: '100%'
-                            }}>
-                                <Typography.Text
-                                    strong
-                                    style={{cursor: 'pointer'}}
-                                    onClick={() => navigateToUserProfile(comment.userId)}
-                                >
-                                    {comment.username || 'Ẩn danh'}
-                                </Typography.Text>
-                                {comment.mentionedUsername && comment.mentionedUserId && (
-                                    <Typography.Text
-                                        type="secondary"
-                                        style={{marginLeft: 4, cursor: 'pointer'}}
-                                        onClick={() => navigateToUserProfile(comment.mentionedUserId || '')}
-                                    >
-                                        @{comment.mentionedUsername}
-                                    </Typography.Text>
-                                )}
-                                <Typography.Paragraph style={{marginBottom: 0, whiteSpace: 'pre-wrap'}}>
-                                    {comment.content || ''}
-                                </Typography.Paragraph>
-                            </div>
-
-                            <div className="comment-actions" style={{marginTop: 4}}>
-                                <Space size="middle">
-                                    <Button type="link" size="small" onClick={handleReplyClick}>
-                                        Trả lời
-                                    </Button>
-                                    <Typography.Text type="secondary" style={{fontSize: 12}}>
-                                        {timeUtils.timeAgo(comment.createdDate, locale)}
-                                    </Typography.Text>
-                                    {(session?.user?.id === comment.userId || session?.user?.role === USER_ROLES.ADMIN) && (
-                                        <Dropdown overlay={dropdownMenu} trigger={['click']}>
-                                            <Button type="text" icon={<EllipsisOutlined/>} size="small"/>
-                                        </Dropdown>
-                                    )}
-                                </Space>
-                            </div>
-                        </>
-                    )}
-
-                    {isReplying && (
-                        <div style={{marginTop: 8}}>
-                            <CommentForm
-                                blogPostId={blogPostId}
-                                productId={productId}
-                                freePatternId={freePatternId}
-                                parentId={commentId}
-                                mentionedUserId={comment.userId}
-                                mentionedUsername={comment.username}
-                                onSuccess={() => {
-                                    // Tải lại danh sách replies ngay sau khi thêm thành công
-                                    const loadNewReplies = async () => {
-                                        try {
-                                            const fetchedReplies = await fetchCommentReplies(commentId);
-                                            setReplies(fetchedReplies);
-                                            // Đảm bảo hiển thị danh sách replies
-                                            setShowReplies(true);
-                                        } catch (error) {
-                                            console.error('Failed to load new replies:', error);
-                                        }
-                                    };
-                                    
-                                    loadNewReplies();
-                                    // Đánh dấu đã tải replies để không tải lại khi click vào nút Xem replies
-                                    setLoadedReplies(true);
-                                    // Ẩn form reply
-                                    setIsReplying(false);
-                                    // Thông báo component cha cập nhật
-                                    onCommentUpdate();
-                                }}
-                            />
-                        </div>
-                    )}
-
-                    {comment.replyCount > 0 && !showReplies && (
-                        <Button
-                            type="link"
-                            onClick={handleLoadReplies}
-                            style={{paddingLeft: 0}}
-                            loading={loadingReplies}
-                        >
-                            Xem {comment.replyCount} {comment.replyCount === 1 ? 'câu trả lời' : 'câu trả lời'}
-                        </Button>
-                    )}
-
-                    {showReplies && replies.length > 0 && (
-                        <div className="comment-replies" style={{marginTop: 8}}>
-                            {replies.map((reply, index) => (
-                                <CommentItem
-                                    key={getReplyKey(reply, index)}
-                                    comment={reply}
-                                    blogPostId={blogPostId}
-                                    productId={productId}
-                                    freePatternId={freePatternId}
-                                    onCommentUpdate={(isDelete = false) => {
-                                        if (isDelete) {
-                                            // Nếu là xóa reply, thì lọc nó ra khỏi danh sách ngay lập tức
-                                            setReplies(prevReplies => prevReplies.filter(r => r.id !== reply.id));
-                                        } else {
-                                            // Nếu là sửa reply hoặc hành động khác, tải lại toàn bộ replies
-                                            const updateReplies = async () => {
-                                                try {
-                                                    const fetchedReplies = await fetchCommentReplies(commentId);
-                                                    setReplies(fetchedReplies);
-                                                } catch (error) {
-                                                    console.error('Failed to update replies:', error);
-                                                }
-                                            };
-                                            updateReplies();
-                                        }
-                                        
-                                        // Sau đó gọi onCommentUpdate để thông báo cho component cha
-                                        onCommentUpdate();
-                                    }}
-                                    level={level + 1}
-                                />
-                            ))}
-                            {/* Thêm nút ẩn replies rõ ràng hơn */}
-                            <Button
-                                type="text"
-                                onClick={handleLoadReplies}
-                                style={{marginTop: 8}}
-                            >
-                                Ẩn câu trả lời
-                            </Button>
-                        </div>
-                    )}
+        <div style={{ marginLeft: 12, flex: 1 }}>
+          {isEditing ? (
+            <div className="comment-edit-form" style={{ marginTop: 8 }}>
+              <Form layout="vertical">
+                <Form.Item style={{ marginBottom: 12 }}>
+                  <TextArea
+                    value={editContent}
+                    onChange={(e) => setEditContent(e.target.value)}
+                    autoSize={{ minRows: 2, maxRows: 6 }}
+                  />
+                </Form.Item>
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <Space>
+                    <Button size="small" onClick={handleCancelEdit}>
+                      Hủy
+                    </Button>
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={handleSaveEdit}
+                      loading={submitting}
+                    >
+                      Lưu
+                    </Button>
+                  </Space>
                 </div>
+              </Form>
             </div>
-        </div>
-    );
-};
+          ) : (
+            <>
+              <div
+                className="comment-bubble"
+                style={{
+                  backgroundColor: '#f0f2f5',
+                  borderRadius: 18,
+                  padding: '8px 12px',
+                  display: 'inline-block',
+                  maxWidth: '100%',
+                }}
+              >
+                <Typography.Text
+                  strong
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => navigateToUserProfile(comment.userId)}
+                >
+                  {comment.username || 'Ẩn danh'}
+                </Typography.Text>
+                {comment.mentionedUsername && comment.mentionedUserId && (
+                  <Typography.Text
+                    type="secondary"
+                    style={{ marginLeft: 4, cursor: 'pointer' }}
+                    onClick={() => navigateToUserProfile(comment.mentionedUserId || '')}
+                  >
+                    @{comment.mentionedUsername}
+                  </Typography.Text>
+                )}
+                <Typography.Paragraph style={{ marginBottom: 0, whiteSpace: 'pre-wrap' }}>
+                  {comment.content || ''}
+                </Typography.Paragraph>
+              </div>
 
-export default CommentItem;
+              <CommentActionBar
+                createdDate={comment.createdDate}
+                locale={locale}
+                canEdit={canEdit}
+                canDelete={canDelete}
+                onReplyClick={handleReplyClick}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            </>
+          )}
+
+          {isReplying && (
+            <div style={{ marginTop: 8 }}>
+              <CommentForm
+                blogPostId={blogPostId}
+                productId={productId}
+                freePatternId={freePatternId}
+                parentId={commentId}
+                mentionedUserId={comment.userId}
+                mentionedUsername={comment.username}
+                onSuccess={handleReplySuccess}
+              />
+            </div>
+          )}
+
+          <CommentReplyList
+            commentId={commentId}
+            replyCount={comment.replyCount}
+            replies={replies}
+            showReplies={showReplies}
+            loadingReplies={loadingReplies}
+            onToggleReplies={handleLoadReplies}
+            renderReply={(reply, key) => (
+              <CommentItem
+                key={key}
+                comment={reply}
+                blogPostId={blogPostId}
+                productId={productId}
+                freePatternId={freePatternId}
+                onCommentUpdate={(isDelete = false) => handleChildCommentUpdate(reply.id, isDelete)}
+                level={level + 1}
+              />
+            )}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default CommentItem

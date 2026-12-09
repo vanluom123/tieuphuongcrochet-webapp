@@ -1,0 +1,18 @@
+.cardSocial {
+  :global(.ant-card-meta-detail) {
+    display: flex;
+    justify-content: center;
+  }
+
+  :global(.ant-card-cover) {
+    padding: 5px;
+
+    :global(.ant-image) {
+      overflow: visible;
+
+      img {
+        border-radius: 50%;
+      }
+    }
+  }
+}
