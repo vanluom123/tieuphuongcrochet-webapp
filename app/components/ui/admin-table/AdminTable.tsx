@@ -29,7 +29,7 @@ interface DataTableProps<TRecord extends AdminTableRecord = DataType> extends Om
 > {
   pageSize?: number
   pageIndex?: number
-  onEditRecord(key: string | number, record: AdminTableRecord): void
+  onEditRecord(key: string | number, record: TRecord): void
   onDeleteRecord: (key: string | number) => void | Promise<void>
   customColumns?: ColumnsType<TRecord>
   isShowImage?: boolean

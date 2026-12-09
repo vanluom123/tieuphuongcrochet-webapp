@@ -1,12 +1,14 @@
 import React, { memo, useEffect, useState } from 'react'
 import { Alert, Button, Divider, Form, Input, Modal, Space } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
+
 import DataTable from '@/app/components/ui/admin-table/AdminTable'
 import { BANNER_TYPES_DEFAULT } from '@/app/lib/constants'
-import { DataType, IBannerType, TBannerType } from '@/app/lib/types'
 import { notification } from '@/app/lib/notify'
 import { createUpdateBannerType, deleteBannerType } from '@/app/lib/services/settingService'
-import '../../ui/bannerTypes.scss'
+
+import type { DataType, IBannerType, TBannerType } from '@/app/lib/types'
+
 import styles from './SettingPage.module.scss'
 
 interface ModalForm {
@@ -22,15 +24,14 @@ interface TypeBannerModalProps {
 }
 
 const CUTypeModal = ({ openCUModal, setOpenCUModal, onRefresh }: TypeBannerModalProps) => {
-  const [form] = Form.useForm()
+  const [form] = Form.useForm<IBannerType>()
 
   useEffect(() => {
     if (!openCUModal.open) return
     if (openCUModal.id) {
-      const formData: IBannerType = {
+      form.setFieldsValue({
         name: openCUModal.name || '',
-      }
-      form.setFieldsValue(formData)
+      })
     } else {
       form.resetFields()
     }
@@ -104,7 +105,7 @@ const CUTypeModal = ({ openCUModal, setOpenCUModal, onRefresh }: TypeBannerModal
             rules={[
               { required: true, message: 'Vui lòng nhập tên' },
               {
-                validator: (_, value) => validateName(value),
+                validator: (_, value: string) => validateName(value),
               },
             ]}
           >
@@ -126,7 +127,7 @@ const BannerType = ({ bannerTypes, onRefresh, loading }: BannerTypeProps) => {
   const [openCUModal, setOpenCUModal] = useState<ModalForm>({ open: false, id: '' })
 
   const onDeleteRecord = async (id: string | number) => {
-    const res = await deleteBannerType(id as string)
+    const res = await deleteBannerType(String(id))
     if (res.success) {
       notification.success({
         message: 'Success',
@@ -141,8 +142,12 @@ const BannerType = ({ bannerTypes, onRefresh, loading }: BannerTypeProps) => {
     onRefresh()
   }
 
-  const onEditRecord = (id: string | number, values: IBannerType) => {
-    setOpenCUModal({ open: true, id, name: values.name })
+  const onEditRecord = (id: string | number, values?: DataType) => {
+    const candidate = values?.name ?? ''
+    const nextName: TBannerType = BANNER_TYPES_DEFAULT.includes(candidate as TBannerType)
+      ? (candidate as TBannerType)
+      : ''
+    setOpenCUModal({ open: true, id, name: nextName })
   }
 
   return (
@@ -157,7 +162,7 @@ const BannerType = ({ bannerTypes, onRefresh, loading }: BannerTypeProps) => {
             Tạo loại banner
           </Button>
         </div>
-        <DataTable
+        <DataTable<DataType>
           loading={loading}
           dataSource={bannerTypes}
           onDeleteRecord={onDeleteRecord}

@@ -10,7 +10,8 @@ import { Button, Layout, Menu, theme } from 'antd'
 import NavLinksDashboard, { sidebarItems } from '@/app/components/layout/admin-nav'
 import { ROUTE_PATH } from '@/app/lib/constants'
 import logo from '@/public/logo.png'
-import '@/app/ui/dashboard.scss'
+
+import styles from './AdminShell.module.scss'
 
 const { Header, Sider, Content, Footer } = Layout
 
@@ -37,50 +38,38 @@ export default function AdminShell({ children }: AdminShellProps) {
   }
 
   return (
-    <Layout className="admin-page-layout">
+    <Layout className={`${styles.adminPageLayout} admin-page-layout`}>
       <Header
-        className="admin-page-layout__header"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          padding: 0,
-          background: colorBgContainer,
-          height: 76,
-        }}
+        className={`${styles.header} admin-page-layout__header`}
+        style={{ background: colorBgContainer }}
       >
-        <div className="logo-sidebar">
+        <div className={styles.logoSidebar}>
           <Link href={ROUTE_PATH.HOME}>
             <Image width={75} height={75} priority src={logo} alt="Tiệm len Tiểu Phương" />
           </Link>
         </div>
         <Button
-          className="siderbar-large-screen"
+          className={`${styles.collapseToggle} ${styles.sidebarLargeScreen} siderbar-large-screen`}
           type="text"
           icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
           onClick={toggleCollapsed}
-          style={{
-            fontSize: '16px',
-            width: 40,
-          }}
         />
-        <span className="table-title">{getTitle()}</span>
+        <span className={styles.tableTitle}>{getTitle()}</span>
       </Header>
 
-      <Layout className="admin-page-layout__content">
+      <Layout className={`${styles.content} admin-page-layout__content`}>
         <Sider
           trigger={null}
           collapsible
           collapsed={collapsed}
           theme="light"
-          className="siderbar-large-screen"
+          className={`${styles.sidebarLargeScreen} siderbar-large-screen`}
         >
           <NavLinksDashboard />
         </Sider>
         <Content
+          className={styles.mainContent}
           style={{
-            margin: '24px 16px',
-            padding: 24,
-            minHeight: 280,
             background: colorBgContainer,
             borderRadius: borderRadiusLG,
           }}
@@ -88,7 +77,9 @@ export default function AdminShell({ children }: AdminShellProps) {
           {children}
         </Content>
       </Layout>
-      <Footer className="admin-page-layout__footer siderbar-small-screen">
+      <Footer
+        className={`${styles.footer} ${styles.sidebarSmallScreen} admin-page-layout__footer siderbar-small-screen`}
+      >
         <Menu
           mode="horizontal"
           defaultSelectedKeys={[ROUTE_PATH.DASHBOARD]}

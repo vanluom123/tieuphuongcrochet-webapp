@@ -1,115 +1,89 @@
-"use client"
+'use client'
 
-import React, { useEffect, useState } from 'react';
-import {Layout } from 'antd';
-import Image from 'next/image';
-import { MenuOutlined } from '@ant-design/icons';
-import { usePathname } from 'next/navigation';
-import Link from 'next/link';
+import { useEffect, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Layout } from 'antd'
+import { MenuOutlined } from '@ant-design/icons'
 
-import logo from '@/public/logo.png';
-import { ROUTE_PATH } from '@/app/lib/constants';
+import NotificationBell from '@/app/components/features/notifications/NotificationBell'
+import { ROUTE_PATH } from '@/app/lib/constants'
+import logo from '@/public/logo.png'
 
-import Languages from './Languages';
-import SidebarNav from './Sidebar';
-import MenuNav from './MenuNav';
-import '@/app/ui/navigation.scss';
-import UserAccount from './UserAccount';
-import NotificationBell from '@/app/components/features/notifications/NotificationBell';
+import Languages from './Languages'
+import MenuNav from './MenuNav'
+import SidebarNav from './Sidebar'
+import UserAccount from './UserAccount'
+
+import styles from './StorefrontHeader.module.scss'
 
 interface NavigationProps {
-    currentNav: string;
-    setCurrentNav: (nav: string) => void;
+  currentNav: string
+  setCurrentNav: (nav: string) => void
 }
 
 const Navigation = ({ currentNav, setCurrentNav }: NavigationProps) => {
-	const [isOpenSidebar, setIsOpenSidebar] = useState(false);
+  const [isOpenSidebar, setIsOpenSidebar] = useState(false)
 
-	const { Header } = Layout;
-	const pathname = usePathname();
+  const { Header } = Layout
+  const pathname = usePathname()
 
-	useEffect(() => {
-		const nav = pathname.split('/')[1] || '';
-		setCurrentNav(`/${nav}`);
-	}, [pathname, setCurrentNav]);
+  useEffect(() => {
+    const nav = pathname.split('/')[1] || ''
+    setCurrentNav(`/${nav}`)
+  }, [pathname, setCurrentNav])
 
+  const onClickNav = (e: { key: string }) => {
+    const key = e.key
+    if (key) {
+      setCurrentNav(key)
+      if (isOpenSidebar) {
+        setIsOpenSidebar(false)
+      }
+    }
+  }
 
-	// const context = useContext(Context);
+  const onHome = () => {
+    setCurrentNav(ROUTE_PATH.HOME)
+  }
 
-	const onClickNav = (e: { key: string }) => {
-		const key = e.key;
-		if (key) {
-			setCurrentNav(key);
-			if (isOpenSidebar) {
-				setIsOpenSidebar(false);
-			}
-		}
-	};
+  return (
+    <>
+      <Header className={`${styles.headerWrap} header-wrap`}>
+        <div className={`${styles.headerUser} header-user`}>
+          <div className={styles.sidebarMenuIcon}>
+            <MenuOutlined onClick={() => setIsOpenSidebar(true)} />
+          </div>
+          <div className={styles.headerLogo}>
+            <Link href={ROUTE_PATH.HOME} onClick={onHome}>
+              <div className={`${styles.logoWrapper} logo-wrapper`}>
+                <Image
+                  className={styles.imageLogo}
+                  fill
+                  priority
+                  src={logo.src}
+                  sizes="(min-width: 768px) 120px, 50px"
+                  alt="Tiệm len Tiểu Phương"
+                />
+              </div>
+            </Link>
+          </div>
+          <div className={styles.headerRight}>
+            <Languages />
+            <NotificationBell />
+            <UserAccount />
+          </div>
+        </div>
 
-	const onHome = () => {
-		setCurrentNav(ROUTE_PATH.HOME);
-	}
+        <MenuNav mode="horizontal" onClickNav={onClickNav} currentNav={currentNav} />
+      </Header>
 
-
-	return (
-		<>
-			<Header className='header-wrap'>
-				<div className='header-user'>
-					<div className='sidebar-menu-icon'>
-						<MenuOutlined onClick={() => setIsOpenSidebar(true)} style={{ fontSize: 20 }} />
-					</div>
-					<div className='header-logo'>
-						<Link href={ROUTE_PATH.HOME} onClick={onHome}>
-							<div className='logo-wrapper'>
-								<Image
-									className='image-logo'
-									fill
-									priority
-									src={logo.src}
-									sizes="(min-width: 768px) 120px, 50px"
-									alt='Tiệm len Tiểu Phương' />
-							</div>
-						</Link>
-					</div>
-					<div className='header-right'>
-
-						{/* Search global */}
-						{/* <Tooltip title="search">
-							<Button className='btn-search'
-								// onClick={onClickSearch}
-								icon={<SearchOutlined />} />
-						</Tooltip> */}
-
-						{/* Change language */}
-						<Languages />
-
-						{/* Notification bell */}
-						<NotificationBell />
-
-						{/* user icon */}
-						<UserAccount />	
-					</div>
-				</div>
-
-				{/* menu navigation for desktop */}
-				<MenuNav
-					mode='horizontal'
-					onClickNav={onClickNav}
-					currentNav={currentNav} />
-
-			</Header>
-
-			{/* menu navigation for mobile */}
-			<SidebarNav
-				isOpenSidebar={isOpenSidebar}
-				setIsOpenSidebar={setIsOpenSidebar}>
-				<MenuNav
-					mode='inline'
-					onClickNav={onClickNav}
-					currentNav={currentNav} />
-			</SidebarNav>
-		</>
-	)
+      <SidebarNav isOpenSidebar={isOpenSidebar} setIsOpenSidebar={setIsOpenSidebar}>
+        <MenuNav mode="inline" onClickNav={onClickNav} currentNav={currentNav} />
+      </SidebarNav>
+    </>
+  )
 }
 
-export default Navigation;
+export default Navigation
