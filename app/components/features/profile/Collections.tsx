@@ -1,19 +1,29 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+'use client'
+
+import React, { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+
+import { ExclamationCircleFilled, LeftOutlined, PlusOutlined } from '@ant-design/icons'
 import { Col, Empty, FloatButton, Row, Spin, Typography } from 'antd'
 import { useTranslations } from 'next-intl'
-import { ExclamationCircleFilled, LeftOutlined, PlusOutlined } from '@ant-design/icons'
-import CollectionCard from './CollectionCard'
-import { Collection, initialListParams, IResponseList, Pattern } from '@/app/lib/types'
+
+import FreePatternCard from '@/app/components/features/patterns/PatternCard'
+import { ROUTE_PATH } from '@/app/lib/constants'
+import { modal, notification } from '@/app/lib/notify'
 import {
   deleteCollection,
   fetchCollectionById,
   fetchFreePatternsByCollection,
   fetchUserCollections,
 } from '@/app/lib/services/profileService'
-import { ROUTE_PATH } from '@/app/lib/constants'
+import { initialListParams } from '@/app/lib/types'
+
+import CollectionCard from './CollectionCard'
 import CollectionFormModal from './CollectionFormModal'
-import { modal, notification } from '@/app/lib/notify'
-import FreePatternCard from '@/app/components/features/patterns/PatternCard'
+
+import type { Collection, IResponseList, Pattern } from '@/app/lib/types'
+
+import styles from './ProfileShared.module.scss'
 
 const { Title, Paragraph } = Typography
 
@@ -24,14 +34,16 @@ interface CollectionProps {
 
 const Collections = ({ isCreator, userId }: CollectionProps) => {
   const t = useTranslations('Profile')
+  const router = useRouter()
+
   const [collections, setCollections] = useState<Collection[]>([])
   const [modalData, setModalData] = useState({
     open: false,
     id: '',
   })
-  const [loading, setLoading] = useState(false)
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
 
-  // New states for collection detail view
   const [selectedCollection, setSelectedCollection] = useState<string | null>(null)
   const [collectionDetail, setCollectionDetail] = useState<Collection | null>(null)
   const [patterns, setPatterns] = useState<IResponseList<Pattern>>({
@@ -39,106 +51,97 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
     totalRecords: 0,
   })
   const [patternParams] = useState(initialListParams)
-  // Add a refresh trigger
-  const [refreshTrigger, setRefreshTrigger] = useState(0)
 
-  const onViewCollection = (id: string) => {
-    setSelectedCollection(id)
-    loadCollectionDetail(id)
-  }
+  const loading = loadedUserId !== userId || actionLoading
+
+  useEffect(() => {
+    let cancelled = false
+    fetchUserCollections(userId)
+      .then((data) => {
+        if (!cancelled) {
+          setCollections(data)
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          console.error('Error loading collections:', error)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadedUserId(userId)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
+
+  const loadCollections = useCallback(async () => {
+    setActionLoading(true)
+    try {
+      const data = await fetchUserCollections(userId)
+      setCollections(data)
+    } catch (error: unknown) {
+      console.error('Error loading collections:', error)
+    } finally {
+      setActionLoading(false)
+    }
+  }, [userId])
 
   const loadCollectionDetail = useCallback(
     async (collectionId: string) => {
-      setLoading(true)
+      setActionLoading(true)
       try {
         const [colData, patternsData] = await Promise.all([
           fetchCollectionById(userId, collectionId),
           fetchFreePatternsByCollection(userId, collectionId, patternParams),
         ])
 
-        const collectionData = colData.data
-        const patternsResult = {
+        setCollectionDetail(colData.data)
+        setPatterns({
           data: (patternsData.data as Pattern[]) || [],
           totalRecords: patternsData.totalRecords || 0,
-        }
-
-        setCollectionDetail(collectionData)
-        setPatterns(patternsResult)
-      } catch (error) {
-        // Set empty data on error to prevent UI issues
+        })
+      } catch (error: unknown) {
+        console.error('Error loading collection detail:', error)
         setPatterns({ data: [], totalRecords: 0 })
       } finally {
-        setLoading(false)
+        setActionLoading(false)
       }
     },
     [userId, patternParams],
   )
 
-  const loadCollections = useCallback(async () => {
-    setLoading(true)
-    try {
-      const data = await fetchUserCollections(userId)
-      setCollections(data)
-    } catch (error) {
-      console.error('Error loading collections:', error)
-    } finally {
-      setLoading(false)
-    }
-  }, [userId])
+  const onViewCollection = (id: string) => {
+    setSelectedCollection(id)
+    void loadCollectionDetail(id)
+  }
 
-  // Function to refresh both collection list and detail data
-  const refreshAllData = useCallback(() => {
-    // Refresh collections list
-    loadCollections()
-
-    // If collection detail is open, refresh it too
-    if (selectedCollection) {
-      loadCollectionDetail(selectedCollection)
-    }
-  }, [loadCollections, loadCollectionDetail, selectedCollection])
-
-  // Handle pattern unbookmarked/removed event
   const handlePatternRemoved = () => {
     if (selectedCollection) {
-      loadCollectionDetail(selectedCollection)
-      // Cập nhật danh sách collections để đảm bảo số lượng pattern được cập nhật kịp thời
-      loadCollections()
+      void loadCollectionDetail(selectedCollection)
+      void loadCollections()
     }
   }
 
-  // Load collections on mount and when triggers change
-  useEffect(() => {
-    loadCollections()
-  }, [loadCollections])
-
-  // Add effect to refresh data when trigger changes
-  useEffect(() => {
-    if (refreshTrigger > 0) {
-      refreshAllData()
-    }
-  }, [refreshTrigger, refreshAllData])
-
-  // Thêm hàm để làm mới danh sách collections sau khi quay lại từ collection detail
   const handleBackToCollections = () => {
-    // Làm mới danh sách collections để cập nhật số lượng mẫu
-    loadCollections()
+    void loadCollections()
     setSelectedCollection(null)
     setCollectionDetail(null)
   }
-
-  // Không cần load bookmark status nữa vì chúng ta đã loại bỏ useBookmark
 
   const onAddCollection = () => {
     setModalData({ open: true, id: '' })
   }
 
   const onRefreshData = () => {
-    loadCollections()
+    void loadCollections()
   }
 
   const onDeleteCollection = (id: string) => {
     if (id) {
-      // Tiến hành xóa collection trực tiếp
       deleteCollection(id)
         .then((res) => {
           if (res.success) {
@@ -154,7 +157,7 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
             })
           }
         })
-        .catch((error) => {
+        .catch((error: unknown) => {
           console.error('Error deleting collection:', error)
           notification.error({
             message: 'Error',
@@ -178,49 +181,35 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
     })
   }
 
-  const displayPlusButton = useMemo(() => {
-    if (isCreator && !selectedCollection) {
-      return (
-        <FloatButton
-          type="primary"
-          tooltip={<div>{t('collections.add')}</div>}
-          shape="circle"
-          icon={<PlusOutlined />}
-          onClick={onAddCollection}
-        />
-      )
-    }
-    return null
-  }, [isCreator, selectedCollection, t])
-
   const onEdit = (id: string) => {
     setModalData({ open: true, id: `${id}` })
   }
 
   const onViewPattern = (id: string | number) => {
-    window.location.href = `${ROUTE_PATH.FREEPATTERNS}/${id}`
+    router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)
   }
 
   return (
-    <Spin spinning={loading} size={'large'}>
-      <div className="collections-tab">
+    <Spin spinning={loading} size="large">
+      <div className={styles.collectionsTab}>
         {selectedCollection ? (
-          // Collection detail view
-          <div className="collection-detail-container">
-            <button className="profile-back-button" onClick={handleBackToCollections}>
+          <div className={styles.collectionDetailContainer}>
+            <button
+              type="button"
+              className={styles.profileBackButton}
+              onClick={handleBackToCollections}
+            >
               <LeftOutlined /> {t('back')}
             </button>
 
-            {/* Collection header */}
             {collectionDetail && (
-              <div className="collection-header mb-6">
+              <div className={`${styles.collectionHeader} mb-6`}>
                 <Title level={2}>{collectionDetail.name}</Title>
                 <Paragraph>{collectionDetail.description}</Paragraph>
               </div>
             )}
 
-            {/* Patterns grid */}
-            <div className="patterns-grid">
+            <div>
               {patterns.data.length > 0 ? (
                 <Row gutter={[16, 16]}>
                   {patterns.data.map((pattern) => (
@@ -239,7 +228,6 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
             </div>
           </div>
         ) : (
-          // Collections list view
           <Row gutter={[16, 16]}>
             {collections.length > 0 ? (
               collections.map((collection) => (
@@ -260,7 +248,15 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
             )}
           </Row>
         )}
-        {displayPlusButton}
+        {isCreator && !selectedCollection && (
+          <FloatButton
+            type="primary"
+            tooltip={<div>{t('collections.add')}</div>}
+            shape="circle"
+            icon={<PlusOutlined />}
+            onClick={onAddCollection}
+          />
+        )}
       </div>
       <CollectionFormModal
         modalData={modalData}

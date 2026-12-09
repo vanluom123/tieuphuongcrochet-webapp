@@ -1,47 +1,50 @@
-'use client';
+'use client'
 
-import React, { useMemo } from 'react';
-import { Modal } from 'antd';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import React, { useMemo } from 'react'
+import Image from 'next/image'
 
-import logo from '@/public/logo.png';
-import { useAuthModal } from '@/app/context/AuthModalProvider';
-import { AuthIntent } from '@/app/lib/auth/types';
-import LoginForm from '@/app/components/features/auth/forms/LoginForm';
-import RegisterForm from '@/app/components/features/auth/forms/RegisterForm';
-import ForgotPasswordForm from '@/app/components/features/auth/forms/ForgotPasswordForm';
-import ResendVerificationForm from '@/app/components/features/auth/forms/ResendVerificationForm';
-import '@/app/ui/components/authModal.scss';
-import '@/app/ui/components/authForm.scss';
+import { Modal } from 'antd'
+import { useTranslations } from 'next-intl'
 
-const INTENT_KEYS: Record<AuthIntent, string> = {
+import { useAuthModal } from '@/app/context/AuthModalProvider'
+import logo from '@/public/logo.png'
+
+import ForgotPasswordForm from './forms/ForgotPasswordForm'
+import LoginForm from './forms/LoginForm'
+import RegisterForm from './forms/RegisterForm'
+import ResendVerificationForm from './forms/ResendVerificationForm'
+
+import type { AuthIntent } from '@/app/lib/auth/types'
+
+import styles from './AuthModal.module.scss'
+
+const INTENT_KEYS = {
   save_pattern: 'intent_save_pattern',
   like: 'intent_like',
   comment: 'intent_comment',
-};
+} as const satisfies Record<AuthIntent, string>
 
 const AuthModal: React.FC = () => {
   const { open, view, intent, prefillEmail, closeAuth, setAuthView, handleLoginSuccess } =
-    useAuthModal();
-  const tLogin = useTranslations('Login');
-  const tRegister = useTranslations('Register');
-  const tForgot = useTranslations('ForgotPassword');
-  const tResend = useTranslations('ResendVerification');
-  const tAuth = useTranslations('Auth');
+    useAuthModal()
+  const tLogin = useTranslations('Login')
+  const tRegister = useTranslations('Register')
+  const tForgot = useTranslations('ForgotPassword')
+  const tResend = useTranslations('ResendVerification')
+  const tAuth = useTranslations('Auth')
 
   const title = useMemo(() => {
-    if (view === 'register') return tRegister('title');
-    if (view === 'forgot') return tForgot('title');
-    if (view === 'resend_verification') return tResend('title');
-    return tLogin('title');
-  }, [view, tLogin, tRegister, tForgot, tResend]);
+    if (view === 'register') return tRegister('title')
+    if (view === 'forgot') return tForgot('title')
+    if (view === 'resend_verification') return tResend('title')
+    return tLogin('title')
+  }, [view, tLogin, tRegister, tForgot, tResend])
 
   const subtitle = useMemo(() => {
-    if (view !== 'login' || !intent) return null;
-    const key = INTENT_KEYS[intent];
-    return tAuth(key);
-  }, [view, intent, tAuth]);
+    if (view !== 'login' || !intent) return null
+    const key = INTENT_KEYS[intent]
+    return tAuth(key)
+  }, [view, intent, tAuth])
 
   return (
     <Modal
@@ -50,30 +53,26 @@ const AuthModal: React.FC = () => {
       footer={null}
       centered
       width={440}
-      className="auth-modal"
+      className={styles.authModal}
       destroyOnHidden
       styles={{
         mask: { backgroundColor: 'rgba(41, 41, 41, 0.45)' },
       }}
     >
-      <div className="auth-modal-panel">
-        <header className="auth-modal-header">
+      <div className={styles.authModalPanel}>
+        <header className={styles.authModalHeader}>
           <Image src={logo} alt="Tiệm len Tiểu Phương" width={48} height={48} priority />
-          <div className="auth-modal-heading">
-            <h2 className="auth-modal-title">{title}</h2>
-            {subtitle && <p className="auth-modal-subtitle">{subtitle}</p>}
+          <div className={styles.authModalHeading}>
+            <h2 className={styles.authModalTitle}>{title}</h2>
+            {subtitle && <p className={styles.authModalSubtitle}>{subtitle}</p>}
           </div>
         </header>
-        <div className="auth-modal-body" key={view}>
+        <div className={styles.authModalBody} key={view}>
           {view === 'login' && (
             <LoginForm onNavigate={setAuthView} onLoginSuccess={handleLoginSuccess} />
           )}
-          {view === 'register' && (
-            <RegisterForm onNavigateLogin={() => setAuthView('login')} />
-          )}
-          {view === 'forgot' && (
-            <ForgotPasswordForm onBackToLogin={() => setAuthView('login')} />
-          )}
+          {view === 'register' && <RegisterForm onNavigateLogin={() => setAuthView('login')} />}
+          {view === 'forgot' && <ForgotPasswordForm onBackToLogin={() => setAuthView('login')} />}
           {view === 'resend_verification' && (
             <ResendVerificationForm
               initialEmail={prefillEmail}
@@ -84,7 +83,7 @@ const AuthModal: React.FC = () => {
         </div>
       </div>
     </Modal>
-  );
-};
+  )
+}
 
-export default AuthModal;
+export default AuthModal

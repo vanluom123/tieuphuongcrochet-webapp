@@ -1,149 +1,127 @@
-"use client";
+'use client'
 
-import { useEffect, useState, useRef, useMemo } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { paymentService } from "@/app/lib/services/paymentService";
-import { Spin, Typography, Result, Button } from "antd";
-import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
-import { ROUTE_PATH, USER_ROLES } from "@/app/lib/constants";
-import styles from "./page.module.scss";
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 
-const { Title, Text } = Typography;
+import { Button, Result, Spin, Typography } from 'antd'
+import { useSession } from 'next-auth/react'
+import { useTranslations } from 'next-intl'
+
+import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constants'
+import { paymentService } from '@/app/lib/services/paymentService'
+
+import styles from './page.module.scss'
+
+const { Title, Text } = Typography
 
 export default function PremiumCapturePage() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const t = useTranslations("Premium");
-  const token = searchParams.get("token");
-  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
-  const { status: sessionStatus, update } = useSession();
-  const hasCaptured = useRef(false);
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const t = useTranslations('Premium')
+  const token = searchParams.get('token')
+  const [captureStatus, setCaptureStatus] = useState<'loading' | 'success' | 'error'>('loading')
+  const { status: sessionStatus, update } = useSession()
+  const hasCaptured = useRef(false)
+
+  const effectiveStatus = token ? captureStatus : 'error'
 
   useEffect(() => {
-    if (!token) {
-      setStatus("error");
-      return;
+    if (!token || sessionStatus === 'loading' || hasCaptured.current) {
+      return
     }
-
-    // Wait for session to be loaded before attempting payment capture.
-    // The update() function silently returns early when session is still loading,
-    // which would cause the role update to be skipped.
-    if (sessionStatus === "loading") {
-      return;
-    }
-
-    if (hasCaptured.current) {
-      return;
-    }
-    hasCaptured.current = true;
+    hasCaptured.current = true
 
     const capturePayment = async () => {
       try {
-        const response = await paymentService.capturePayment({ orderId: token });
-        if (response && response.status === "SUCCESS") {
-          // Update the session role to reflect Premium status.
-          // update() only works when the session is already loaded (not in loading state).
-          // It returns the updated session on success, or null on failure.
-          const updatedSession = await update({ role: USER_ROLES.PREMIUM_USER });
+        const response = await paymentService.capturePayment({ orderId: token })
+        if (response && response.status === 'SUCCESS') {
+          const updatedSession = await update({ role: USER_ROLES.PREMIUM_USER })
 
           if (updatedSession?.user?.role !== USER_ROLES.PREMIUM_USER) {
-            // If client-side update failed, force a hard session refresh
-            // by navigating with a full page reload so the server re-reads
-            // the JWT with the updated role from the backend.
-            console.warn(
-              "Session update did not reflect premium role. Forcing session refresh."
-            );
+            console.warn('Session update did not reflect premium role. Forcing session refresh.')
           }
 
-          // Invalidate Router Cache so the server re-fetches fresh session data
-          router.refresh();
-          setStatus("success");
+          router.refresh()
+          setCaptureStatus('success')
         } else {
-          setStatus("error");
+          setCaptureStatus('error')
         }
-      } catch (error) {
-        console.error("Error capturing payment:", error);
-        setStatus("error");
+      } catch (error: unknown) {
+        console.error('Error capturing payment:', error)
+        setCaptureStatus('error')
       }
-    };
+    }
 
-    capturePayment();
-  }, [token, sessionStatus, update, router]);
+    void capturePayment()
+  }, [token, sessionStatus, update, router])
 
-  const successExtra = useMemo(() => [
-    <Button
-      key="home"
-      type="primary"
-      size="large"
-      onClick={() => (window.location.href = ROUTE_PATH.HOME)}
-      className={styles.captureButton}
-    >
-      {t("capture.success_button")}
-    </Button>,
-  ], [t]);
+  const successExtra = useMemo(
+    () => [
+      <Button
+        key="home"
+        type="primary"
+        size="large"
+        onClick={() => (window.location.href = ROUTE_PATH.HOME)}
+        className={styles.captureButton}
+      >
+        {t('capture.success_button')}
+      </Button>,
+    ],
+    [t],
+  )
 
-  const errorExtra = useMemo(() => [
-    <Button
-      key="retry"
-      type="primary"
-      size="large"
-      onClick={() => router.push(ROUTE_PATH.HOME)}
-      className={styles.captureButton}
-    >
-      {t("capture.error_button")}
-    </Button>,
-  ], [router, t]);
+  const errorExtra = useMemo(
+    () => [
+      <Button
+        key="retry"
+        type="primary"
+        size="large"
+        onClick={() => router.push(ROUTE_PATH.HOME)}
+        className={styles.captureButton}
+      >
+        {t('capture.error_button')}
+      </Button>,
+    ],
+    [router, t],
+  )
 
   return (
     <div className={styles.captureContainer}>
       <div className={styles.captureCard}>
-        {status === "loading" && (
+        {effectiveStatus === 'loading' && (
           <>
             <Spin size="large" className={styles.captureSpin} />
             <Title level={3} className={styles.captureTitle}>
-              {t("capture.loading_title")}
+              {t('capture.loading_title')}
             </Title>
-            <Text className={styles.captureText}>
-              {t("capture.loading_description")}
-            </Text>
+            <Text className={styles.captureText}>{t('capture.loading_description')}</Text>
           </>
         )}
 
-        {status === "success" && (
+        {effectiveStatus === 'success' && (
           <Result
             status="success"
-            title={
-              <span className={styles.captureResultTitle}>
-                {t("capture.success_title")}
-              </span>
-            }
+            title={<span className={styles.captureResultTitle}>{t('capture.success_title')}</span>}
             subTitle={
               <span className={styles.captureResultSubtitle}>
-                {t("capture.success_description")}
+                {t('capture.success_description')}
               </span>
             }
             extra={successExtra}
           />
         )}
 
-        {status === "error" && (
+        {effectiveStatus === 'error' && (
           <Result
             status="error"
-            title={
-              <span className={styles.captureResultTitle}>
-                {t("capture.error_title")}
-              </span>
-            }
+            title={<span className={styles.captureResultTitle}>{t('capture.error_title')}</span>}
             subTitle={
-              <span className={styles.captureResultSubtitle}>
-                {t("capture.error_description")}
-              </span>
+              <span className={styles.captureResultSubtitle}>{t('capture.error_description')}</span>
             }
             extra={errorExtra}
           />
         )}
       </div>
     </div>
-  );
+  )
 }

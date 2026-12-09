@@ -1,14 +1,18 @@
 'use client'
 
 import React from 'react'
+import { useRouter } from 'next/navigation'
+
 import { Col, Empty, Row } from 'antd'
 
 import FreePatternCard from '@/app/components/features/patterns/PatternCard'
 import HeaderPart from '@/app/components/layout/section-heading'
-import { ROUTE_PATH } from '@/app/lib/constants'
 import ReadMoreBtn from '@/app/components/ui/read-more'
-import { Pattern } from '@/app/lib/types'
-import { useRouter } from 'next/navigation'
+import { ROUTE_PATH } from '@/app/lib/constants'
+
+import type { Pattern } from '@/app/lib/types'
+
+import styles from './Home.module.scss'
 
 const FreePatternsNode = ({ patterns }: { patterns: Pattern[] }) => {
   const router = useRouter()
@@ -39,7 +43,7 @@ const FreePatternsNode = ({ patterns }: { patterns: Pattern[] }) => {
         ))}
       </Row>
       {patterns?.length > 0 ? (
-        <div className="read-more">
+        <div className={styles.readMore}>
           <ReadMoreBtn path={ROUTE_PATH.FREEPATTERNS} />
         </div>
       ) : (

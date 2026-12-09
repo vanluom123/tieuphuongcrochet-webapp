@@ -1,92 +1,112 @@
-'use client';
-import React, { memo, useCallback, useEffect, useState } from 'react';
-import { Col, Empty, Pagination, Row, Spin } from 'antd';
-import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
+'use client'
 
-import { initialListParams, IResponseList, Pattern } from '@/app/lib/types';
-import { fetchLikedFreePatterns } from '@/app/lib/services/profileService';
-import { ROUTE_PATH } from '@/app/lib/constants';
-import FreePatternCard from '@/app/components/features/patterns/PatternCard';
+import React, { memo, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+
+import { Col, Empty, Pagination, Row, Spin } from 'antd'
+
+import FreePatternCard from '@/app/components/features/patterns/PatternCard'
+import { ROUTE_PATH } from '@/app/lib/constants'
+import { fetchLikedFreePatterns } from '@/app/lib/services/profileService'
+import { initialListParams } from '@/app/lib/types'
+
+import type { IResponseList, Pattern } from '@/app/lib/types'
+
+import styles from './ProfileShared.module.scss'
 
 interface LikedPatternsProps {
-    userId: string;
+  userId: string
 }
 
 const LikedPatterns = ({ userId }: LikedPatternsProps) => {
-    const t = useTranslations('Profile');
-    const [patterns, setPatterns] = useState<IResponseList<Pattern>>({
-        data: [],
-        totalRecords: 0
-    });
-    const [loading, setLoading] = useState(false);
-    const router = useRouter();
-    const [params, setParams] = useState(initialListParams);
+  const router = useRouter()
+  const [patterns, setPatterns] = useState<IResponseList<Pattern>>({
+    data: [],
+    totalRecords: 0,
+  })
+  const [params, setParams] = useState(initialListParams)
+  const [loadedKey, setLoadedKey] = useState<string | null>(null)
 
-    const onRefreshData = useCallback(() => {
-        setLoading(true);
-        fetchLikedFreePatterns(userId, params)
-            .then(({ data, totalRecords }) => setPatterns({
-                data: data,
-                totalRecords
-            }))
-            .catch(error => {
-                console.error('Error fetching liked patterns:', error);
-            })
-            .finally(() => setLoading(false));
-    }, [userId, params]);
+  const queryKey = `${userId}:${params.pageNo}:${params.pageSize}:${params.sortBy ?? ''}:${params.sortDir ?? ''}:${params.filter}`
+  const loading = loadedKey !== queryKey
 
-    useEffect(() => {
-        onRefreshData();
-    }, [onRefreshData]);
+  useEffect(() => {
+    let cancelled = false
+    fetchLikedFreePatterns(userId, params)
+      .then(({ data, totalRecords }) => {
+        if (!cancelled) {
+          setPatterns({
+            data,
+            totalRecords,
+          })
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          console.error('Error fetching liked patterns:', error)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadedKey(queryKey)
+        }
+      })
 
-    const onViewPattern = (id: string | number) => {
-        router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`);
-    };
+    return () => {
+      cancelled = true
+    }
+  }, [userId, params, queryKey])
 
-    const onChange = (page: number, pageSize: number) => {
-        setParams(prevParams => ({
-            ...prevParams,
-            pageNo: page - 1,
-            pageSize: pageSize
-        }));
-    };
+  const onViewPattern = (id: string | number) => {
+    router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)
+  }
 
-    return (
-        <Spin spinning={loading} size="large">
-            <div className="patterns-tab">
-                {patterns.totalRecords > 0 ? (
-                    <div>
-                        <Row gutter={[{ xs: 8, sm: 16, xl: 24 }, { xs: 12, sm: 16, xl: 24 }]}>
-                            {patterns.data.map((pattern, index) => (
-                                <Col xs={12} sm={8} lg={6} key={index}>
-                                    <FreePatternCard
-                                        pattern={{ ...pattern, src: pattern.fileContent || '' }}
-                                        onReadDetail={() => onViewPattern(pattern.id || '')}
-                                    />
-                                </Col>
-                            ))}
-                        </Row>
-                        <Pagination
-                            className='pagination'
-                            responsive
-                            total={patterns.totalRecords}
-                            {
-                                ...(params.pageNo !== -1 ? { current: params.pageNo + 1 } : {})
-                            }
-                            pageSize={params.pageSize}
-                            showSizeChanger
-                            showQuickJumper
-                            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-                            onChange={onChange}
-                        />
-                    </div>
-                ) : (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-                )}
-            </div>
-        </Spin>
-    );
-};
+  const onChange = (page: number, pageSize: number) => {
+    setParams((prevParams) => ({
+      ...prevParams,
+      pageNo: page - 1,
+      pageSize,
+    }))
+  }
 
-export default memo(LikedPatterns);
+  return (
+    <Spin spinning={loading} size="large">
+      <div className={styles.patternsTab}>
+        {patterns.totalRecords > 0 ? (
+          <div>
+            <Row
+              gutter={[
+                { xs: 8, sm: 16, xl: 24 },
+                { xs: 12, sm: 16, xl: 24 },
+              ]}
+            >
+              {patterns.data.map((pattern, index) => (
+                <Col xs={12} sm={8} lg={6} key={pattern.id ?? index}>
+                  <FreePatternCard
+                    pattern={{ ...pattern, src: pattern.fileContent || '' }}
+                    onReadDetail={() => onViewPattern(pattern.id || '')}
+                  />
+                </Col>
+              ))}
+            </Row>
+            <Pagination
+              className="pagination"
+              responsive
+              total={patterns.totalRecords}
+              {...(params.pageNo !== -1 ? { current: params.pageNo + 1 } : {})}
+              pageSize={params.pageSize}
+              showSizeChanger
+              showQuickJumper
+              showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              onChange={onChange}
+            />
+          </div>
+        ) : (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        )}
+      </div>
+    </Spin>
+  )
+}
+
+export default memo(LikedPatterns)
