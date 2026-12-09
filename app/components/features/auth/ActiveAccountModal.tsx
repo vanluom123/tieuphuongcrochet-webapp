@@ -5,7 +5,9 @@ import { Button, Modal, Typography, Flex } from 'antd';
 import { MailOutlined, ReloadOutlined, InfoCircleOutlined, EditOutlined } from '@ant-design/icons';
 import { useTranslations } from 'next-intl';
 import { resendVerificationEmail } from '@/app/lib/services/registerService';
-import { notification } from '@/app/lib/notify';
+import { notification } from '@/app/lib/notify'
+
+import styles from './ActiveAccountModal.module.scss'
 
 const { Text } = Typography;
 
@@ -71,7 +73,7 @@ const ActiveAccountModal: React.FC<ActiveAccountModalProps> = ({
 
   return (
     <Modal
-      className="active-account-modal"
+      className={styles.activeAccountModal}
       title={null}
       open={isOpen}
       onCancel={onCancel}
@@ -89,8 +91,8 @@ const ActiveAccountModal: React.FC<ActiveAccountModalProps> = ({
         </Flex>
       }
     >
-      <div className="modal-icon-header">
-        <div className="icon-wrapper">
+      <div className={styles.modalIconHeader}>
+        <div className={styles.iconWrapper}>
           <MailOutlined />
         </div>
       </div>
@@ -104,9 +106,9 @@ const ActiveAccountModal: React.FC<ActiveAccountModalProps> = ({
       </p>
 
       {email && (
-        <div className="registered-email-card">
-          <div className="email-info" title={email}>
-            <MailOutlined className="mail-icon" />
+        <div className={styles.registeredEmailCard}>
+          <div className={styles.emailInfo} title={email}>
+            <MailOutlined className={styles.mailIcon} />
             <Text ellipsis style={{ maxWidth: 220 }}>
               {email}
             </Text>
@@ -125,12 +127,12 @@ const ActiveAccountModal: React.FC<ActiveAccountModalProps> = ({
         </div>
       )}
 
-      <div className="spam-note">
+      <div className={styles.spamNote}>
         <InfoCircleOutlined style={{ color: '#faad14' }} />
         <span>{t('spam_note')}</span>
       </div>
 
-      <div className="resend-section">
+      <div className={styles.resendSection}>
         <Flex vertical gap={8} align="center">
           <Button
             block

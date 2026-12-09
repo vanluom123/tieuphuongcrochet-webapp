@@ -1,6 +1,7 @@
-import React from "react";
-import { Divider, Flex } from "antd";
-import { useTranslations } from "next-intl";
+import { Divider, Flex } from 'antd'
+import { useTranslations } from 'next-intl'
+
+import styles from './SectionHeading.module.scss'
 interface HeaderPartProps {
 	titleId: string;
 	descriptionId: string;
@@ -11,13 +12,13 @@ const HeaderPart = ({ titleId, descriptionId, isShowDivider }: HeaderPartProps) 
 	const t = useTranslations();
 
 	return (
-		<div className="header-part responsive text-box">
-			{isShowDivider && <Divider className="header-divider" />}
-			{titleId && <div className="header-title animation-wrap">
+		<div className={`${styles.headerPart} text-box`}>
+			{isShowDivider && <Divider className={`${styles.headerDivider} header-divider`} />}
+			{titleId && <div className={`${styles.headerTitle} animation-wrap`}>
 				<Flex justify='center' >
-					<h2 className="title">{t(titleId)}</h2>
+					<h2 className={`${styles.title} title`}>{t(titleId)}</h2>
 				</Flex>
-				<Flex justify='center' className="description">
+				<Flex justify='center' className={`${styles.description} description`}>
 					{descriptionId && t(descriptionId)}
 				</Flex>
 			</div>}

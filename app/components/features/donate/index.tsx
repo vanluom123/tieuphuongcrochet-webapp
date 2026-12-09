@@ -3,7 +3,9 @@ import {Divider, Modal, Space, Typography} from 'antd';
 import { HeartOutlined } from '@ant-design/icons';
 import { useTranslations } from 'next-intl';
 import PayPalDonateButton from "./PayPalDonateButton";
-import QRDonate from "./QRDonate";
+import QRDonate from './QRDonate'
+
+import styles from './DonateModal.module.scss'
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -19,11 +21,11 @@ const DonateModal: React.FC<DonateModalProps> = ({ isOpen, onClose }) => {
       open={isOpen}
       onCancel={onClose}
       footer={null}
-      className="donate-modal"
+      className={styles.donateModal}
       style={{zIndex: 11}}
       title={
         <div style={{ textAlign: 'center' }}>
-          <Title level={3} className='donate-modal-title'>
+          <Title level={3} className={styles.donateModalTitle}>
             <HeartOutlined style={{ color: '#ff4d4f', marginRight: 8 }} />
             {t('title')}
           </Title>
@@ -31,7 +33,7 @@ const DonateModal: React.FC<DonateModalProps> = ({ isOpen, onClose }) => {
       }
     >
       <div style={{ padding: '0 10px' }}>
-        <p className='donate-modal-message'>
+        <p className={styles.donateModalMessage}>
           {t('message')}
         </p>
         <div className='donate-modal-content'>

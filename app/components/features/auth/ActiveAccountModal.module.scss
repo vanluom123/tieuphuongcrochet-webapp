@@ -1,0 +1,68 @@
+@use '@/app/variables.module.scss' as *;
+
+// antd Modal renders in a portal on document.body
+.activeAccountModal {
+  .modalIconHeader {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .iconWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    font-size: 32px;
+    color: $colorPrimary;
+    background-color: #fff1f0;
+    border: 1px solid $borderColor;
+    border-radius: 50%;
+  }
+
+  .registeredEmailCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0 10px;
+    padding: 10px 14px;
+    background-color: #fafafa;
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+  }
+
+  .emailInfo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: $fontWeight_medium;
+    color: $textPrimaryColor;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mailIcon {
+    font-size: 16px;
+    color: $colorPrimary;
+  }
+
+  .spamNote {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: $textSecondColor;
+  }
+
+  .resendSection {
+    margin-bottom: 20px;
+    padding: 12px;
+    background: #fdfdfd;
+    border: 1px dashed #e8e8e8;
+    border-radius: 8px;
+  }
+}

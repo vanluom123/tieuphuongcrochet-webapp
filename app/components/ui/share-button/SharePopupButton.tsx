@@ -12,6 +12,8 @@ import zalo from '@/public/zalo.png'
 
 import type { StaticImageData } from 'next/image'
 
+import styles from './ShareButton.module.scss'
+
 type SharePlatform = 'facebook' | 'messenger' | 'zalo'
 
 interface SharePopupButtonProps {
@@ -71,7 +73,7 @@ export default function SharePopupButton({ platform, appId, redirectUri }: Share
   }
 
   return (
-    <Button type="text" onClick={handleClick} className="share-social-button">
+    <Button type="text" onClick={handleClick} className={styles.shareSocialButton}>
       <Flex vertical justify="center" align="center" gap="small">
         <Image
           width={32}

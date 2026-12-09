@@ -1,0 +1,57 @@
+@use '@/app/variables.module.scss' as *;
+
+.breadCrumbsWrap {
+  height: 250px;
+  background-position: center center;
+  background-size: cover;
+
+  @media screen and (min-width: $xs) {
+    height: 300px;
+  }
+
+  @media screen and (min-width: $md) {
+    height: 350px;
+  }
+
+  @media screen and (min-width: $xl) {
+    height: 400px;
+  }
+
+  @media screen and (min-width: $xxl) {
+    height: 450px;
+  }
+
+  :global(.container) {
+    position: relative;
+    height: 100%;
+  }
+}
+
+.breadCrumbsTitle {
+  position: absolute;
+  top: 40%;
+  text-transform: capitalize;
+
+  :global(.ant-breadcrumb) {
+    font-size: 26px;
+
+    a {
+      color: $textSecondColor;
+
+      &:hover {
+        background-color: unset;
+        text-decoration: underline;
+      }
+    }
+
+    li:last-child {
+      color: $textPrimaryColor;
+    }
+  }
+}
+
+.titlePage {
+  margin: 0;
+  font-size: 40px;
+  color: $textPrimaryColor;
+}

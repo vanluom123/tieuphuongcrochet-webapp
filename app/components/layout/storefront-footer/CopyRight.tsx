@@ -1,18 +1,24 @@
-import { YoutubeOutlined, FacebookOutlined } from '@ant-design/icons';
-import { Divider, Space } from 'antd';
-import Link from 'next/link';
-import { SOCIAL_LINKS } from '@/app/lib/constants';
+import Link from 'next/link'
 
-const SocialLink = ({ href, icon }: { href: string; icon: React.ReactNode }) => (
+import { FacebookOutlined, YoutubeOutlined } from '@ant-design/icons'
+import { Divider, Space } from 'antd'
+
+import { SOCIAL_LINKS } from '@/app/lib/constants'
+
+import type { ReactNode } from 'react'
+
+import styles from './StorefrontFooter.module.scss'
+
+const SocialLink = ({ href, icon }: { href: string; icon: ReactNode }) => (
 	<Link target='_blank' href={href}>
 		{icon}
 	</Link>
 );
 
 const CopyRight = () => (
-	<div className='copyright-wrap'>
-		<p className='copyright'>Tiểu Phương © {new Date().getFullYear()} Created by Lượm & Phương</p>
-		<Space className='social-link' style={{ width: '100%', justifyContent: 'center' }}>
+	<div className={styles.copyrightWrap}>
+		<p className={styles.copyright}>Tiểu Phương © {new Date().getFullYear()} Created by Lượm & Phương</p>
+		<Space className={styles.socialLink} style={{ width: '100%', justifyContent: 'center' }}>
 			<SocialLink
 				href={SOCIAL_LINKS.FACEBOOK}
 				icon={<FacebookOutlined

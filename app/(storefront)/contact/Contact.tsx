@@ -66,10 +66,10 @@ const Contact = () => {
     <>
       <StructuredData data={contactSchema} />
       <Space direction="vertical" size={40} style={{ width: '100%' }}>
-        <Row gutter={30} className={`contact-page scroll-animate ${styles.contactPage}`}>
+        <Row gutter={30} className={`scroll-animate ${styles.contactPage}`}>
           <Col xs={24} md={12} className="animation-wrap">
-            <h1 className="content-title">{t('title')}</h1>
-            <p className="content-text">{t('description')}</p>
+            <h1 className={`${styles.contentTitle} content-title`}>{t('title')}</h1>
+            <p className={styles.contentText}>{t('description')}</p>
           </Col>
           <Col xs={24} md={12}>
             <h2 className="align-center">{t('Form.title')}</h2>

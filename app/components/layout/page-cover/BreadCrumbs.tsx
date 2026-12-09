@@ -10,6 +10,8 @@ import breadcrumb_background from '@/public/breadcrumb.jpg'
 import type { BreadcrumbProps } from 'antd'
 import type { Banner, BreadCrumbItem, TBannerType } from '@/app/lib/types'
 
+import styles from './BreadCrumbs.module.scss'
+
 interface BreadCrumbsProps {
   pathname: string
   banners?: Banner[]
@@ -56,10 +58,10 @@ const BreadCrumbs = ({ pathname = '', banners = [] }: BreadCrumbsProps) => {
   )
 
   return (
-    <div className="bread-crumbs-wrap" style={{ backgroundImage: `url(${backgroundImage})` }}>
+    <div className={styles.breadCrumbsWrap} style={{ backgroundImage: `url(${backgroundImage})` }}>
       <div className="container">
-        <div className="bread-crumbs-title">
-          <h3 className="title-page">{t(titlePage)}</h3>
+        <div className={styles.breadCrumbsTitle}>
+          <h3 className={styles.titlePage}>{t(titlePage)}</h3>
           <Breadcrumb
             items={crumbs.map(({ path, title }) => ({ path, title }))}
             itemRender={itemRender}

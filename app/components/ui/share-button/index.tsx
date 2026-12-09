@@ -12,6 +12,8 @@ import share from '@/public/share.png'
 
 import SharePopupButton from './SharePopupButton'
 
+import styles from './ShareButton.module.scss'
+
 const ShareButton = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const t = useTranslations('ShareButton')
@@ -37,6 +39,7 @@ const ShareButton = () => {
         icon={<Image width={20} height={20} src={share} alt="Share icon" />}
       />
       <Modal
+        className={styles.shareModal}
         title={t('modalTitle')}
         open={isModalOpen}
         width={400}

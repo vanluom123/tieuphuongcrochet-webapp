@@ -1,0 +1,47 @@
+@use '@/app/variables.module.scss' as *;
+
+.headerPart {
+  padding-bottom: 30px;
+
+  @media screen and (min-width: $xs) {
+    padding-bottom: 40px;
+
+    .headerDivider {
+      margin: 70px 0;
+    }
+  }
+
+  @media screen and (min-width: $md) {
+    .headerDivider {
+      margin: 80px 0;
+    }
+  }
+
+  @media screen and (min-width: $xl) {
+    .headerDivider {
+      margin: 100px 0;
+    }
+  }
+}
+
+.headerDivider {
+  margin: 50px 0;
+  border-color: $borderColor;
+}
+
+.headerTitle {
+  .title {
+    margin: 0 0 13px;
+    font-family: var(--font-playfair), serif;
+    font-size: 30px;
+    font-weight: $fontWeight_bold;
+    text-transform: capitalize;
+  }
+
+  .description {
+    font-family: var(--font-rubik), 'HelveticaNeue', 'Helvetica Neue', sans-serif;
+    font-size: $fontSize_middle;
+    font-weight: 300;
+    line-height: 36px;
+  }
+}
