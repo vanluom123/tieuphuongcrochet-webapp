@@ -18,7 +18,7 @@ import {
   parseAuthIntent,
   parseAuthView,
 } from '@/app/lib/auth/types';
-import AuthModal from '@/app/components/auth/AuthModal';
+import AuthModal from '@/app/components/features/auth/AuthModal';
 
 interface AuthModalContextValue {
   open: boolean;

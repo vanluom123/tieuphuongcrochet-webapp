@@ -12,18 +12,18 @@ import { useSession } from 'next-auth/react';
 import { User } from '@/app/lib/types';
 import { loadUserInfo, updateUserProfile } from '@/app/lib/services/profileService';
 import { notification } from '@/app/lib/notify';
-import SingleUpload from '@/app/components/upload-files/SingleUpload';
-import PremiumCrown from '@/app/components/premium/PremiumCrown';
+import SingleUpload from '@/app/components/ui/file-upload/SingleUpload';
+import PremiumCrown from '@/app/components/features/premium/PremiumCrown';
 import { GENDER, USER_ROLES } from '@/app/lib/constants';
-import UserInfo from '@/app/components/profile/UserInfo';
+import UserInfo from '@/app/components/features/profile/UserInfo';
 import defaultUser from '@/public/default-user.png';
 import defaultBackground from '@/public/default-background.jpg';
 import '@/app/ui/components/profile.scss';
-import Collections from "@/app/components/profile/Collections";
+import Collections from "@/app/components/features/profile/Collections";
 
-const FreePatterns = dynamic(() => import('@/app/components/profile/FreePatterns'), { ssr: false });
-const LikedPatterns = dynamic(() => import('@/app/components/profile/LikedPatterns'), { ssr: false });
-const ChangePassword = dynamic(() => import('@/app/components/profile/ChangePassword'), { ssr: false });
+const FreePatterns = dynamic(() => import('@/app/components/features/profile/FreePatterns'), { ssr: false });
+const LikedPatterns = dynamic(() => import('@/app/components/features/profile/LikedPatterns'), { ssr: false });
+const ChangePassword = dynamic(() => import('@/app/components/features/profile/ChangePassword'), { ssr: false });
 
 interface ProfileDetailProps {
     params: {

@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import {useRouter} from "next/navigation";
-import HeaderPart from '@/app/components/header-part';
+import HeaderPart from '@/app/components/layout/section-heading';
 import {ALL_ITEM, ROUTE_PATH} from '@/app/lib/constants';
 import {Category, DataTableState, DataType, initialListParams} from '@/app/lib/types';
-import ViewTable from '@/app/components/view-table';
+import ViewTable from '@/app/components/ui/catalog-grid/CatalogGrid';
 import {fetchProducts} from '@/app/lib/services/productService';
 import {sfLike, sfOr} from "spring-filter-query-builder";
 import {debounce} from '@/app/lib/utils';

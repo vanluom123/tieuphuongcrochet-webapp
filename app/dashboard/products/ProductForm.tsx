@@ -7,14 +7,14 @@ import dynamic from "next/dynamic";
 import { Category, ResponseData, FileUpload, Product } from "@/app/lib/types";
 import { CURRENCY_LIST, ROUTE_PATH } from "@/app/lib/constants";
 import { fetchCategories } from "@/app/lib/services/categoryService";
-import UploadFiles from "@/app/components/upload-files";
+import UploadFiles from "@/app/components/ui/file-upload";
 import {createUpdateProduct, fetchProductDetail} from "@/app/lib/services/productService";
 import Select from "antd/es/select";
 import type { DataNode } from "rc-tree-select/lib/interface";
 import { uploadMultipleImagesToServer } from "@/app/lib/utils";
 import { notification } from "@/app/lib/notify";
 
-const CustomEditor = dynamic(() => import("@/app/components/custom-editor"), {
+const CustomEditor = dynamic(() => import("@/app/components/ui/rich-text-editor"), {
     ssr: false,
 });
 

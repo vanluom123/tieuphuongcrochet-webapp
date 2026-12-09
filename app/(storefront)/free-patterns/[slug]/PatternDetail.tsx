@@ -2,26 +2,26 @@
 import { Divider, Flex, FloatButton, Tooltip } from 'antd'
 import { HeartFilled, HeartOutlined } from '@ant-design/icons'
 import { useTranslations } from 'next-intl'
-import IntroductionCard from '@/app/components/introduction-card'
-import ViewDetailWrapper from '@/app/components/view-detail-wrapper'
+import IntroductionCard from '@/app/components/features/catalog/DetailIntroCard'
+import ViewDetailWrapper from '@/app/components/ui/detail-shell'
 import { Pattern } from '@/app/lib/types'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import primaryBookmark from '@/public/primary-bookmark.png'
 import bookmark from '@/public/bookmark.png'
-import CommentSection from '@/app/components/comment/CommentSection'
+import CommentSection from '@/app/components/features/comments/CommentSection'
 import { useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { removePatternFromCollection } from '@/app/lib/services/collectionService'
-import CollectionPopup from '@/app/components/collection-popup'
+import CollectionPopup from '@/app/components/features/collections/SaveToCollectionModal'
 import { useRequireAuth } from '@/app/hooks/useRequireAuth'
 import { existInCollection, checkIsPatternLiked } from '@/app/lib/services/freePatternService'
 import { toggleLike } from '@/app/lib/services/interactionService'
-import { ReportView } from '@/app/components/ReportView'
+import { ReportView } from '@/app/components/features/analytics/ReportView'
 
 // Lazy load ViewImagesList component
 const ViewImagesList = dynamic(
-  () => import('@/app/components/view-image-list'),
+  () => import('@/app/components/ui/image-gallery'),
   { ssr: false }, // Disable server-side rendering
 )
 

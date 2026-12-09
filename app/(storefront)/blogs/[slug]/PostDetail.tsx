@@ -1,14 +1,14 @@
 'use client';
 
-import ViewDetailWrapper from "@/app/components/view-detail-wrapper";
+import ViewDetailWrapper from "@/app/components/ui/detail-shell";
 import { Post } from "@/app/lib/types";
 import { Col, Flex, Row } from "antd";
 import { getDateFormatted } from "@/app/lib/utils";
 import { useLocale } from "use-intl";
 import { LANGUAGES } from "@/app/lib/constants";
-import CustomNextImage from "@/app/components/next-image";
-import CommentSection from "@/app/components/comment/CommentSection";
-import ShareButton from "@/app/components/share-button";
+import CustomNextImage from "@/app/components/ui/aspect-image/AspectImage";
+import CommentSection from "@/app/components/features/comments/CommentSection";
+import ShareButton from "@/app/components/ui/share-button";
 
 export default function PostDetail({ post }: { post: Post }) {
 

@@ -12,7 +12,7 @@ import {
   Typography,
 } from 'antd'
 import { PlusOutlined, SaveOutlined } from '@ant-design/icons'
-import UploadFiles from '@/app/components/upload-files'
+import UploadFiles from '@/app/components/ui/file-upload'
 import { Banner, DataType, FileUpload } from '@/app/lib/types'
 import { uploadMultipleImagesToServer } from '@/app/lib/utils'
 import styles from './SettingPage.module.scss'

@@ -11,13 +11,13 @@ import {
   Space,
 } from "antd";
 import emailjs from "@emailjs/browser";
-import SocialBox from "@/app/components/social-box";
+import SocialBox from "@/app/components/features/social/SocialLinksBox";
 import { REGEX, ROUTE_PATH, SOCIALS } from "@/app/lib/constants";
 import { useTranslations } from "next-intl";
 import "../../ui/contact.scss";
 import StructuredData, {
   createContactPageSchema,
-} from "@/app/components/StructureData";
+} from "@/app/components/ui/structured-data/StructuredData";
 
 const Contact = () => {
   const service_ID = "service_7v8jlqr";

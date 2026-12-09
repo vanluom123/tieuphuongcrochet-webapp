@@ -9,14 +9,14 @@ import type { DataNode } from "rc-tree-select/lib/interface";
 import { Category, FileUpload, Pattern } from "@/app/lib/types";
 import { ROUTE_PATH, TRANSLATION_STATUS } from "@/app/lib/constants";
 import { fetchCategories } from "@/app/lib/services/categoryService";
-import FreePatternStatus from "@/app/components/free-pattern-status";
-import UploadFiles from "@/app/components/upload-files";
+import FreePatternStatus from "@/app/components/features/patterns/TranslationStatusTag";
+import UploadFiles from "@/app/components/ui/file-upload";
 import { uploadMultipleImagesToServer } from "@/app/lib/utils";
 import { notification } from "@/app/lib/notify";
 import { createUpdateFreePattern, fetchFreePatternDetail } from "@/app/lib/services/freePatternService";
 
 const CustomEditor = dynamic(
-    () => import('@/app/components/custom-editor'),
+    () => import('@/app/components/ui/rich-text-editor'),
     { ssr: false }
 );
 

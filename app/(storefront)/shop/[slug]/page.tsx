@@ -5,7 +5,7 @@ import ProductDetail from "./ProductDetail";
 import StructureData, {
   createBreadcrumbSchema,
   createProductSchema,
-} from "@/app/components/StructureData";
+} from "@/app/components/ui/structured-data/StructuredData";
 import { getTranslations } from "next-intl/server";
 
 type Props = {

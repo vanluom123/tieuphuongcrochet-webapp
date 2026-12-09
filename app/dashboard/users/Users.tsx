@@ -2,8 +2,8 @@
 import {SearchProps} from 'antd/es/input';
 import {DataTableState, DataType, initialListParams} from '@/app/lib/types';
 import {useEffect, useState, useCallback} from 'react';
-import DataTable from '@/app/components/data-table';
-import SearchTable from '@/app/components/data-table/SearchTable';
+import DataTable from '@/app/components/ui/admin-table/AdminTable';
+import SearchTable from '@/app/components/ui/admin-table/AdminTableToolbar';
 import {deleteUser, fetchUsers} from '@/app/lib/services/userService';
 import {useRouter} from 'next/navigation';
 import {ROUTE_PATH} from '@/app/lib/constants';

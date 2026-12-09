@@ -2,15 +2,15 @@
 import { Divider } from "antd";
 import { useTranslations } from "next-intl";
 
-import IntroductionCard from "@/app/components/introduction-card";
-import ViewDetailWrapper from "@/app/components/view-detail-wrapper";
+import IntroductionCard from "@/app/components/features/catalog/DetailIntroCard";
+import ViewDetailWrapper from "@/app/components/ui/detail-shell";
 import { Product } from "@/app/lib/types";
 import dynamic from "next/dynamic";
-import CommentSection from "@/app/components/comment/CommentSection";
+import CommentSection from "@/app/components/features/comments/CommentSection";
 
 // Lazy load ViewImagesList component
 const ViewImagesList = dynamic(
-    () => import("@/app/components/view-image-list"),
+    () => import("@/app/components/ui/image-gallery"),
     { ssr: false } // Disable server-side rendering
 );
 

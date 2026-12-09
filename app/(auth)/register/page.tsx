@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import AuthRouteRedirect from '@/app/components/auth/AuthRouteRedirect';
+import AuthRouteRedirect from '@/app/components/features/auth/AuthRouteRedirect';
 
 const RegisterPage = () => (
   <Suspense fallback={null}>

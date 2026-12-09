@@ -4,11 +4,11 @@ import { SaveOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useSession } from 'next-auth/react';
 import { Form, Checkbox, CheckboxProps, Button, Popconfirm, Modal, Input, Divider, List, Typography, CheckboxOptionType } from 'antd';
 
-import DataTable from '@/app/components/data-table';
+import DataTable from '@/app/components/ui/admin-table/AdminTable';
 import { Category, DataTableState, DataType } from '@/app/lib/types';
 import { createCategory, deleteCategory, fetchCategories, updateCategory } from '@/app/lib/services/categoryService';
 import { notification } from '@/app/lib/notify';
-import SearchTable from '@/app/components/data-table/SearchTable';
+import SearchTable from '@/app/components/ui/admin-table/AdminTableToolbar';
 
 interface CUCategoryProps {
 	categorySelected: DataType;

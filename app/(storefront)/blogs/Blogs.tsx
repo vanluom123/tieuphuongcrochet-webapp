@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import { useEffect, useRef, useState, useCallback } from 'react'
 import {useTranslations} from "next-intl";
 
-import ViewTable from '@/app/components/view-table';
+import ViewTable from '@/app/components/ui/catalog-grid/CatalogGrid';
 import {DataTableState, DataType, initialListParams} from '@/app/lib/types';
 import {fetchBlogs} from '@/app/lib/services/blogsService';
 import {ROUTE_PATH, ALL_ITEM} from '@/app/lib/constants';

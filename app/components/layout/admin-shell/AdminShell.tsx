@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
 import { Button, Layout, Menu, theme } from 'antd'
 
-import NavLinksDashboard, { sidebarItems } from '@/app/components/nav-link-dashboard'
+import NavLinksDashboard, { sidebarItems } from '@/app/components/layout/admin-nav'
 import { ROUTE_PATH } from '@/app/lib/constants'
 import logo from '@/public/logo.png'
 import '@/app/ui/dashboard.scss'

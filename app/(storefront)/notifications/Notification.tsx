@@ -13,7 +13,7 @@ import { useTranslations } from 'next-intl';
 
 import { notificationService, Notification } from '@/app/lib/services/notificationService';
 import '@/app/ui/components/notification.scss';
-import NotificationCard from '@/app/components/notification/NotificationCard';
+import NotificationCard from '@/app/components/features/notifications/NotificationCard';
 dayjs.extend(relativeTime);
 
 const { Title } = Typography;

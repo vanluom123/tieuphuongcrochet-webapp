@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { Form, Input, Button, Flex, Row, Col, Switch, Spin, Select, Modal, List, Popconfirm } from "antd";
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 
-import UploadFiles from "@/app/components/upload-files";
+import UploadFiles from "@/app/components/ui/file-upload";
 import { FileUpload, Post } from "@/app/lib/types";
 import { createUpdatePost, fetchPostDetail } from "@/app/lib/services/blogsService";
 import { uploadMultipleImagesToServer } from "@/app/lib/utils";
@@ -20,7 +20,7 @@ import {
 } from "@/app/lib/services/blogCategoryService";
 
 const CustomEditor = dynamic(
-    () => import('@/app/components/custom-editor'),
+    () => import('@/app/components/ui/rich-text-editor'),
     { ssr: false }
 );
 

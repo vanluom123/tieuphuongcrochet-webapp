@@ -5,7 +5,7 @@ import coverImg from "@/public/about.jpg";
 import { ROUTE_PATH } from "@/app/lib/constants";
 import StructuredData, {
   createAboutPageSchema,
-} from "@/app/components/StructureData";
+} from "@/app/components/ui/structured-data/StructuredData";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("About");

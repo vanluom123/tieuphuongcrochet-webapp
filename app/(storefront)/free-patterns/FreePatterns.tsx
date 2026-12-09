@@ -11,9 +11,9 @@ import { Category, DataTableState, DataType, initialListParams } from '@/app/lib
 import { fetchFreePatterns } from '@/app/lib/services/freePatternService'
 import { getValidAccessToken } from '@/app/lib/api/authHttpClient'
 import { combineFilters } from '@/app/lib/utils/filter'
-import HeaderPart from '@/app/components/header-part'
-import ViewTable from '@/app/components/view-table'
-import FreePatternFormModal from '@/app/components/profile/FreePatternFormModal'
+import HeaderPart from '@/app/components/layout/section-heading'
+import ViewTable from '@/app/components/ui/catalog-grid/CatalogGrid'
+import FreePatternFormModal from '@/app/components/features/profile/FreePatternFormModal'
 
 interface FreePatternProps {
   categories: Category[]

@@ -4,7 +4,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { GiftOutlined } from '@ant-design/icons'
 import { FloatButton, Layout, Tooltip } from 'antd'
 
-import DonateModal from '@/app/components/donate-modal'
+import DonateModal from '@/app/components/features/donate'
 
 interface AccountShellProps {
   children: ReactNode

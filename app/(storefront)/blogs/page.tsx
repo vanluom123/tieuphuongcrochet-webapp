@@ -4,7 +4,7 @@ import { ROUTE_PATH } from "@/app/lib/constants";
 import Blogs from "./Blogs";
 import { fetchBlogs } from "@/app/lib/services/blogsService";
 import { initialListParams, DataType } from "@/app/lib/types";
-import StructureData, { createArticleSchemaShort } from "@/app/components/StructureData";
+import StructureData, { createArticleSchemaShort } from "@/app/components/ui/structured-data/StructuredData";
 import {
   fetchBlogCategories,
   mapBlogCategoriesToDataType,

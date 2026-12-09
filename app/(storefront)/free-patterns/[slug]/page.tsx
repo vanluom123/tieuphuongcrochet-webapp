@@ -7,7 +7,7 @@ import { ROUTE_PATH } from '@/app/lib/constants'
 import StructureData, {
   createBreadcrumbSchema,
   createCreativeWorkSchema,
-} from '@/app/components/StructureData'
+} from '@/app/components/ui/structured-data/StructuredData'
 
 // Define metadata props
 type Props = {

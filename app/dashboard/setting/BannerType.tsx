@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useState } from 'react'
 import { Alert, Button, Divider, Form, Input, Modal, Space } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
-import DataTable from '@/app/components/data-table'
+import DataTable from '@/app/components/ui/admin-table/AdminTable'
 import { BANNER_TYPES_DEFAULT } from '@/app/lib/constants'
 import { DataType, IBannerType, TBannerType } from '@/app/lib/types'
 import { notification } from '@/app/lib/notify'

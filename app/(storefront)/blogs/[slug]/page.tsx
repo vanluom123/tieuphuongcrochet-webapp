@@ -7,7 +7,7 @@ import PostDetail from "./PostDetail";
 import StructureData, {
   createArticleSchema,
   createBreadcrumbSchema,
-} from "@/app/components/StructureData";
+} from "@/app/components/ui/structured-data/StructuredData";
 
 type Props = {
   params: Promise<{ slug: string }>;

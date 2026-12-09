@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next/types';
-import AuthRouteRedirect from '@/app/components/auth/AuthRouteRedirect';
+import AuthRouteRedirect from '@/app/components/features/auth/AuthRouteRedirect';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ResendVerification');

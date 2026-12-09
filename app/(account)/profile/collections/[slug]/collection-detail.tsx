@@ -14,7 +14,7 @@ import {
   fetchFreePatternsByCollection,
 } from '@/app/lib/services/profileService'
 import { ROUTE_PATH } from '@/app/lib/constants'
-import FreePatternCard from '@/app/components/free-pattern-card'
+import FreePatternCard from '@/app/components/features/patterns/PatternCard'
 
 const { Title, Paragraph } = Typography
 
