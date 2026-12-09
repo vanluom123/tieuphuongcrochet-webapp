@@ -1,108 +1,125 @@
-import { memo, useEffect, useState } from "react";
-import ImgCrop from "antd-img-crop";
-import { UploadOutlined } from "@ant-design/icons";
-import { Modal, Radio, Upload, UploadFile, UploadProps, message } from "antd";
+'use client'
 
-import { UPLOAD_MODES } from "@/app/lib/constants";
-import { FileUpload, UploadMode } from "@/app/lib/types";
-import { getBase64, uid } from "@/app/lib/utils";
-import { notification } from "@/app/lib/notify";
-import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { memo, useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+
+import { UploadOutlined } from '@ant-design/icons'
+import { Modal, Radio, Upload, message } from 'antd'
+import ImgCrop from 'antd-img-crop'
+import { useTranslations } from 'next-intl'
+
+import { UPLOAD_MODES } from '@/app/lib/constants'
+import { notification } from '@/app/lib/notify'
+import { getBase64, uid } from '@/app/lib/utils'
+
+import type { UploadFile, UploadProps } from 'antd'
+import type { FileUpload, UploadMode } from '@/app/lib/types'
 
 interface UploadFilesProps extends UploadProps {
-  onChangeFile: (files: FileUpload[]) => void;
-  files?: FileUpload[];
-  imgsNumber?: number;
-  isMultiple?: boolean;
-  isShowDirectory?: boolean;
-  defaultImageMode?: "crop" | "normal";
+  onChangeFile: (files: FileUpload[]) => void
+  files?: FileUpload[]
+  imgsNumber?: number
+  isMultiple?: boolean
+  isShowDirectory?: boolean
+  defaultImageMode?: 'crop' | 'normal'
 }
 
+type CustomRequestOptions = Parameters<NonNullable<UploadProps['customRequest']>>[0]
+
+const MAX_FILE_SIZE_MB = 5
+
 const UploadFiles = ({
-  defaultImageMode = "crop",
+  defaultImageMode = 'crop',
   onChangeFile,
   files,
   imgsNumber = 20,
   isMultiple = true,
   isShowDirectory = true,
 }: UploadFilesProps) => {
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewImage, setPreviewImage] = useState("");
-  const [previewTitle, setPreviewTitle] = useState("");
-  const [fileList, setFileList] = useState<any[]>([]);
-  const [imageMode, setImageMode] = useState<UploadMode>(defaultImageMode);
-  const [modal, contextHolder] = Modal.useModal();
-  const t = useTranslations("UploadFiles");
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [previewImage, setPreviewImage] = useState('')
+  const [previewTitle, setPreviewTitle] = useState('')
+  const [fileList, setFileList] = useState<FileUpload[]>(files ?? [])
+  const [prevFiles, setPrevFiles] = useState<FileUpload[] | undefined>(files)
+  const [imageMode, setImageMode] = useState<UploadMode>(defaultImageMode)
+  const [modal, contextHolder] = Modal.useModal()
+  const latestFilesRef = useRef<FileUpload[]>(fileList)
+  const t = useTranslations('UploadFiles')
 
-  useEffect(() => {
+  if (files !== prevFiles) {
+    setPrevFiles(files)
     if (files && files.length > 0) {
-      setFileList(files);
+      setFileList(files)
     }
-  }, [files]);
+  }
 
-  // Add this effect near your other useEffects
   useEffect(() => {
-    if (fileList.length > 0) {
-      onChangeFile(fileList);
-    }
-  }, [fileList]);
+    latestFilesRef.current = fileList
+  }, [fileList])
 
-  const handleCancel = () => setPreviewOpen(false);
+  const handleCancel = (): void => setPreviewOpen(false)
 
-  const handlePreview = async (file: UploadFile) => {
-    if (!file.url && !file.preview) {
-      file.preview = await getBase64(file.originFileObj as File);
+  const handlePreview = async (file: UploadFile): Promise<void> => {
+    if (!file.url && !file.preview && file.originFileObj) {
+      file.preview = await getBase64(file.originFileObj as File)
     }
 
-    setPreviewImage(file.url || (file.preview as string));
-    setPreviewOpen(true);
-    setPreviewTitle(
-      file.name || file.url!.substring(file.url!.lastIndexOf("/") + 1)
-    );
-  };
+    const previewSrc = file.url || file.preview || ''
+    setPreviewImage(previewSrc)
+    setPreviewOpen(true)
+    setPreviewTitle(file.name || previewSrc.substring(previewSrc.lastIndexOf('/') + 1))
+  }
 
-  const customUploadFiles = async ({ file, onError }: any) => {
-    const isLimit5Mb = file?.size / 1024 / 1024 < 5;
-    if (!isLimit5Mb) {
-      onError("fail");
+  const customUploadFiles = async ({ file, onError }: CustomRequestOptions): Promise<void> => {
+    if (!(file instanceof File)) {
+      return
+    }
+
+    const isUnderLimit = file.size / 1024 / 1024 < MAX_FILE_SIZE_MB
+    if (!isUnderLimit) {
+      onError?.(new Error(t('error_5mb')))
       notification.error({
-        message: "Error",
+        message: 'Error',
         description: t('error_5mb'),
-      });
-      return;
+      })
+      return
     }
 
-    const newFile: UploadFile = {
+    const newFile: FileUpload = {
       uid: uid(),
       name: file.name,
       url: URL.createObjectURL(file),
-      originFileObj: file,
-    };
-
-    setFileList((prevState) => [...prevState, newFile]);
-  };
-
-  const onDelete = async (file: UploadFile) => {
-    modal.confirm({
-      title: t("confirm_delete"),
-      okText: t("confirm_yes"),
-      cancelText: t("confirm_no"),
-      async onOk() {
-        const newFileList = fileList.filter((f) => f.url !== file.url);
-        setFileList(newFileList);
-        onChangeFile(newFileList);
-      },
-    });
-  };
-
-  const beforeUpload = (file: File) => {
-    const isLt2M = file.size / 1024 / 1024 < 5;
-    if (!isLt2M) {
-      message.error(t('error_5mb'));
+      originFileObj: file as UploadFile['originFileObj'],
+      fileContent: '',
     }
-    return isLt2M;
-  };
+
+    const nextFileList = [...latestFilesRef.current, newFile]
+    latestFilesRef.current = nextFileList
+    setFileList(nextFileList)
+    onChangeFile(nextFileList)
+  }
+
+  const handleDelete = (file: UploadFile): void => {
+    modal.confirm({
+      title: t('confirm_delete'),
+      okText: t('confirm_yes'),
+      cancelText: t('confirm_no'),
+      async onOk() {
+        const nextFileList = latestFilesRef.current.filter((item) => item.url !== file.url)
+        latestFilesRef.current = nextFileList
+        setFileList(nextFileList)
+        onChangeFile(nextFileList)
+      },
+    })
+  }
+
+  const handleBeforeUpload = (file: File): boolean => {
+    const isUnderLimit = file.size / 1024 / 1024 < MAX_FILE_SIZE_MB
+    if (!isUnderLimit) {
+      message.error(t('error_5mb'))
+    }
+    return isUnderLimit
+  }
 
   const uploadNode = (
     <Upload
@@ -110,61 +127,46 @@ const UploadFiles = ({
       customRequest={customUploadFiles}
       listType="picture-card"
       onPreview={handlePreview}
-      onRemove={(file) => onDelete(file)}
-      beforeUpload={beforeUpload}
+      onRemove={handleDelete}
+      beforeUpload={handleBeforeUpload}
       fileList={fileList}
       directory={imageMode === UPLOAD_MODES.DIRECTORY}
       multiple={imageMode === UPLOAD_MODES.NORMAL ? isMultiple : false}
     >
       {fileList.length < imgsNumber && (
         <span>
-          <UploadOutlined /> {t("upload")}
+          <UploadOutlined /> {t('upload')}
         </span>
       )}
     </Upload>
-  );
+  )
 
-  const uploadModes = isShowDirectory
+  const uploadModes: UploadMode[] = isShowDirectory
     ? [UPLOAD_MODES.CROP, UPLOAD_MODES.NORMAL, UPLOAD_MODES.DIRECTORY]
-    : [UPLOAD_MODES.CROP, UPLOAD_MODES.NORMAL];
-  const radioItems = uploadModes.map((type) => (
-    <Radio key={type} value={type}>
-      <span>{t(type)}</span>
-    </Radio>
-  ));
+    : [UPLOAD_MODES.CROP, UPLOAD_MODES.NORMAL]
 
   return (
     <>
-      <div style={{ paddingBottom: "10px" }}>
-        <Radio.Group
-          value={imageMode}
-          onChange={(e) => setImageMode(e.target.value)}
-        >
-          {radioItems}
+      <div style={{ paddingBottom: '10px' }}>
+        <Radio.Group value={imageMode} onChange={(e) => setImageMode(e.target.value as UploadMode)}>
+          {uploadModes.map((type) => (
+            <Radio key={type} value={type}>
+              <span>{t(type)}</span>
+            </Radio>
+          ))}
         </Radio.Group>
       </div>
       {imageMode === UPLOAD_MODES.CROP ? (
-        <ImgCrop
-          rotationSlider
-          cropShape="rect"
-          showGrid
-          aspectSlider
-          showReset
-        >
+        <ImgCrop rotationSlider cropShape="rect" showGrid aspectSlider showReset>
           {uploadNode}
         </ImgCrop>
       ) : (
         uploadNode
       )}
-      <Modal
-        open={previewOpen}
-        title={previewTitle}
-        footer={null}
-        onCancel={handleCancel}
-      >
+      <Modal open={previewOpen} title={previewTitle} footer={null} onCancel={handleCancel}>
         <Image
           alt="example"
-          style={{ width: "100%", height: "auto" }}
+          style={{ width: '100%', height: 'auto' }}
           src={previewImage}
           width={800}
           height={600}
@@ -172,7 +174,7 @@ const UploadFiles = ({
       </Modal>
       {contextHolder}
     </>
-  );
-};
+  )
+}
 
-export default memo(UploadFiles);
+export default memo(UploadFiles)

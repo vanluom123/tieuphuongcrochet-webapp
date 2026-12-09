@@ -1,0 +1,264 @@
+@use '@/app/variables.module.scss' as *;
+
+.dataList {
+  .searchWrap {
+    padding: 5px;
+    border-top: 1px solid $borderColor;
+    border-bottom: 1px solid $borderColor;
+  }
+
+  .affixSearchArea {
+    background-color: $backgroundColor;
+
+    .searchWrap,
+    :global(.ant-segmented) {
+      background-color: $backgroundColor;
+    }
+  }
+
+  :global(.ant-empty) {
+    margin-top: 70px;
+  }
+
+  :global(.ant-menu-overflow-item-rest) {
+    :global(.anticon) {
+      font-size: 30px;
+    }
+  }
+
+  :global(.ant-segmented) {
+    :global(.ant-segmented-item-label) {
+      font-size: 12px;
+    }
+
+    &.largeScreen {
+      display: none;
+      margin-left: 5px;
+    }
+
+    &.smallScreen {
+      display: flex;
+      width: 100%;
+      padding: 5px 10px;
+      border-bottom: 1px solid $borderColor;
+      border-radius: 0;
+    }
+  }
+
+  @media screen and (min-width: $md) {
+    .searchWrap {
+      flex-wrap: nowrap;
+      padding: 10px 0;
+    }
+
+    .tabsMenu {
+      padding: 10px 0;
+
+      .menuTitleContent {
+        font-size: $fontSize_middle;
+      }
+    }
+
+    :global(.ant-segmented) {
+      &.largeScreen {
+        display: flex;
+      }
+
+      &.smallScreen {
+        display: none;
+      }
+    }
+  }
+
+  @media screen and (min-width: $lg) {
+    :global(.ant-segmented) {
+      &.largeScreen {
+        :global(.ant-segmented-item-label) {
+          font-size: 16px;
+        }
+      }
+    }
+
+    .pagination {
+      padding: 20px 0;
+    }
+  }
+
+  @media screen and (min-width: $xxl) {
+    .searchWrap {
+      padding: 20px 0;
+    }
+
+    .tabsMenu {
+      padding: 20px 0;
+
+      .menuTitleContent {
+        font-size: $fontSize_large;
+      }
+    }
+  }
+}
+
+.directionIcon {
+  :global(.ant-btn) {
+    padding: 4px 10px;
+
+    :global(.anticon) {
+      color: $textPrimaryColor;
+    }
+
+    &:hover {
+      background: none;
+
+      :global(.anticon) {
+        color: $colorPrimary;
+      }
+    }
+  }
+}
+
+.tabsMenu {
+  padding: 5px 0;
+  border: none;
+
+  &.menuHorizional {
+    display: flex;
+    margin-top: 0;
+    background-color: $backgroundColor;
+
+    .menuSubmenu,
+    .menuItemOnlyChild {
+      position: relative;
+      padding-inline: 16px;
+      vertical-align: bottom;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        inset-inline: 16px;
+        border-bottom: 2px solid transparent;
+        transition: border-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+
+        @media (prefers-reduced-motion: reduce) {
+          transition: none;
+        }
+      }
+
+      &:hover::after {
+        border-bottom-width: 2px;
+        border-bottom-color: $colorPrimary;
+      }
+    }
+  }
+
+  .menuSubmenu,
+  .menuItemOnlyChild {
+    display: inline-flex;
+    align-items: center;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+    transition: color 0.3s;
+
+    &.menuItemSelected {
+      opacity: 1;
+
+      &::after {
+        border-bottom-width: 2px;
+        border-bottom-color: $colorPrimary;
+      }
+
+      .menuTitleContent {
+        color: $colorPrimary;
+      }
+    }
+  }
+
+  .menuTitleContent {
+    font-size: $fontSize_small;
+    line-height: 46px;
+    color: $textPrimaryColor;
+    white-space: nowrap;
+  }
+
+  .menuItemOnlyChild {
+    cursor: pointer;
+  }
+}
+
+.menuHorizionalWrapper {
+  position: relative;
+
+  > button {
+    position: absolute;
+    top: 25%;
+    right: 0;
+    border: none;
+    opacity: 0.8;
+    transition: transform 0.3s ease;
+  }
+
+  :global(.ant-btn-icon) {
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+
+  .collapsed :global(.ant-btn-icon) {
+    transform: rotate(0deg);
+  }
+
+  .expanded :global(.ant-btn-icon) {
+    transform: rotate(180deg);
+  }
+}
+
+.categoryDropdown {
+  position: absolute;
+  right: 0;
+  z-index: 9999;
+  max-height: 350px;
+  overflow-y: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+
+  :global(.ant-dropdown-menu) {
+    :global(li.ant-dropdown-menu-item) {
+      height: 40px;
+      margin-inline: 4px;
+      margin-block: 4px;
+      padding: 0 12px;
+      overflow: hidden;
+      line-height: 40px;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+.categoryDrawerRoot {
+  top: 50px;
+
+  :global(.ant-drawer-content-wrapper) {
+    height: 100%;
+    transition: all 0.3s;
+  }
+}
+
+.categoryDrawer {
+  :global(button.ant-btn) {
+    width: 100%;
+    height: 44px;
+
+    &.active {
+      color: $colorPrimary;
+      border-color: $borderColor;
+    }
+
+    a {
+      width: 100%;
+    }
+
+    &:global(.ant-btn-circle) {
+      height: 32px;
+    }
+  }
+}

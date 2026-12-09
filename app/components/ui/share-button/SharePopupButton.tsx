@@ -1,78 +1,74 @@
-"use client";
+'use client'
 
-import { Button, Flex } from "antd";
-import Image, { StaticImageData } from "next/image";
-import React from "react";
+import Image from 'next/image'
 
-import facebook from "@/public/facebook.png";
-import messenger from "@/public/messenger.png";
-import zalo from "@/public/zalo.png";
-import { message } from "@/app/lib/notify";
-import { checkMobile } from "@/app/lib/utils";
+import { Button, Flex } from 'antd'
 
-type SharePlatform = "facebook" | "messenger" | "zalo";
+import { message } from '@/app/lib/notify'
+import { checkMobile } from '@/app/lib/utils'
+import facebook from '@/public/facebook.png'
+import messenger from '@/public/messenger.png'
+import zalo from '@/public/zalo.png'
+
+import type { StaticImageData } from 'next/image'
+
+type SharePlatform = 'facebook' | 'messenger' | 'zalo'
 
 interface SharePopupButtonProps {
-  platform: SharePlatform;
-  appId?: string; // Messenger cần App ID
-  redirectUri?: string; // Messenger cần redirect URI
+  platform: SharePlatform
+  appId?: string
+  redirectUri?: string
 }
 
-export default function SharePopupButton({
-  platform,
-  appId,
-  redirectUri,
-}: SharePopupButtonProps) {
-  const handleClick = () => {
-    const currentUrl = window.location.href;
-    let shareUrl = "";
-    const isMobile = checkMobile() || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+const PLATFORM_LABELS = {
+  facebook: 'Facebook',
+  messenger: 'Messenger',
+  zalo: 'Zalo',
+} as const satisfies Record<SharePlatform, string>
+
+const PLATFORM_LOGOS = {
+  facebook,
+  messenger,
+  zalo,
+} as const satisfies Record<SharePlatform, StaticImageData>
+
+export default function SharePopupButton({ platform, appId, redirectUri }: SharePopupButtonProps) {
+  const handleClick = (): void => {
+    const currentUrl = window.location.href
+    let shareUrl = ''
+    const isMobile = checkMobile() || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
 
     switch (platform) {
-      case "facebook":
-        const encodedUrl = encodeURIComponent(currentUrl);
-        if (isMobile) {
-          // Mở app Facebook nếu có (nếu không có thì vẫn fallback sang trình duyệt)
-          shareUrl = `fb://facewebmodal/f?href=https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
-        } else {
-          // Trên desktop thì mở popup chia sẻ
-          shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
-        }
-        break;
-      case "messenger":
+      case 'facebook': {
+        const encodedUrl = encodeURIComponent(currentUrl)
+        shareUrl = isMobile
+          ? `fb://facewebmodal/f?href=https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`
+          : `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`
+        break
+      }
+      case 'messenger': {
         if (!appId || !redirectUri) {
-          message.error("Messenger cần appId và redirectUri");
-          return;
+          message.error('Messenger cần appId và redirectUri')
+          return
         }
         shareUrl = `https://www.facebook.com/dialog/send?app_id=${appId}&link=${encodeURIComponent(
-          currentUrl
-        )}&redirect_uri=${encodeURIComponent(redirectUri)}`;
-        break;
-      case "zalo":
-        // Zalo chỉ hỗ trợ trên mobile
+          currentUrl,
+        )}&redirect_uri=${encodeURIComponent(redirectUri)}`
+        break
+      }
+      case 'zalo': {
         if (!isMobile) {
-          message.warning("Zalo chỉ hỗ trợ chia sẻ trên thiết bị di động.");
-          return;
+          message.warning('Zalo chỉ hỗ trợ chia sẻ trên thiết bị di động.')
+          return
         }
-        break;
+        break
+      }
       default:
-        return;
+        return
     }
 
-    window.open(shareUrl, "_blank", "width=600,height=400,noopener,noreferrer");
-  };
-
-  const labelMap: Record<SharePlatform, string> = {
-    facebook: "Facebook",
-    messenger: "Messenger",
-    zalo: "Zalo",
-  };
-
-  const logoMap: Record<SharePlatform, StaticImageData> = {
-    facebook: facebook,
-    messenger: messenger,
-    zalo: zalo,
-  };
+    window.open(shareUrl, '_blank', 'width=600,height=400,noopener,noreferrer')
+  }
 
   return (
     <Button type="text" onClick={handleClick} className="share-social-button">
@@ -80,11 +76,11 @@ export default function SharePopupButton({
         <Image
           width={32}
           height={32}
-          src={logoMap[platform]}
-          alt={`Logo ${labelMap[platform]}`}
+          src={PLATFORM_LOGOS[platform]}
+          alt={`Logo ${PLATFORM_LABELS[platform]}`}
         />
-        <span>{labelMap[platform]}</span>
+        <span>{PLATFORM_LABELS[platform]}</span>
       </Flex>
     </Button>
-  );
+  )
 }

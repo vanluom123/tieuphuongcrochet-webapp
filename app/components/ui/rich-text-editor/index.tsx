@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import { CKEditor } from "@ckeditor/ckeditor5-react";
+import { CKEditor } from '@ckeditor/ckeditor5-react'
 import {
   Autoformat,
   BlockQuote,
@@ -29,25 +29,27 @@ import {
   Table,
   TableToolbar,
   TodoList,
-  type EventInfo,
-} from "ckeditor5";
-import "ckeditor5/ckeditor5.css";
-import { MyCustomUploadAdapterPluginWithMeta } from "./MyUploadAdapter";
+} from 'ckeditor5'
+import 'ckeditor5/ckeditor5.css'
+
+import { MyCustomUploadAdapterPluginWithMeta } from './MyUploadAdapter'
+
+import type { EventInfo } from 'ckeditor5'
 
 interface EditorProps {
-  onBlur?: (event: EventInfo, editor: ClassicEditor) => void;
-  placeholder?: string;
-  initialData?: string;
-  page: string;
-  category?: string;
+  onBlur?: (event: EventInfo, editor: ClassicEditor) => void
+  placeholder?: string
+  initialData?: string
+  page: string
+  category?: string
 }
 
 const CustomEditor = ({
   onBlur,
   placeholder,
-  initialData = "",
+  initialData = '',
   page,
-  category = "editor",
+  category = 'editor',
 }: EditorProps) => {
   return (
     <CKEditor
@@ -89,49 +91,49 @@ const CustomEditor = ({
           }),
         ],
         toolbar: [
-          "undo",
-          "redo",
-          "|",
-          "heading",
-          "|",
-          "bold",
-          "italic",
-          "strikethrough",
-          "code",
-          "|",
-          "link",
-          "uploadImage",
-          "mediaEmbed",
-          "insertTable",
-          "blockQuote",
-          "codeBlock",
-          "horizontalLine",
-          "|",
-          "bulletedList",
-          "numberedList",
-          "todoList",
-          "outdent",
-          "indent",
+          'undo',
+          'redo',
+          '|',
+          'heading',
+          '|',
+          'bold',
+          'italic',
+          'strikethrough',
+          'code',
+          '|',
+          'link',
+          'uploadImage',
+          'mediaEmbed',
+          'insertTable',
+          'blockQuote',
+          'codeBlock',
+          'horizontalLine',
+          '|',
+          'bulletedList',
+          'numberedList',
+          'todoList',
+          'outdent',
+          'indent',
         ],
         image: {
           toolbar: [
-            "imageTextAlternative",
-            "imageStyle:inline",
-            "imageStyle:block",
-            "imageStyle:side",
+            'imageTextAlternative',
+            'imageStyle:inline',
+            'imageStyle:block',
+            'imageStyle:side',
           ],
         },
         table: {
-          contentToolbar: ["tableColumn", "tableRow", "mergeTableCells"],
+          contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],
         },
-        placeholder: placeholder || "Enter the text",
+        placeholder: placeholder || 'Enter the text',
         mediaEmbed: {
           previewsInData: true,
         },
       }}
       onBlur={onBlur}
     />
-  );
-};
+  )
+}
 
-export default CustomEditor;
+export default CustomEditor

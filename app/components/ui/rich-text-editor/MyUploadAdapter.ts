@@ -1,6 +1,6 @@
-import type { Editor, FileLoader, FileRepository, UploadAdapter, UploadResponse } from 'ckeditor5'
-
 import { uploadImageToR2 } from '@/app/lib/services/r2Service'
+
+import type { Editor, FileLoader, FileRepository, UploadAdapter, UploadResponse } from 'ckeditor5'
 
 export interface UploadMetadata {
   page?: string
