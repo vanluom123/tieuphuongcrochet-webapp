@@ -18,50 +18,26 @@ import {
   resolveVideoEmbedUrl,
 } from '@/app/components/video-popup/videoPopup.utils'
 import { VIDEO_UPLOAD } from '@/app/lib/constant'
-import { VideoPopup, VideoPopupClip } from '@/app/lib/definitions'
+import { VideoPopup } from '@/app/lib/definitions'
 import { notification } from '@/app/lib/notify'
-import { uploadVideoToR2 } from '@/app/lib/service/r2Service'
 import {
-  createVideoPopup,
   deleteVideoPopup,
   fetchVideoPopupsAdmin,
   updateVideoPopup,
 } from '@/app/lib/service/videoPopupService'
+
+import {
+  ClipFormValue,
+  ClipSourceType,
+  createEmptyClip,
+  PopupFormValues,
+  removeVideoPopupById,
+  resolveFileDisplayName,
+  toPopupFormValues,
+  upsertVideoPopup,
+} from './videoPopupEditor.helpers'
+import { saveVideoPopup } from './videoPopupEditorSync'
 import styles from './VideoPopupListSettings.module.scss'
-
-type ClipSourceType = 'upload' | 'url'
-
-interface ClipFormValue {
-  sourceType: ClipSourceType
-  videoUrl: string
-  videoFileName?: string
-  label?: string
-  ctaUrl?: string
-  file?: File
-}
-
-interface PopupFormValues {
-  title: string
-  active: boolean
-  clips: ClipFormValue[]
-}
-
-function createEmptyClip(): ClipFormValue {
-  return {
-    sourceType: 'upload',
-    videoUrl: '',
-    videoFileName: '',
-    label: '',
-    ctaUrl: '',
-  }
-}
-
-function resolveFileDisplayName(clip?: ClipFormValue): string {
-  if (clip?.file?.name) return clip.file.name
-  if (!clip?.videoFileName) return ''
-  const parts = clip.videoFileName.split('/')
-  return parts[parts.length - 1] || clip.videoFileName
-}
 
 function ClipPreview({ file, videoUrl }: { file?: File; videoUrl?: string }) {
   const [objectUrl, setObjectUrl] = useState('')
@@ -289,25 +265,7 @@ export default function VideoPopupListSettings() {
 
   useEffect(() => {
     if (!modalOpen) return
-    if (editingItem) {
-      form.setFieldsValue({
-        title: editingItem.title,
-        active: editingItem.active,
-        clips: (editingItem.clips ?? []).map((clip) => ({
-          sourceType: clip.videoFileName ? 'upload' : 'url',
-          videoUrl: clip.videoUrl,
-          videoFileName: clip.videoFileName ?? '',
-          label: clip.label ?? '',
-          ctaUrl: clip.ctaUrl ?? '',
-        })),
-      })
-    } else {
-      form.setFieldsValue({
-        title: '',
-        active: true,
-        clips: [createEmptyClip()],
-      })
-    }
+    form.setFieldsValue(toPopupFormValues(editingItem))
   }, [modalOpen, editingItem, form])
 
   const openCreate = () => {
@@ -349,7 +307,7 @@ export default function VideoPopupListSettings() {
   const handleDelete = async (id: string) => {
     try {
       await deleteVideoPopup(id)
-      setLists((current) => current.filter((item) => item.id !== id))
+      setLists((current) => removeVideoPopupById(current, id))
       notification.success({ message: t('delete_success') })
     } catch (error) {
       notification.error({
@@ -362,55 +320,13 @@ export default function VideoPopupListSettings() {
   const handleFinish = async (values: PopupFormValues) => {
     setSaving(true)
     try {
-      const clips: VideoPopupClip[] = []
-      for (const clip of values.clips) {
-        const label = clip.label?.trim() || undefined
-        const ctaUrl = clip.ctaUrl?.trim() || undefined
-
-        if (clip.sourceType === 'url') {
-          clips.push({
-            videoUrl: clip.videoUrl.trim(),
-            label,
-            ctaUrl,
-          })
-          continue
-        }
-
-        let videoUrl = clip.videoUrl
-        let videoFileName = clip.videoFileName
-        if (clip.file) {
-          try {
-            const uploaded = await uploadVideoToR2(clip.file)
-            videoUrl = uploaded.fileContent
-            videoFileName = uploaded.fileName
-          } catch (error) {
-            const detail = error instanceof Error ? error.message : ''
-            throw new Error(detail ? `${t('video_upload_failed')}: ${detail}` : t('video_upload_failed'))
-          }
-        }
-        clips.push({
-          videoUrl,
-          videoFileName,
-          label,
-          ctaUrl,
-        })
-      }
-
-      const payload: Omit<VideoPopup, 'id'> = {
-        title: values.title.trim(),
-        active: Boolean(values.active),
-        clips,
-      }
-
-      if (editingItem?.id) {
-        const updated = await updateVideoPopup(editingItem.id, payload)
-        setLists((current) => current.map((item) => (item.id === updated.id ? updated : item)))
-        notification.success({ message: t('update_success') })
-      } else {
-        const created = await createVideoPopup(payload)
-        setLists((current) => [created, ...current])
-        notification.success({ message: t('create_success') })
-      }
+      const { saved, isUpdate } = await saveVideoPopup(
+        values,
+        t('video_upload_failed'),
+        editingItem?.id,
+      )
+      setLists((current) => upsertVideoPopup(current, saved, isUpdate))
+      notification.success({ message: t(isUpdate ? 'update_success' : 'create_success') })
       closeModal()
     } catch (error) {
       notification.error({

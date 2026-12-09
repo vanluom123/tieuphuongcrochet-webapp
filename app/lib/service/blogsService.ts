@@ -28,35 +28,40 @@ export const fetchBlogs = async (params: ListParams, next?: NextFetchRequestConf
     data: DataType[],
     totalRecords: number
 }> => {
-    const res: ResponseData<any> = await apiService({
-        endpoint: API_ROUTES.BLOGS,
-        method: 'GET',
-        queryParams: {
-            pageNo: params.pageNo.toString(),
-            pageSize: params.pageSize.toString(),
-            sortBy: params.sortBy as string,
-            sortDir: params.sortDir as string,
-            filter: buildBlogFilter(params),
-        },
-        next,
-    });
+    try {
+        const res: ResponseData<any> = await apiService({
+            endpoint: API_ROUTES.BLOGS,
+            method: 'GET',
+            queryParams: {
+                pageNo: params.pageNo.toString(),
+                pageSize: params.pageSize.toString(),
+                sortBy: params.sortBy as string,
+                sortDir: params.sortDir as string,
+                filter: buildBlogFilter(params),
+            },
+            next,
+        });
 
-    if (!res.success) {
-        notification.error({message: 'Failed', description: res.message})
-        return {data: [], totalRecords: 0}
+        if (!res.success) {
+            notification.error({message: 'Failed', description: res.message})
+            return {data: [], totalRecords: 0}
+        }
+
+        const newData = map(res.data.contents, item => ({
+            ...item,
+            key: item.id,
+            name: item.title,
+            src: item?.fileContent || item.files?.[0]?.fileContent,
+        }));
+
+        return {
+            data: newData as DataType[],
+            totalRecords: res.data.totalElements || 0
+        };
+    } catch (error) {
+        console.error('Error fetching blogs:', error);
+        return {data: [], totalRecords: 0};
     }
-
-    const newData = map(res.data.contents, item => ({
-        ...item,
-        key: item.id,
-        name: item.title,
-        src: item?.fileContent || item.files?.[0]?.fileContent,
-    }));
-
-    return {
-        data: newData as DataType[],
-        totalRecords: res.data.totalElements || 0
-    };
 };
 
 export const fetchPostDetail = async (id: string, next?: NextFetchRequestConfig): Promise<Post> => {

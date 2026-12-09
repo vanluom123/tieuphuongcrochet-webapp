@@ -10,35 +10,40 @@ export const fetchProducts = async (
     params: ListParams,
     next?: NextFetchRequestConfig
 ): Promise<{ data: DataType[], totalRecords: number }> => {
-    const res: ResponseData<any> = await apiService({
-        endpoint: API_ROUTES.PRODUCTS,
-        method: 'GET',
-        queryParams: {
-            'pageNo': params.pageNo.toString(),
-            'pageSize': params.pageSize.toString(),
-            'sortBy': params.sortBy as string,
-            'sortDir': params.sortDir as string,
-            'categoryId': params.categoryId,
-            'filter': params.filter
-        },
-        next
-    });
+    try {
+        const res: ResponseData<any> = await apiService({
+            endpoint: API_ROUTES.PRODUCTS,
+            method: 'GET',
+            queryParams: {
+                'pageNo': params.pageNo.toString(),
+                'pageSize': params.pageSize.toString(),
+                'sortBy': params.sortBy as string,
+                'sortDir': params.sortDir as string,
+                'categoryId': params.categoryId,
+                'filter': params.filter
+            },
+            next
+        });
 
-    if (!res.success) {
-        return {data: [], totalRecords: 0}
-    }
+        if (!res.success) {
+            return {data: [], totalRecords: 0}
+        }
 
-    const newData = map(res.data.contents, (item: Product) => ({
-        ...item,
-        key: item.id,
-        name: item.name,
-        price: item.price,
-        currency_code: item.currency_code,
-        src: item?.fileContent || getAvatar(item.images as FileUpload[])
-    }));
-    return {
-        data: newData as DataType[],
-        totalRecords: res.data.totalElements || 0
+        const newData = map(res.data.contents, (item: Product) => ({
+            ...item,
+            key: item.id,
+            name: item.name,
+            price: item.price,
+            currency_code: item.currency_code,
+            src: item?.fileContent || getAvatar(item.images as FileUpload[])
+        }));
+        return {
+            data: newData as DataType[],
+            totalRecords: res.data.totalElements || 0
+        }
+    } catch (error) {
+        console.error('Error fetching products:', error);
+        return {data: [], totalRecords: 0};
     }
 };
 

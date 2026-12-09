@@ -11,17 +11,22 @@ export interface BlogCategory {
 }
 
 export const fetchBlogCategories = async (next?: NextFetchRequestConfig): Promise<BlogCategory[]> => {
-    const res: ResponseData<BlogCategory[]> = await apiService({
-        endpoint: API_ROUTES.BLOG_CATEGORIES,
-        method: 'GET',
-        next,
-    });
+    try {
+        const res: ResponseData<BlogCategory[]> = await apiService({
+            endpoint: API_ROUTES.BLOG_CATEGORIES,
+            method: 'GET',
+            next,
+        });
 
-    if (!res.success) {
+        if (!res.success) {
+            return [];
+        }
+
+        return res.data || [];
+    } catch (error) {
+        console.error('Error fetching blog categories:', error);
         return [];
     }
-
-    return res.data || [];
 };
 
 export const createBlogCategory = async (data: { name: string; nameEn?: string }): Promise<ResponseData<any>> => {

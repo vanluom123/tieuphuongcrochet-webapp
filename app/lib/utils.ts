@@ -1,5 +1,5 @@
 import type { DataNode } from 'rc-tree-select/lib/interface';
-import moment from 'moment';
+import { format, formatDistance, Locale } from 'date-fns';
 import {filter, findIndex, forEach, isEmpty, map} from 'lodash';
 
 import {modal, notification} from './notify';
@@ -15,7 +15,6 @@ import {
     TTranslationStatus
 } from './definitions';
 import {FILTER_LOGIC, FILTER_OPERATION, TRANSLATION_STATUS_COLOR} from './constant';
-import { formatDistance, Locale } from 'date-fns';
 import { enUS, vi } from 'date-fns/locale';
 import { uploadMultipleImagesToR2 } from './service/r2Service';
 
@@ -65,7 +64,8 @@ export const getBase64 = (file: File): Promise<string> =>
         reader.onerror = (error) => reject(error);
     });
 
-export const getCurrentDate = (d: Date | number | string, formatDate = 'DD/MM/YYYY') => moment(d).format(formatDate);
+export const getCurrentDate = (d: Date | number | string, formatDate = 'dd/MM/yyyy') =>
+    format(new Date(d), formatDate === 'DD/MM/YYYY' ? 'dd/MM/yyyy' : formatDate);
 
 export const getFileNameAndExt = (name: string) => {
     if (!name) {
