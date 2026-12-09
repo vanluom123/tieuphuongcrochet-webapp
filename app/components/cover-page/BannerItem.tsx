@@ -1,7 +1,7 @@
 import { Button } from "antd";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Banner } from "@/app/lib/definitions";
+import { Banner } from "@/app/lib/types";
 import CustomNextImage from "../next-image";
 
 interface BannerItemProps {

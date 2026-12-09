@@ -1,7 +1,7 @@
 import { YoutubeOutlined, FacebookOutlined } from '@ant-design/icons';
 import { Divider, Space } from 'antd';
 import Link from 'next/link';
-import { SOCIAL_LINKS } from '@/app/lib/constant';
+import { SOCIAL_LINKS } from '@/app/lib/constants';
 
 const SocialLink = ({ href, icon }: { href: string; icon: React.ReactNode }) => (
 	<Link target='_blank' href={href}>

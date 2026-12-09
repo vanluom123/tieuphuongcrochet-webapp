@@ -1,7 +1,7 @@
 import {Form, Input, Button, DatePicker, Select} from 'antd';
 import {useTranslations} from 'next-intl';
-import {User} from '@/app/lib/definitions';
-import {updateUserProfile} from '@/app/lib/service/profileService';
+import {User} from '@/app/lib/types';
+import {updateUserProfile} from '@/app/lib/services/profileService';
 import {useEffect} from 'react';
 import {notification} from '@/app/lib/notify';
 import dayjs from 'dayjs';

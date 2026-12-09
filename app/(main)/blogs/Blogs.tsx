@@ -5,9 +5,9 @@ import {useEffect, useState, useCallback} from "react";
 import {useTranslations} from "next-intl";
 
 import ViewTable from '@/app/components/view-table';
-import {DataTableState, DataType, initialListParams} from '@/app/lib/definitions';
-import {fetchBlogs} from '@/app/lib/service/blogsService';
-import {ROUTE_PATH, ALL_ITEM} from '@/app/lib/constant';
+import {DataTableState, DataType, initialListParams} from '@/app/lib/types';
+import {fetchBlogs} from '@/app/lib/services/blogsService';
+import {ROUTE_PATH, ALL_ITEM} from '@/app/lib/constants';
 import {sfLike} from "spring-filter-query-builder";
 
 interface BlogsProps {

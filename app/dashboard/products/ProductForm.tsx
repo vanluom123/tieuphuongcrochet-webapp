@@ -4,11 +4,11 @@ import { Button, Col, Flex, Form, Input, InputNumber, Row, Space, Spin, Switch, 
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 
-import { Category, ResponseData, FileUpload, Product } from "@/app/lib/definitions";
-import { CURRENCY_LIST, ROUTE_PATH } from "@/app/lib/constant";
-import { fetchCategories } from "@/app/lib/service/categoryService";
+import { Category, ResponseData, FileUpload, Product } from "@/app/lib/types";
+import { CURRENCY_LIST, ROUTE_PATH } from "@/app/lib/constants";
+import { fetchCategories } from "@/app/lib/services/categoryService";
 import UploadFiles from "@/app/components/upload-files";
-import {createUpdateProduct, fetchProductDetail} from "@/app/lib/service/productService";
+import {createUpdateProduct, fetchProductDetail} from "@/app/lib/services/productService";
 import Select from "antd/es/select";
 import type { DataNode } from "rc-tree-select/lib/interface";
 import { uploadMultipleImagesToServer } from "@/app/lib/utils";
@@ -84,9 +84,17 @@ const ProductForm = ({ params }: ProductFormProps) => {
 
             const res: ResponseData<any> = await createUpdateProduct(sendData);
             if (res.success) {
+                notification.success({
+                    message: 'Success',
+                    description: sendData.id
+                        ? 'Update product successfully'
+                        : 'Create product successfully',
+                });
                 setState(initialState);
                 form.resetFields();
                 router.push(ROUTE_PATH.DASHBOARD_PRODUCTS);
+            } else {
+                notification.error({ message: 'Failed', description: res.message });
             }
         } catch (error) {
             notification.error({

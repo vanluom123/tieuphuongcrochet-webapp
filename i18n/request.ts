@@ -1,5 +1,5 @@
 import {getRequestConfig} from 'next-intl/server';
-import {getUserLocale} from '@/app/lib/service/locale';
+import {getUserLocale} from '@/app/lib/services/locale';
 import {locales} from './config';
 
 // Keep track of missing translations

@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-import { ROUTE_PATH } from '@/app/lib/constant';
+import { ROUTE_PATH } from '@/app/lib/constants';
 import { AuthView } from '@/app/lib/auth/types';
 
 interface AuthRouteRedirectProps {

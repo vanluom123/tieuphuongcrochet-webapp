@@ -5,8 +5,8 @@ import { MailOutlined, LeftOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Button, Flex, Form, Input, Spin } from 'antd';
 import { useTranslations } from 'next-intl';
 
-import { REGEX } from '@/app/lib/constant';
-import { resendVerificationEmail } from '@/app/lib/service/registerService';
+import { REGEX } from '@/app/lib/constants';
+import { resendVerificationEmail } from '@/app/lib/services/registerService';
 import { notification } from '@/app/lib/notify';
 import AuthTextLink from '../primitives/AuthTextLink';
 

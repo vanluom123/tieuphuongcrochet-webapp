@@ -6,18 +6,18 @@ import { Form, Input, Button, Flex, Row, Col, Switch, Spin, Select, Modal, List,
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 
 import UploadFiles from "@/app/components/upload-files";
-import { FileUpload, Post } from "@/app/lib/definitions";
-import { createUpdatePost, fetchPostDetail } from "@/app/lib/service/blogsService";
+import { FileUpload, Post } from "@/app/lib/types";
+import { createUpdatePost, fetchPostDetail } from "@/app/lib/services/blogsService";
 import { uploadMultipleImagesToServer } from "@/app/lib/utils";
 import { notification } from "@/app/lib/notify";
-import { ROUTE_PATH } from "@/app/lib/constant";
+import { ROUTE_PATH } from "@/app/lib/constants";
 import {
     fetchBlogCategories,
     createBlogCategory,
     updateBlogCategory,
     deleteBlogCategory,
     BlogCategory,
-} from "@/app/lib/service/blogCategoryService";
+} from "@/app/lib/services/blogCategoryService";
 
 const CustomEditor = dynamic(
     () => import('@/app/components/custom-editor'),
@@ -96,8 +96,14 @@ const BlogForm = ({ params }: BlogFormProps) => {
             sendData.files = await uploadMultipleImagesToServer(sendData.files, 'blogs');
             const res = await createUpdatePost(sendData);
             if (res.success) {
+                notification.success({
+                    message: 'Success',
+                    description: sendData.id ? 'Update post successfully' : 'Create post successfully',
+                });
                 form.resetFields();
                 router.push(ROUTE_PATH.DASHBOARD_POSTS);
+            } else {
+                notification.error({ message: 'Failed', description: res.message });
             }
         } catch (error) {
             notification.error({
@@ -125,9 +131,15 @@ const BlogForm = ({ params }: BlogFormProps) => {
                 nameEn: newCategoryNameEn.trim() || undefined
             });
             if (res.success) {
+                notification.success({
+                    message: 'Success',
+                    description: 'Create blog category successfully',
+                });
                 setNewCategoryName('');
                 setNewCategoryNameEn('');
                 await loadCategories();
+            } else {
+                notification.error({ message: 'Failed', description: res.message });
             }
         } finally {
             setCategoryLoading(false);
@@ -144,8 +156,14 @@ const BlogForm = ({ params }: BlogFormProps) => {
                 nameEn: editingCategory.nameEn?.trim() || undefined
             });
             if (res.success) {
+                notification.success({
+                    message: 'Success',
+                    description: 'Update blog category successfully',
+                });
                 setEditingCategory(null);
                 await loadCategories();
+            } else {
+                notification.error({ message: 'Failed', description: res.message });
             }
         } finally {
             setCategoryLoading(false);
@@ -153,7 +171,15 @@ const BlogForm = ({ params }: BlogFormProps) => {
     };
 
     const handleDeleteCategory = async (id: string) => {
-        await deleteBlogCategory(id);
+        const res = await deleteBlogCategory(id);
+        if (res.success) {
+            notification.success({
+                message: 'Success',
+                description: 'Delete blog category successfully',
+            });
+        } else {
+            notification.error({ message: 'Failed', description: res.message });
+        }
         await loadCategories();
         // If deleted category was selected, clear it
         const currentCategoryId = form.getFieldValue('blogCategoryId');

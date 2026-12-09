@@ -2,14 +2,15 @@
 
 import React, {useState} from 'react';
 import {Avatar, Button, Dropdown, Form, Input, Menu, Space, Typography} from 'antd';
-import {CommentData} from '../../lib/definitions';
+import {CommentData} from '@/app/lib/types';
 import {DeleteOutlined, EditOutlined, EllipsisOutlined, UserOutlined} from '@ant-design/icons';
-import {createUpdateComment, deleteComment, fetchCommentReplies} from '../../lib/service/commentService';
+import {createUpdateComment, deleteComment, fetchCommentReplies} from '@/app/lib/services/commentService';
 import CommentForm from './CommentForm';
 import {useSession} from 'next-auth/react';
 import {useRouter} from 'next/navigation';
-import {ROUTE_PATH, USER_ROLES} from '../../lib/constant';
+import {ROUTE_PATH, USER_ROLES} from '@/app/lib/constants';
 import {timeUtils} from '@/app/lib/utils';
+import { notification } from '@/app/lib/notify';
 import {useLocale} from "next-intl";
 
 const {TextArea} = Input;
@@ -95,14 +96,16 @@ const CommentItem: React.FC<CommentItemProps> = ({
 
     const handleDelete = async () => {
         const result = await deleteComment(commentId);
-        if (result.success) {
-            if (level > 0 && comment.parentId) {
-                // Nếu là reply, thông báo cho parent và chỉ rõ đây là thao tác xóa
-                onCommentUpdate(true);
-            } else {
-                // Nếu là comment gốc, chỉ cần gọi onCommentUpdate
-                onCommentUpdate();
-            }
+        if (!result.success) {
+            notification.error({ message: 'Failed', description: result.message });
+            return;
+        }
+        if (level > 0 && comment.parentId) {
+            // Nếu là reply, thông báo cho parent và chỉ rõ đây là thao tác xóa
+            onCommentUpdate(true);
+        } else {
+            // Nếu là comment gốc, chỉ cần gọi onCommentUpdate
+            onCommentUpdate();
         }
     };
 

@@ -2,8 +2,8 @@
 
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Button, Divider, Spin, Typography} from 'antd';
-import {CommentData} from '../../lib/definitions';
-import {fetchAllCommentsCount, fetchRootComments} from '../../lib/service/commentService';
+import {CommentData} from '@/app/lib/types';
+import {fetchAllCommentsCount, fetchRootComments} from '@/app/lib/services/commentService';
 import CommentItem from './CommentItem';
 import CommentForm from './CommentForm';
 import {useInView} from 'react-intersection-observer'; // Cần cài đặt package này

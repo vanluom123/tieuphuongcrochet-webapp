@@ -1,5 +1,5 @@
 import Script from "next/script";
-import { ROUTE_PATH } from "../lib/constant";
+import { ROUTE_PATH } from "@/app/lib/constants";
 
 // ========== Interface Definitions ==========
 

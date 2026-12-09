@@ -1,9 +1,8 @@
 'use client'
-import { IMAGE_FALLBACK } from "@/app/lib/constant";
-import { FileUpload } from "@/app/lib/definitions";
+import { IMAGE_FALLBACK } from "@/app/lib/constants";
+import { FileUpload } from "@/app/lib/types";
 import { checkPdfFile } from "@/app/lib/utils";
 import { Watermark, Flex, Row, Col, Image, Empty } from "antd"
-import { map } from "lodash";
 import CrochetSymbolsGuide from "../crochet-symbols-guide";
 import DownloadImage from "../custom-image";
 import PdfViewer from "../pdf-viewer";
@@ -27,7 +26,7 @@ const ViewImagesList = ({ images, name, content = '', isPattern, contentTitle }:
 				<Row style={{ width: '100%' }} gutter={[30, 30]} className='justify-center'>
 					{
 						images && (images?.length > 1 ?
-							map(images, (image, index) => (
+							images.map((image, index) => (
 								<Col md={12} key={`${name}_${index}`}>
 									<DownloadImage
 										src={image.fileContent} />

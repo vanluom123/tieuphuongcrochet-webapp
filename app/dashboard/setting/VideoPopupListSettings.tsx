@@ -17,14 +17,14 @@ import {
   isSafeVideoUrl,
   resolveVideoEmbedUrl,
 } from '@/app/components/video-popup/videoPopup.utils'
-import { VIDEO_UPLOAD } from '@/app/lib/constant'
-import { VideoPopup } from '@/app/lib/definitions'
+import { VIDEO_UPLOAD } from '@/app/lib/constants'
+import { VideoPopup } from '@/app/lib/types'
 import { notification } from '@/app/lib/notify'
 import {
   deleteVideoPopup,
   fetchVideoPopupsAdmin,
   updateVideoPopup,
-} from '@/app/lib/service/videoPopupService'
+} from '@/app/lib/services/videoPopupService'
 
 import {
   ClipFormValue,

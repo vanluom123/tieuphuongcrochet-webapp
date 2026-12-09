@@ -1,8 +1,8 @@
 import { Form, Input, Modal } from 'antd';
 import { useTranslations } from 'next-intl';
-import { Collection } from '@/app/lib/definitions';
+import { Collection } from '@/app/lib/types';
 import { useEffect, useState } from 'react';
-import { createCollection, fetchCollectionById, updateCollection } from '@/app/lib/service/profileService';
+import { createCollection, fetchCollectionById, updateCollection } from '@/app/lib/services/profileService';
 import { notification } from '@/app/lib/notify';
 
 const { Item } = Form;

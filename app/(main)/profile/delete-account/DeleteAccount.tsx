@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { notification } from '@/app/lib/notify';
-import { ROUTE_PATH } from '@/app/lib/constant';
+import { ROUTE_PATH } from '@/app/lib/constants';
 
 const { Title, Text } = Typography;
 

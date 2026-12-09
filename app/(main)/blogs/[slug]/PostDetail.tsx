@@ -1,11 +1,11 @@
 'use client';
 
 import ViewDetailWrapper from "@/app/components/view-detail-wrapper";
-import { Post } from "@/app/lib/definitions";
+import { Post } from "@/app/lib/types";
 import { Col, Flex, Row } from "antd";
 import { getDateFormatted } from "@/app/lib/utils";
 import { useLocale } from "use-intl";
-import { LANGUAGES } from "@/app/lib/constant";
+import { LANGUAGES } from "@/app/lib/constants";
 import CustomNextImage from "@/app/components/next-image";
 import CommentSection from "@/app/components/comment/CommentSection";
 import ShareButton from "@/app/components/share-button";

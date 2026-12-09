@@ -1,15 +1,26 @@
 import React from 'react';
 import { TableProps } from 'antd';
-import { filter } from 'lodash';
 import { ColumnsType } from 'antd/es/table';
 import { useTranslations } from 'next-intl';
 import { Button, Space, Table } from 'antd';
 import Image from 'next/image';
 
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { computePaging, getCurrentDate, showConfirmDelete } from '@/app/lib/utils';
-import { DataType } from '@/app/lib/definitions';
-import { IMAGE_FALLBACK } from '@/app/lib/constant';
+import { computePaging, getCurrentDate } from '@/app/lib/utils';
+import { modal } from '@/app/lib/notify';
+
+const showConfirmDelete = (data: unknown, onDelete: (data: unknown) => void) => {
+  modal.confirm({
+    title: 'Do you want to delete this item?',
+    okText: 'Yes',
+    cancelText: 'No',
+    async onOk() {
+      await onDelete(data);
+    },
+  });
+};
+import { DataType } from '@/app/lib/types';
+import { IMAGE_FALLBACK } from '@/app/lib/constants';
 
 interface DataTableProps extends TableProps<DataType> {
   pageSize?: number;
@@ -150,7 +161,7 @@ const DataTable = ({
 		<Table
 			bordered
 			dataSource={dataSource}
-			columns={filter(newColumns, col => Object.keys(col).length !== 0)}
+			columns={newColumns.filter((col: Record<string, unknown>) => Object.keys(col).length !== 0)}
 			pagination={paginationProps}
 			onChange={onTableChange}
 			{...restProps}

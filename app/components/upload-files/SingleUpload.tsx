@@ -2,7 +2,7 @@ import { Button, Upload } from "antd"
 import { useTranslations } from "next-intl";
 import { notification } from "@/app/lib/notify";
 import ImgCrop from "antd-img-crop";
-import { uploadImageToR2 } from "@/app/lib/service/r2Service";
+import { uploadImageToR2 } from "@/app/lib/services/r2Service";
 import { useState } from "react";
 
 

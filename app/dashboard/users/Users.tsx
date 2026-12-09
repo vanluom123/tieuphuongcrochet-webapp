@@ -1,12 +1,12 @@
 'use client'
 import {SearchProps} from 'antd/es/input';
-import {DataTableState, DataType, initialListParams} from '@/app/lib/definitions';
+import {DataTableState, DataType, initialListParams} from '@/app/lib/types';
 import {useEffect, useState, useCallback} from 'react';
 import DataTable from '@/app/components/data-table';
 import SearchTable from '@/app/components/data-table/SearchTable';
-import {deleteUser, fetchUsers} from '@/app/lib/service/userService';
+import {deleteUser, fetchUsers} from '@/app/lib/services/userService';
 import {useRouter} from 'next/navigation';
-import {ROUTE_PATH} from '@/app/lib/constant';
+import {ROUTE_PATH} from '@/app/lib/constants';
 import {sfLike, sfOr} from "spring-filter-query-builder";
 import {debounce} from '@/app/lib/utils';
 import Link from "next/link";

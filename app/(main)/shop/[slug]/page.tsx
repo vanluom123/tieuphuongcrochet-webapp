@@ -1,6 +1,6 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { ROUTE_PATH } from "@/app/lib/constant";
-import { fetchProductDetail } from "@/app/lib/service/productService";
+import { ROUTE_PATH } from "@/app/lib/constants";
+import { fetchProductDetail } from "@/app/lib/services/productService";
 import ProductDetail from "./ProductDetail";
 import StructureData, {
   createBreadcrumbSchema,

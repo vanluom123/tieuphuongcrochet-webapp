@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button, Modal } from 'antd'
 import { ExportOutlined, FieldTimeOutlined, LinkOutlined } from '@ant-design/icons'
 import { useTranslations } from 'next-intl'
-import { VideoPopup } from '@/app/lib/definitions'
+import { VideoPopup } from '@/app/lib/types'
 import {
   formatCtaLink,
   isSafeCtaUrl,

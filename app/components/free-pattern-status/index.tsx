@@ -1,5 +1,4 @@
 import { Segmented } from "antd"
-import { map } from 'lodash';
 import {
     CheckCircleOutlined,
     ClockCircleOutlined,
@@ -8,8 +7,8 @@ import {
 import { SegmentedValue } from "antd/es/segmented";
 import { useTranslations } from "next-intl";
 
-import { TranslationStatus, TTranslationStatus } from "@/app/lib/definitions";
-import { TRANSLATION_STATUS_COLOR } from "@/app/lib/constant";
+import { TranslationStatus, TTranslationStatus } from "@/app/lib/types";
+import { TRANSLATION_STATUS_COLOR } from "@/app/lib/constants";
 import { getStatusColor } from "@/app/lib/utils";
 
 interface PatternStatusProps {
@@ -40,7 +39,7 @@ const FreePatternStatus = ({ size = 'large', defaultValue, options, onChange, cl
             defaultValue={defaultValue}
             onChange={onChange}
             className={className}
-            options={map(options, item => (
+            options={options.map((item) => (
                 {
                     icon: getIconTag(item.value),
                     label: t(`status.${item.label}`),

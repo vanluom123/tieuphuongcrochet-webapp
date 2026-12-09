@@ -4,11 +4,11 @@ import {PlusOutlined, ReloadOutlined} from '@ant-design/icons';
 import {SearchProps} from 'antd/es/input';
 
 import {SegmentedValue} from 'antd/es/segmented';
-import {SearchParams} from '@/app/lib/definitions';
-import {ALL_ITEM, TRANSLATION_OPTIONS, TRANSLATION_STATUS} from '@/app/lib/constant';
+import {SearchParams} from '@/app/lib/types';
+import {ALL_ITEM, TRANSLATION_OPTIONS, TRANSLATION_STATUS} from '@/app/lib/constants';
 import FreePatternStatus from '../free-pattern-status';
 import type { DataNode } from 'rc-tree-select/lib/interface';
-import {combineFilters} from "@/app/lib/filter-utils";
+import {combineFilters} from "@/app/lib/utils/filter";
 import {debounce} from '@/app/lib/utils';
 
 interface SearchTableProps {

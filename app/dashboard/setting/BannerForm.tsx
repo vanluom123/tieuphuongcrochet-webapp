@@ -12,9 +12,8 @@ import {
   Typography,
 } from 'antd'
 import { PlusOutlined, SaveOutlined } from '@ant-design/icons'
-import { map } from 'lodash'
 import UploadFiles from '@/app/components/upload-files'
-import { Banner, DataType, FileUpload } from '@/app/lib/definitions'
+import { Banner, DataType, FileUpload } from '@/app/lib/types'
 import { uploadMultipleImagesToServer } from '@/app/lib/utils'
 import styles from './SettingPage.module.scss'
 
@@ -187,7 +186,7 @@ const BannerForm = ({
             rules={[{ required: true, message: 'Vui lòng chọn loại banner' }]}
           >
             <Select
-              options={map(bannerTypes, (bt: { name: any; key: any }) => ({
+              options={bannerTypes.map((bt) => ({
                 label: bt.name,
                 value: bt.key,
               }))}

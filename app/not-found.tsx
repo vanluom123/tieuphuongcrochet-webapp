@@ -2,7 +2,7 @@ import { Button, Result } from "antd";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import { ROUTE_PATH } from "@/app/lib/constant";
+import { ROUTE_PATH } from "@/app/lib/constants";
 
 export const generateMetadata = async () => {
   const t = await getTranslations('NotFound');

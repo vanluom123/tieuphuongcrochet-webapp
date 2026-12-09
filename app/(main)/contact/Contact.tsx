@@ -12,7 +12,7 @@ import {
 } from "antd";
 import emailjs from "@emailjs/browser";
 import SocialBox from "@/app/components/social-box";
-import { REGEX, ROUTE_PATH, SOCIALS } from "@/app/lib/constant";
+import { REGEX, ROUTE_PATH, SOCIALS } from "@/app/lib/constants";
 import { useTranslations } from "next-intl";
 import "../../ui/contact.scss";
 import StructuredData, {

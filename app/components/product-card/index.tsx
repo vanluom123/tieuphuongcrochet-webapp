@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { EditOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import Link from 'next/link'
 
-import { ROUTE_PATH } from '@/app/lib/constant';
-import { Product } from '@/app/lib/definitions';
+import { ROUTE_PATH } from '@/app/lib/constants';
+import { Product } from '@/app/lib/types';
 import FormattedCurrency from '../forrmat-currency';
 import CustomNextImage from '../next-image';
 

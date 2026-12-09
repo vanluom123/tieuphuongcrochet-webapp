@@ -4,7 +4,7 @@ import React from 'react';
 
 import logo from '@/public/logo.png';
 import { StaticImageData } from 'next/image';
-import { SOCIAL_LINKS } from '@/app/lib/constant';
+import { SOCIAL_LINKS } from '@/app/lib/constants';
 
 import '../../ui/components/socialBox.scss';
 

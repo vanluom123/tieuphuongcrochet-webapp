@@ -6,14 +6,14 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import type { DataNode } from "rc-tree-select/lib/interface";
 
-import { Category, FileUpload, Pattern } from "@/app/lib/definitions";
-import { ROUTE_PATH, TRANSLATION_STATUS } from "@/app/lib/constant";
-import { fetchCategories } from "@/app/lib/service/categoryService";
+import { Category, FileUpload, Pattern } from "@/app/lib/types";
+import { ROUTE_PATH, TRANSLATION_STATUS } from "@/app/lib/constants";
+import { fetchCategories } from "@/app/lib/services/categoryService";
 import FreePatternStatus from "@/app/components/free-pattern-status";
 import UploadFiles from "@/app/components/upload-files";
 import { uploadMultipleImagesToServer } from "@/app/lib/utils";
 import { notification } from "@/app/lib/notify";
-import { createUpdateFreePattern, fetchFreePatternDetail } from "@/app/lib/service/freePatternService";
+import { createUpdateFreePattern, fetchFreePatternDetail } from "@/app/lib/services/freePatternService";
 
 const CustomEditor = dynamic(
     () => import('@/app/components/custom-editor'),
@@ -90,12 +90,22 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
             sendData.files = uploadedFiles;
             const res = await createUpdateFreePattern(sendData);
             if (res.success) {
+                const action = sendData.id ? 'Update' : 'Create';
+                notification.success({
+                    message: 'Success',
+                    description: `${action} free pattern successfully`,
+                });
                 form.resetFields();
                 setState({
                     ...initialState,
                     pattern: { name: '', src: '', images: [], files: [] }
                 });
                 router.push(ROUTE_PATH.DASHBOARD_FREE_PATTERNS);
+            } else {
+                notification.error({
+                    message: 'Failed',
+                    description: res.message || 'An unexpected error occurred)',
+                });
             }
         } catch (error) {
             notification.error({

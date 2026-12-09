@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Col, Flex, Row } from 'antd';
 import CopyRight from '../copy-right';
-import { FOOTER_LINK, ROUTE_PATH } from '@/app/lib/constant';
+import { FOOTER_LINK, ROUTE_PATH } from '@/app/lib/constants';
 import logo from '@/public/logo.png';
 import Image from 'next/image';
 

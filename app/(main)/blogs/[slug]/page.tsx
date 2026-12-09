@@ -1,5 +1,5 @@
-import { ROUTE_PATH } from "@/app/lib/constant";
-import { fetchPostDetail } from "@/app/lib/service/blogsService";
+import { ROUTE_PATH } from "@/app/lib/constants";
+import { fetchPostDetail } from "@/app/lib/services/blogsService";
 import type { Metadata, ResolvingMetadata } from "next";
 import { getTranslations } from "next-intl/server";
 

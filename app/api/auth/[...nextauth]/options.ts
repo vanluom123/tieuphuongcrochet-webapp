@@ -1,9 +1,10 @@
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { API_ROUTES, ROUTE_PATH } from '@/app/lib/constant';
+import { API_ROUTES, ROUTE_PATH } from '@/app/lib/constants';
 import { NextAuthOptions } from 'next-auth';
 import { encode as encodeJwt, JWT } from 'next-auth/jwt';
-import apiService, { ApiError } from '../../../lib/service/apiService';
-import refreshAccessToken from '@/app/lib/service/refreshTokenService';
+import apiService, { ApiError } from '@/app/lib/api/httpClient';
+import { User } from 'next-auth';
+import refreshAccessToken from '@/app/lib/services/refreshTokenService';
 import { isAccessTokenExpired } from '@/app/lib/auth/jwt';
 import { isEmailNotVerified } from '@/app/lib/auth/emailVerification';
 
@@ -124,7 +125,10 @@ export const options: NextAuthOptions = {
                 }
                 const rememberMe = credentials.rememberMe === 'true';
                 try {
-                    const res = await apiService({
+                    const res = await apiService<{
+                        success?: boolean;
+                        data?: User & Record<string, unknown>;
+                    }>({
                         baseUrl: process.env.NEXT_PUBLIC_API_URL,
                         endpoint: API_ROUTES.LOGIN,
                         method: 'POST',
@@ -135,15 +139,26 @@ export const options: NextAuthOptions = {
                         }
                     });
                     if (res?.success === false) {
-                        if (isEmailNotVerified(res)) {
+                        if (isEmailNotVerified(res as { code?: number; message?: string })) {
                             throw new Error('EMAIL_NOT_VERIFIED');
                         }
+                        return null;
+                    }
+                    if (!res?.data) {
                         return null;
                     }
                     // Attach rememberMe flag to the user object for JWT callback
                     return { ...res.data, rememberMe };
                 } catch (error: unknown) {
-                    if (error instanceof ApiError && (isEmailNotVerified(error) || isEmailNotVerified(error.data))) {
+                    const errorData =
+                        typeof error === 'object' && error !== null && 'data' in error
+                            ? (error.data as { code?: number; message?: string } | null | undefined)
+                            : undefined;
+                    if (
+                        error instanceof ApiError &&
+                        (isEmailNotVerified(error as { code?: number; message?: string }) ||
+                            isEmailNotVerified(errorData))
+                    ) {
                         throw new Error('EMAIL_NOT_VERIFIED');
                     }
                     const msg = error instanceof Error ? error.message : '';
@@ -165,7 +180,7 @@ export const options: NextAuthOptions = {
                     return null;
                 }
                 try {
-                    const res = await apiService({
+                    const res = await apiService<{ data?: User }>({
                         baseUrl: process.env.NEXT_PUBLIC_API_URL,
                         endpoint: '/api/v1/auth/me',
                         method: 'GET',
@@ -174,7 +189,7 @@ export const options: NextAuthOptions = {
                         },
                         retry: 0
                     });
-                    return res.data;
+                    return res?.data ?? null;
                 } catch (error) {
                     return null;
                 }

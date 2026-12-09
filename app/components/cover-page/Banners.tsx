@@ -1,10 +1,9 @@
 import React from 'react';
 import { Carousel } from 'antd';
-import { map } from 'lodash';
 
 import BannerItem from './BannerItem';
 import { getBannersByType } from '@/app/lib/utils';
-import { Banner } from '@/app/lib/definitions';
+import { Banner } from '@/app/lib/types';
 import '../../ui/components/banner-style.scss';
 
 interface BannersListProps {    
@@ -17,7 +16,7 @@ const BannersList = ({ banners }: BannersListProps) => {
 		<div className='banner-wrap'>
 			<Carousel autoplay fade waitForAnimate dots={{className: 'dots-custom'}}>
 				{
-					map(getBannersByType(banners, 'Home'), (b, index) => (
+					getBannersByType(banners, 'Home').map((b, index) => (
 						<BannerItem key={`banner_${index}`} banner={b} />
 					))
 				}

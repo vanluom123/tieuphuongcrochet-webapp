@@ -2,12 +2,13 @@
 import {useEffect, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {useRouter} from 'next/navigation';
-import {Category, DataTableState, initialListParams, SearchParams} from '@/app/lib/definitions';
+import {Category, DataTableState, initialListParams, SearchParams} from '@/app/lib/types';
 import DataTable from '@/app/components/data-table';
 import SearchTable from '@/app/components/data-table/SearchTable';
-import {deleteProduct, fetchProducts} from '@/app/lib/service/productService';
-import {ROUTE_PATH} from '@/app/lib/constant';
-import {fetchCategories} from '@/app/lib/service/categoryService';
+import {deleteProduct, fetchProducts} from '@/app/lib/services/productService';
+import {ROUTE_PATH} from '@/app/lib/constants';
+import {notification} from '@/app/lib/notify';
+import {fetchCategories} from '@/app/lib/services/categoryService';
 import type { DataNode } from 'rc-tree-select/lib/interface';
 
 const initialState: DataTableState = {
@@ -46,7 +47,12 @@ const Products = () => {
     const onDeleteRecord = async (rd: string | number) => {
         try {
             setState(prevState => ({...prevState, loading: true}));
-            await deleteProduct(rd as string);
+            const res = await deleteProduct(rd as string);
+            if (res.success) {
+                notification.success({ message: 'Success', description: 'Delete product successfully' });
+            } else {
+                notification.error({ message: 'Failed', description: res.message });
+            }
             // Refresh the data after successful deletion
             const {data, totalRecords} = await fetchProducts(params);
             setState(prevState => ({...prevState, data, totalRecord: totalRecords}));

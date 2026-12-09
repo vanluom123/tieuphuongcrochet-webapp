@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from 'react'
 import { Button, Col, Form, Input, Row, Space, Spin } from 'antd'
-import { fetchSettings, updateSetting } from '@/app/lib/service/settingService'
+import { notification } from '@/app/lib/notify'
+import { fetchSettings, updateSetting } from '@/app/lib/services/settingService'
 import styles from './SettingPage.module.scss'
 
 const SubscriptionPricingForm: React.FC = () => {
@@ -43,13 +44,28 @@ const SubscriptionPricingForm: React.FC = () => {
   }) => {
     setSubmitting(true)
     try {
-      await updateSetting({
-        key: 'PAYMENT_MONTHLY_PRICE',
-        value: values.PAYMENT_MONTHLY_PRICE.toString(),
-      })
-      await updateSetting({
-        key: 'PAYMENT_YEARLY_PRICE',
-        value: values.PAYMENT_YEARLY_PRICE.toString(),
+      const results = await Promise.all([
+        updateSetting({
+          key: 'PAYMENT_MONTHLY_PRICE',
+          value: values.PAYMENT_MONTHLY_PRICE.toString(),
+        }),
+        updateSetting({
+          key: 'PAYMENT_YEARLY_PRICE',
+          value: values.PAYMENT_YEARLY_PRICE.toString(),
+        }),
+      ])
+      results.forEach((res) => {
+        if (res.success) {
+          notification.success({
+            message: 'Success',
+            description: 'Update setting successfully',
+          })
+        } else {
+          notification.error({
+            message: 'Failed',
+            description: 'An error occurred while updating the setting',
+          })
+        }
       })
     } catch (error) {
       console.error('Failed to update settings:', error)

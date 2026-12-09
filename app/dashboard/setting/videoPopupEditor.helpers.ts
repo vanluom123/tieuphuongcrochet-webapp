@@ -1,4 +1,4 @@
-import type { VideoPopup } from '@/app/lib/definitions'
+import type { VideoPopup } from '@/app/lib/types'
 
 export type ClipSourceType = 'upload' | 'url'
 

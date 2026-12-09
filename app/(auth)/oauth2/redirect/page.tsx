@@ -3,7 +3,7 @@
 import { useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Flex, Spin } from 'antd';
-import { ROUTE_PATH } from '@/app/lib/constant';
+import { ROUTE_PATH } from '@/app/lib/constants';
 import { notification } from '@/app/lib/notify';
 import { signIn } from 'next-auth/react';
 

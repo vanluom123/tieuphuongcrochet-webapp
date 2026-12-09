@@ -8,7 +8,7 @@ import {
 	ZoomOutOutlined,
 } from '@ant-design/icons';
 import { Image, ImageProps, Space } from 'antd';
-import { IMAGE_FALLBACK } from '@/app/lib/constant';
+import { IMAGE_FALLBACK } from '@/app/lib/constants';
 
 
 interface DownloadImageProps extends ImageProps {

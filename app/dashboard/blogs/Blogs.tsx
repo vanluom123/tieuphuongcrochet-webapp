@@ -2,11 +2,12 @@
 
 import {SearchProps} from 'antd/es/input';
 import {useEffect, useState, useCallback} from 'react';
-import {DataTableState, initialListParams} from '@/app/lib/definitions';
-import {deletePost, fetchBlogs} from '@/app/lib/service/blogsService';
+import {DataTableState, initialListParams} from '@/app/lib/types';
+import {deletePost, fetchBlogs} from '@/app/lib/services/blogsService';
 import SearchTable from '@/app/components/data-table/SearchTable';
 import DataTable from '@/app/components/data-table';
-import {ROUTE_PATH} from '@/app/lib/constant';
+import {ROUTE_PATH} from '@/app/lib/constants';
+import {notification} from '@/app/lib/notify';
 import {useRouter} from 'next/navigation';
 import {sfLike} from "spring-filter-query-builder";
 import {debounce} from '@/app/lib/utils';
@@ -37,8 +38,13 @@ const Blogs = () => {
         router.push(`${ROUTE_PATH.DASHBOARD_POSTS}/${id}`)
     }
 
-    const onDeleteRecord = (id: string | number) => {
-        deletePost(id as string)
+    const onDeleteRecord = async (id: string | number) => {
+        const res = await deletePost(id as string);
+        if (res.success) {
+            notification.success({ message: 'Success', description: 'Delete post successfully' });
+        } else {
+            notification.error({ message: 'Failed', description: res.message });
+        }
     }
 
     const debouncedSearch = useCallback(

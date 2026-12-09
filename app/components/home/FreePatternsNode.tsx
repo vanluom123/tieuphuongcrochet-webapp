@@ -2,13 +2,12 @@
 
 import React from 'react'
 import { Col, Empty, Row } from 'antd'
-import { map } from 'lodash'
 
 import FreePatternCard from '../free-pattern-card'
 import HeaderPart from '../header-part'
-import { ROUTE_PATH } from '@/app/lib/constant'
+import { ROUTE_PATH } from '@/app/lib/constants'
 import ReadMoreBtn from '../read-more'
-import { Pattern } from '@/app/lib/definitions'
+import { Pattern } from '@/app/lib/types'
 import { useRouter } from 'next/navigation'
 
 const FreePatternsNode = ({ patterns }: { patterns: Pattern[] }) => {
@@ -30,7 +29,7 @@ const FreePatternsNode = ({ patterns }: { patterns: Pattern[] }) => {
           { xs: 12, sm: 16, xl: 24 },
         ]}
       >
-        {map(patterns, (pattern, index) => (
+        {patterns.map((pattern, index) => (
           <Col key={`freepattern_${index}`} xs={12} sm={8} lg={6}>
             <FreePatternCard
               pattern={pattern}

@@ -2,12 +2,11 @@
 
 import { Button, Col, Flex, Form, Input, Row, Spin, TreeSelect } from 'antd';
 
-import { User } from '@/app/lib/definitions';
+import { User } from '@/app/lib/types';
 import { useEffect, useState } from 'react';
-import { cloneDeep } from 'lodash';
-import { ROUTE_PATH } from '@/app/lib/constant';
+import { ROUTE_PATH } from '@/app/lib/constants';
 import { useRouter } from 'next/navigation';
-import { fetchUserDetail, updateUser } from '@/app/lib/service/userService';
+import { fetchUserDetail, updateUser } from '@/app/lib/services/userService';
 
 interface UserFormProps {
     params?: {
@@ -25,7 +24,7 @@ const UserForm = ({ params }: UserFormProps) => {
             setLoading(true);
             fetchUserDetail(params.id).then((user) => {
                 if (user && user.email) {
-                    const tempData = cloneDeep(user);
+                    const tempData = structuredClone(user);
                     const newUser = {
                         ...tempData,
                     };

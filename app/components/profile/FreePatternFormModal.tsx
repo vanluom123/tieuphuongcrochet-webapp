@@ -4,15 +4,15 @@ import { Col, Flex, Form, Input, Modal, Row, Spin, TreeSelect } from 'antd'
 import { useTranslations } from 'next-intl'
 import type { DataNode } from 'rc-tree-select/lib/interface'
 
-import { Category, FileUpload, Pattern } from '@/app/lib/definitions'
-import { TRANSLATION_STATUS } from '@/app/lib/constant'
-import { fetchCategories } from '@/app/lib/service/categoryService'
+import { Category, FileUpload, Pattern } from '@/app/lib/types'
+import { TRANSLATION_STATUS } from '@/app/lib/constants'
+import { fetchCategories } from '@/app/lib/services/categoryService'
 import FreePatternStatus from '@/app/components/free-pattern-status'
 import UploadFiles from '@/app/components/upload-files'
 import {
   createUpdateFreePattern,
   fetchFreePatternDetail,
-} from '@/app/lib/service/freePatternService'
+} from '@/app/lib/services/freePatternService'
 import { UploadFile } from 'antd/es/upload'
 import { uploadMultipleImagesToServer } from '@/app/lib/utils'
 import { notification } from '@/app/lib/notify'
@@ -110,8 +110,18 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
 
       const res = await createUpdateFreePattern(sendData)
       if (res.success) {
+        const action = sendData.id ? 'Update' : 'Create'
+        notification.success({
+          message: 'Success',
+          description: `${action} free pattern successfully`,
+        })
         onHandleCancel()
         onRefreshData()
+      } else {
+        notification.error({
+          message: 'Failed',
+          description: res.message || 'An unexpected error occurred)',
+        })
       }
     } catch (error) {
       notification.error({

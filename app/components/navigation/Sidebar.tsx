@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { useTranslations } from "next-intl";
 
 import logo from '@/public/logo.png';
-import { ROUTE_PATH } from "@/app/lib/constant";
+import { ROUTE_PATH } from "@/app/lib/constants";
 
 interface SidebarNavProps {
     isOpenSidebar: boolean;

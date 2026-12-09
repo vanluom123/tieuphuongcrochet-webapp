@@ -1,13 +1,12 @@
 'use client'
 import React from 'react';
 import { Col, Empty, Flex, Row } from 'antd';
-import { map } from 'lodash';
 import { useRouter } from 'next/navigation';
 import HeaderPart from "../header-part";
 import ProductCard from '../product-card';
 import ReadMoreBtn from '../read-more';
-import { ROUTE_PATH } from '@/app/lib/constant';
-import { Product } from '@/app/lib/definitions';
+import { ROUTE_PATH } from '@/app/lib/constants';
+import { Product } from '@/app/lib/types';
 
 const ProductsNode = ({products}: {products: Product[]}) => {
  
@@ -25,7 +24,7 @@ const ProductsNode = ({products}: {products: Product[]}) => {
       <Flex gap={48} vertical className="products-data">
         <Row gutter={[{ xs: 8, sm: 16, xl: 24 }, { xs: 8, sm: 16, xl: 24 }]}>
           {
-            map(products, (product, index) =>
+            products.map((product, index) =>
               <Col key={`product_${index}`} xs={12} sm={8} lg={6} >
                 <ProductCard
                   loading={false}

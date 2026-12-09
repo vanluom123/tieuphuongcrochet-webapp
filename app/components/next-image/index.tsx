@@ -1,4 +1,4 @@
-import { IMAGE_FALLBACK } from "@/app/lib/constant";
+import { IMAGE_FALLBACK } from "@/app/lib/constants";
 import Image from "next/image";
 
 export interface CustomNextImageProps {

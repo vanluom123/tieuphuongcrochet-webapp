@@ -10,7 +10,7 @@ import React, {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { getSession } from 'next-auth/react';
 
-import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constant';
+import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constants';
 import {
   AuthIntent,
   AuthView,

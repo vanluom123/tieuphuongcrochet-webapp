@@ -9,12 +9,12 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import { CameraOutlined, LeftOutlined, StarFilled, UserOutlined } from '@ant-design/icons';
 import { useSession } from 'next-auth/react';
 
-import { User } from '@/app/lib/definitions';
-import { loadUserInfo, updateUserProfile } from '@/app/lib/service/profileService';
+import { User } from '@/app/lib/types';
+import { loadUserInfo, updateUserProfile } from '@/app/lib/services/profileService';
 import { notification } from '@/app/lib/notify';
 import SingleUpload from '@/app/components/upload-files/SingleUpload';
 import PremiumCrown from '@/app/components/premium/PremiumCrown';
-import { GENDER, USER_ROLES } from '@/app/lib/constant';
+import { GENDER, USER_ROLES } from '@/app/lib/constants';
 import UserInfo from '../../components/profile/UserInfo';
 import defaultUser from '../../../public/default-user.png';
 import defaultBackground from '../../../public/default-background.jpg';

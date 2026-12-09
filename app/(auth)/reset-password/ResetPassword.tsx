@@ -9,8 +9,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import logo from '@/public/logo.png';
-import { ROUTE_PATH, REGEX } from '@/app/lib/constant';
-import { resetPassword } from '@/app/lib/service/registerService';
+import { ROUTE_PATH, REGEX } from '@/app/lib/constants';
+import { resetPassword } from '@/app/lib/services/registerService';
 import { notification } from '@/app/lib/notify';
 import '../../ui/components/login.scss';
 

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Button, Col, Form, Input, message, Row, Space, Spin } from 'antd';
-import { createUpdateComment } from '../../lib/service/commentService';
+import { createUpdateComment } from '@/app/lib/services/commentService';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { useRequireAuth } from '@/app/hooks/useRequireAuth';

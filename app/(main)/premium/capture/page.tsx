@@ -2,11 +2,11 @@
 
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { paymentService } from "@/app/lib/service/paymentService";
+import { paymentService } from "@/app/lib/services/paymentService";
 import { Spin, Typography, Result, Button } from "antd";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { ROUTE_PATH, USER_ROLES } from "@/app/lib/constant";
+import { ROUTE_PATH, USER_ROLES } from "@/app/lib/constants";
 import styles from "./page.module.scss";
 
 const { Title, Text } = Typography;

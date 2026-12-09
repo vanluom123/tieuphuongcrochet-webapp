@@ -1,4 +1,4 @@
-import { CURRENCY } from "@/app/lib/constant";
+import { CURRENCY } from "@/app/lib/constants";
 import React, { useMemo } from "react";
 interface Props {
 	price?: number;

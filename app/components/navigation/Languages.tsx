@@ -1,10 +1,10 @@
 import { Dropdown, Button, Space } from "antd"
-import { LANGUAGES_LIST } from "../../lib/constant"
+import { LANGUAGES_LIST } from "@/app/lib/constants"
 import { CaretDownOutlined } from "@ant-design/icons"
 import { useState, useTransition, useCallback, useMemo } from "react";
 import { useLocale } from "use-intl";
 import { Locale } from "@/i18n/config";
-import { setUserLocale } from "@/app/lib/service/locale";
+import { setUserLocale } from "@/app/lib/services/locale";
 
 const Languages = () => {
     const locale = useLocale();

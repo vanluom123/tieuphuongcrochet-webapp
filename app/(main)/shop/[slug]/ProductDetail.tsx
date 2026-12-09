@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import IntroductionCard from "@/app/components/introduction-card";
 import ViewDetailWrapper from "@/app/components/view-detail-wrapper";
-import { Product } from "@/app/lib/definitions";
+import { Product } from "@/app/lib/types";
 import dynamic from "next/dynamic";
 import CommentSection from "@/app/components/comment/CommentSection";
 

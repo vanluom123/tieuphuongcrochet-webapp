@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import Script from 'next/script'
 import { useSession } from 'next-auth/react'
-import { USER_ROLES } from '@/app/lib/constant'
+import { USER_ROLES } from '@/app/lib/constants'
 
 const ADSENSE_SCRIPT_SELECTOR =
     'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'

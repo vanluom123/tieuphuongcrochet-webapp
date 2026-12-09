@@ -2,11 +2,12 @@
 import React, { useEffect, useState } from 'react';
 import { SaveOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useSession } from 'next-auth/react';
-import { Form, Checkbox, CheckboxProps, Button, Popconfirm, Modal, Input, Divider, List, Typography, CheckboxOptionType } from 'antd'; import { map } from 'lodash';
+import { Form, Checkbox, CheckboxProps, Button, Popconfirm, Modal, Input, Divider, List, Typography, CheckboxOptionType } from 'antd';
 
 import DataTable from '@/app/components/data-table';
-import { Category, DataTableState, DataType } from '@/app/lib/definitions';
-import { createCategory, deleteCategory, fetchCategories, updateCategory } from '@/app/lib/service/categoryService';
+import { Category, DataTableState, DataType } from '@/app/lib/types';
+import { createCategory, deleteCategory, fetchCategories, updateCategory } from '@/app/lib/services/categoryService';
+import { notification } from '@/app/lib/notify';
 import SearchTable from '@/app/components/data-table/SearchTable';
 
 interface CUCategoryProps {
@@ -58,14 +59,24 @@ const CRUCategoryModal = ({ isModalOpen, setIsModalOpen, categorySelected, setCa
 						...sendData,
 						id: categorySelected.key
 					}
-					await updateCategory(sendData);
+					const res = await updateCategory(sendData);
+					if (res.success) {
+						notification.success({ message: 'Success', description: 'Update category successfully' });
+					} else {
+						notification.error({ message: 'Failed', description: res.message });
+					}
 				}
 				else {
 					sendData = {
 						...sendData,
 						parentIds: checkedList
 					};
-					await createCategory(sendData);
+					const res = await createCategory(sendData);
+					if (res.success) {
+						notification.success({ message: 'Success', description: 'Create category successfully' });
+					} else {
+						notification.error({ message: 'Failed', description: res.message });
+					}
 				}
 				reloadCategories();
 				setCategorySelected({} as DataType);
@@ -87,7 +98,12 @@ const CRUCategoryModal = ({ isModalOpen, setIsModalOpen, categorySelected, setCa
 	};
 
 	const onDelete = async (id: string) => {
-		await deleteCategory(id);
+		const res = await deleteCategory(id);
+		if (res.success) {
+			notification.success({ message: 'Success', description: 'Delete category successfully' });
+		} else {
+			notification.error({ message: 'Failed', description: res.message });
+		}
 		reloadCategories();
 		setCategorySelected({} as DataType);
 		setIsModalOpen(false);
@@ -103,7 +119,12 @@ const CRUCategoryModal = ({ isModalOpen, setIsModalOpen, categorySelected, setCa
 				} as Category;
 
 				if (sendData.name !== categorySelected[`children${index}` as keyof typeof categorySelected]) {
-					await updateCategory(sendData);
+					const res = await updateCategory(sendData);
+					if (res.success) {
+						notification.success({ message: 'Success', description: 'Update category successfully' });
+					} else {
+						notification.error({ message: 'Failed', description: res.message });
+					}
 					reloadCategories();
 					setCategorySelected({} as DataType);
 					childForm.resetFields();
@@ -264,7 +285,12 @@ const CategoriesList = () => {
 	}
 
 	const onDeleteRecord = async (key: React.Key) => {
-		await deleteCategory(key as string);
+		const res = await deleteCategory(key as string);
+		if (res.success) {
+			notification.success({ message: 'Success', description: 'Delete category successfully' });
+		} else {
+			notification.error({ message: 'Failed', description: res.message });
+		}
 		loadCategories();
 	}
 
@@ -286,7 +312,7 @@ const CategoriesList = () => {
 				setCategorySelected={setCategorySelected}
 				isModalOpen={isModalOpen}
 				setIsModalOpen={setIsModalOpen}
-				categories={map(state.data, (item: DataType) => ({ value: item.key, label: item.name })) as CheckboxOptionType[]}
+				categories={state.data.map((item: DataType) => ({ value: item.key, label: item.name })) as CheckboxOptionType[]}
 				reloadCategories={loadCategories}
 			/>
 		</>

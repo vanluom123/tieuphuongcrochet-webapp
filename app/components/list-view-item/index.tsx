@@ -2,8 +2,8 @@ import React from 'react';
 import { Button, Col, Divider, Flex, Image, Row } from 'antd';
 import { UserOutlined } from '@ant-design/icons';
 
-import { DataType } from '@/app/lib/definitions';
-import { IMAGE_FALLBACK, SOCIAL_LINKS } from '@/app/lib/constant';
+import { DataType } from '@/app/lib/types';
+import { IMAGE_FALLBACK, SOCIAL_LINKS } from '@/app/lib/constants';
 import Link from 'next/link';
 import FormattedCurrency from '../forrmat-currency';
 import '../../ui/components/list-view-item.scss'

@@ -4,9 +4,9 @@ import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Form, Input, Button, Spin } from 'antd';
 
-import { User } from '@/app/lib/definitions';
-import { REGEX } from '@/app/lib/constant';
-import { registerService } from '@/app/lib/service/registerService';
+import { User } from '@/app/lib/types';
+import { REGEX } from '@/app/lib/constants';
+import { registerService } from '@/app/lib/services/registerService';
 import { notification } from '@/app/lib/notify';
 import ActiveAccountModal from '@/app/(auth)/register/ActiveAccountModal';
 import AuthTextLink from '../primitives/AuthTextLink';

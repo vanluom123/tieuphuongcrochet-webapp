@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next"
-import { PARAMS_FOR_SITEMAP, ROUTE_PATH } from '@/app/lib/constant';
-import { DataType } from '@/app/lib/definitions';
-import { fetchFreePatterns } from '@/app/lib/service/freePatternService';
+import { PARAMS_FOR_SITEMAP, ROUTE_PATH } from '@/app/lib/constants';
+import { DataType } from '@/app/lib/types';
+import { fetchFreePatterns } from '@/app/lib/services/freePatternService';
 
 
 // Calculate and output sitemap URLs ex sitemap/1.xml

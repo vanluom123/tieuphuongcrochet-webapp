@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { GiftOutlined } from "@ant-design/icons";
 import DonateModal from "../donate-modal";
 
-import { ROUTE_PATH } from "../../lib/constant";
+import { ROUTE_PATH } from "@/app/lib/constants";
 import Navigation from "../navigation";
 import FooterPage from "../footer-page";
 import CoverPage from "../cover-page";
@@ -19,7 +19,7 @@ interface LayoutProps {
 
 const LayoutPage: React.FC<LayoutProps> = ({ children }) => {
   const pathname = usePathname();
-  const [currentNav, setCurrentNav] = useState(ROUTE_PATH.HOME);
+  const [currentNav, setCurrentNav] = useState<string>(ROUTE_PATH.HOME);
   const [isDonateModalOpen, setIsDonateModalOpen] = useState(false);
 
   const toggleDonateModal = useCallback(() => {

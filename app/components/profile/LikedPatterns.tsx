@@ -4,9 +4,9 @@ import { Col, Empty, Pagination, Row, Spin } from 'antd';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 
-import { initialListParams, IResponseList, Pattern } from '@/app/lib/definitions';
-import { fetchLikedFreePatterns } from '@/app/lib/service/profileService';
-import { ROUTE_PATH } from '@/app/lib/constant';
+import { initialListParams, IResponseList, Pattern } from '@/app/lib/types';
+import { fetchLikedFreePatterns } from '@/app/lib/services/profileService';
+import { ROUTE_PATH } from '@/app/lib/constants';
 import FreePatternCard from '../free-pattern-card';
 
 interface LikedPatternsProps {

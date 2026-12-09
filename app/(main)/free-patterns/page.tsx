@@ -4,10 +4,10 @@ import { Metadata } from 'next'
 
 import FreePatterns from './FreePatterns'
 import { getTranslations } from 'next-intl/server'
-import { ROUTE_PATH } from '@/app/lib/constant'
-import { fetchCategories } from '@/app/lib/service/categoryService'
-import { fetchFreePatterns } from '@/app/lib/service/freePatternService'
-import { Category, DataType, FileUpload, initialListParams } from '@/app/lib/definitions'
+import { ROUTE_PATH } from '@/app/lib/constants'
+import { fetchCategories } from '@/app/lib/services/categoryService'
+import { fetchFreePatterns } from '@/app/lib/services/freePatternService'
+import { Category, DataType, FileUpload, initialListParams } from '@/app/lib/types'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('FreePattern')

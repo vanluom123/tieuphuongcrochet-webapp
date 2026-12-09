@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
 import logo from '@/public/logo.png';
-import { ROUTE_PATH } from '@/app/lib/constant';
+import { ROUTE_PATH } from '@/app/lib/constants';
 
 import Languages from './Languages';
 import SidebarNav from './Sidebar';

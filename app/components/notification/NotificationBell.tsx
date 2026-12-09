@@ -7,7 +7,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { notificationService, Notification } from '@/app/lib/service/notificationService';
+import { notificationService, Notification } from '@/app/lib/services/notificationService';
 import '@/app/ui/components/notificationBell.scss';
 import { timeUtils } from '@/app/lib/utils';
 

@@ -1,0 +1,250 @@
+import type { Banner, Paging, TBannerType } from '../types'
+
+export const checkMobile = (): boolean => {
+  let check = false
+  const userAgent = navigator.userAgent || navigator.vendor
+  if (
+    /(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i.test(
+      userAgent,
+    ) ||
+    /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(
+      userAgent.substring(0, 4),
+    )
+  ) {
+    check = true
+  }
+  return check
+}
+
+export const mobileAndTabletCheck = (): boolean => {
+  let check = false
+  const userAgent = navigator.userAgent || navigator.vendor
+  if (
+    /(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(
+      userAgent,
+    ) ||
+    /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(
+      userAgent.substring(0, 4),
+    )
+  ) {
+    check = true
+  }
+  return check
+}
+
+export const setCookie = (cookieName: string, cookieValue: string, expiresHour: number): void => {
+  const d = new Date()
+  d.setTime(d.getTime() + expiresHour * 60 * 60 * 1000)
+  const expires = `expries=${d.toUTCString()}`
+  document.cookie = `${cookieName}=${cookieValue};${expires};path=/`
+}
+
+export const getCookie = (cookieName: string): string => {
+  const match = document.cookie.match(new RegExp(`(^| )${cookieName}=([^;]+)`))
+  if (match) return match[2]
+  return ''
+}
+
+export const deleteAllCookies = (): void => {
+  const cookies = document.cookie.split(';')
+  for (let i = 0; i < cookies.length; i += 1) {
+    const cookie = cookies[i]
+    const eqPos = cookie.indexOf('=')
+    const name = eqPos > -1 ? cookie.substring(0, eqPos) : cookie
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
+  }
+}
+
+export function computePaging({ pageSize, pageIndex, currentIndex }: Paging): number {
+  return pageIndex * pageSize + 1 + currentIndex
+}
+
+export const getElement = (name: string): HTMLDivElement | null =>
+  document.querySelector(name) as HTMLDivElement | null
+
+export const DragScroll = (name: string): void => {
+  const slider = getElement(name)
+  if (!slider) return
+  let isDown = false
+  let startX = 0
+  let scrollLeft = 0
+
+  slider.addEventListener('mousedown', (e: MouseEvent) => {
+    isDown = true
+    slider.classList.add('active')
+    startX = e.pageX - slider.offsetLeft
+    scrollLeft = slider.scrollLeft
+  })
+
+  slider.addEventListener('mouseleave', () => {
+    isDown = false
+    slider.classList.remove('active')
+  })
+
+  slider.addEventListener('mouseup', () => {
+    isDown = false
+    slider.classList.remove('active')
+  })
+
+  slider.addEventListener('mousemove', (e: MouseEvent) => {
+    if (!isDown) return
+    e.preventDefault()
+    const x = e.pageX - slider.offsetLeft
+    const walk = (x - startX) * 3
+    slider.scrollLeft = scrollLeft - walk
+  })
+}
+
+export const getBannersByType = (banners: Banner[], type: TBannerType): Banner[] =>
+  banners.filter((b) => b.bannerType?.name === type)
+
+export const _scrollTop = (): number =>
+  Math.max(
+    window.pageYOffset,
+    document.body.scrollTop,
+    document.documentElement.scrollTop,
+  )
+
+export function addScrollClasses(name: string): boolean | undefined {
+  const items = document.querySelectorAll(name)
+  if (items.length < 1) return undefined
+
+  let count = 0
+  items.forEach((item) => {
+    const scrollTop = _scrollTop()
+    const divider = getElement('.header-divider')
+    const dividerMarginT = divider ? window.getComputedStyle(divider).marginTop.split('p')[0] : '0'
+    const dividerHeight = parseInt(dividerMarginT, 10) * 2
+    const heightAddClass =
+      checkMobile() || mobileAndTabletCheck() ? -dividerHeight : dividerHeight
+    const triggerPosition = (item as HTMLDivElement).offsetTop + heightAddClass
+
+    if (scrollTop >= triggerPosition) {
+      item.classList.add('scrolling')
+      count += 1
+    }
+  })
+
+  return count === items.length
+}
+
+export const addScrollClass = (element: HTMLElement | null): boolean => {
+  if (!element) return false
+  const scrollTop = _scrollTop()
+  const elTop = element.offsetTop
+
+  if (scrollTop > elTop / 6) {
+    element.classList.add('scrolling')
+    return true
+  }
+  return false
+}
+
+export const animationHeader = (name?: string): (() => void) => {
+  const element = getElement(name || '.scroll-animate')
+
+  if (checkMobile() || mobileAndTabletCheck()) {
+    setTimeout(() => {
+      element?.classList.add('scrolling')
+    }, 0)
+    return () => element?.classList.remove('scrolling')
+  }
+
+  const win: Window = window
+  const onScroll: EventListener = () => {
+    const added = addScrollClass(element)
+    if (added) {
+      win.removeEventListener('scroll', onScroll)
+    }
+  }
+
+  win.addEventListener('scroll', onScroll)
+  return () => win.removeEventListener('scroll', onScroll)
+}
+
+export const animationHome = (): (() => void) => {
+  const items = document.querySelectorAll('.scroll-animate')
+  if (checkMobile() || mobileAndTabletCheck()) {
+    items[0]?.classList.add('scrolling')
+  }
+
+  const win: Window = window
+  const onScrollHome: EventListener = () => {
+    const added = addScrollClasses('.scroll-animate')
+    if (added) {
+      win.removeEventListener('scroll', onScrollHome)
+    }
+  }
+
+  win.addEventListener('scroll', onScrollHome)
+  return () => win.removeEventListener('scroll', onScrollHome)
+}
+
+export const onScrollBody = (name: string): void => {
+  const topHeight = getElement(name)?.offsetTop ?? 0
+  window.scrollTo(0, topHeight)
+}
+
+export const uid = (): string =>
+  new Date().getTime().toString(36) + Math.random().toString(36).substring(2)
+
+export const scrollHorizional = (): void => {
+  const scrollContainer = document.querySelector('.horizontal-scroll') as HTMLElement | null
+  if (!scrollContainer) return
+
+  let isDown = false
+  let startX = 0
+  let scrollLeft = 0
+
+  scrollContainer.addEventListener('mousedown', (e) => {
+    isDown = true
+    scrollContainer.classList.add('active')
+    startX = e.pageX - scrollContainer.offsetLeft
+    scrollLeft = scrollContainer.scrollLeft
+  })
+
+  scrollContainer.addEventListener('mouseleave', () => {
+    isDown = false
+    scrollContainer.classList.remove('active')
+  })
+
+  scrollContainer.addEventListener('mouseup', () => {
+    isDown = false
+    scrollContainer.classList.remove('active')
+  })
+
+  scrollContainer.addEventListener('mousemove', (e) => {
+    if (!isDown) return
+    e.preventDefault()
+    const x = e.pageX - scrollContainer.offsetLeft
+    const walk = (x - startX) * 2
+    scrollContainer.scrollLeft = scrollLeft - walk
+  })
+}
+
+export const debounce = <TArgs extends unknown[]>(
+  func: (...args: TArgs) => void,
+  wait = 300,
+  immediate = false,
+): ((...args: TArgs) => void) => {
+  let timeout: ReturnType<typeof setTimeout> | null = null
+
+  return (...args: TArgs) => {
+    const later = () => {
+      timeout = null
+      if (!immediate) func(...args)
+    }
+
+    const callNow = immediate && !timeout
+
+    if (timeout) {
+      clearTimeout(timeout)
+    }
+
+    timeout = setTimeout(later, wait)
+
+    if (callNow) {
+      func(...args)
+    }
+  }
+}

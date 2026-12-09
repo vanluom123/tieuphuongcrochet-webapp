@@ -1,5 +1,5 @@
-import { BREADCRUMB, ROUTE_PATH } from "@/app/lib/constant";
-import { Banner, BreadCrumbItem, TBannerType } from "@/app/lib/definitions";
+import { BREADCRUMB, ROUTE_PATH } from "@/app/lib/constants";
+import { Banner, BreadCrumbItem, TBannerType } from "@/app/lib/types";
 import { ReactNode, useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";

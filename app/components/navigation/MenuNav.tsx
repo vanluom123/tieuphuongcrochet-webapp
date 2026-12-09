@@ -1,6 +1,6 @@
 import { Menu } from "antd";
 import Link from "next/link";
-import { MENU_NAV } from "@/app/lib/constant";
+import { MENU_NAV } from "@/app/lib/constants";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { MenuProps } from "antd";

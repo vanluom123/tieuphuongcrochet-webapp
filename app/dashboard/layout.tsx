@@ -14,7 +14,7 @@ import Image from 'next/image';
 import logo from '@/public/logo.png';
 
 import { Button, Layout, Menu, theme } from 'antd';
-import { ROUTE_PATH, USER_ROLES } from '../lib/constant';
+import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constants';
 import NavLinksDashboard, { sidebarItems } from '../components/nav-link-dashboard';
 import '../ui/dashboard.scss'
 

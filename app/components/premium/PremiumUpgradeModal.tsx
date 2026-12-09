@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Modal, Button, Typography, Space, message, Spin } from "antd";
 import { CheckCircleFilled } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
-import { paymentService } from "@/app/lib/service/paymentService";
+import { paymentService } from "@/app/lib/services/paymentService";
 import '../../ui/components/premiumUpgradeModal.scss';
 
 

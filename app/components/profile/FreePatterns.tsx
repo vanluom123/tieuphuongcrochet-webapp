@@ -5,9 +5,9 @@ import {useTranslations} from 'next-intl';
 import {useRouter} from 'next/navigation';
 
 import {ExclamationCircleFilled, PlusOutlined} from '@ant-design/icons';
-import {initialListParams, IResponseList, Pattern} from '@/app/lib/definitions';
-import {deleteUserPattern, fetchUserPatterns} from '@/app/lib/service/profileService';
-import {ROUTE_PATH} from '@/app/lib/constant';
+import {initialListParams, IResponseList, Pattern} from '@/app/lib/types';
+import {deleteUserPattern, fetchUserPatterns} from '@/app/lib/services/profileService';
+import {ROUTE_PATH} from '@/app/lib/constants';
 import FreePatternCard from '../free-pattern-card';
 import FreePatternFormModal from './FreePatternFormModal';
 import {modal, notification} from '@/app/lib/notify';

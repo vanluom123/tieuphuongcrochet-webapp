@@ -8,12 +8,12 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 
-import { Collection, initialListParams, IResponseList, Pattern } from '@/app/lib/definitions'
+import { Collection, initialListParams, IResponseList, Pattern } from '@/app/lib/types'
 import {
   fetchCollectionById,
   fetchFreePatternsByCollection,
-} from '@/app/lib/service/profileService'
-import { ROUTE_PATH } from '@/app/lib/constant'
+} from '@/app/lib/services/profileService'
+import { ROUTE_PATH } from '@/app/lib/constants'
 import FreePatternCard from '@/app/components/free-pattern-card'
 
 const { Title, Paragraph } = Typography

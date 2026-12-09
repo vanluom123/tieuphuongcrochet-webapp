@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Button, Modal, Typography, Flex } from 'antd';
 import { MailOutlined, ReloadOutlined, InfoCircleOutlined, EditOutlined } from '@ant-design/icons';
 import { useTranslations } from 'next-intl';
-import { resendVerificationEmail } from '@/app/lib/service/registerService';
+import { resendVerificationEmail } from '@/app/lib/services/registerService';
 import { notification } from '@/app/lib/notify';
 
 const { Text } = Typography;

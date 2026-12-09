@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Home from "./components/home/Home";
-import { fetchHomeData } from "./lib/service/homeService";
+import { fetchHomeData } from "@/app/lib/services/homeService";
 import "./ui/home.scss";
 import StructuredData, {
   createWebPageSchema,

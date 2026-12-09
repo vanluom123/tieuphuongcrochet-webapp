@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { ROUTE_PATH } from '@/app/lib/constant';
+import { ROUTE_PATH } from '@/app/lib/constants';
 import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next/types';
 import AuthRouteRedirect from '@/app/components/auth/AuthRouteRedirect';

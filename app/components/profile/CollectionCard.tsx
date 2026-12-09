@@ -3,7 +3,7 @@
 import {Card, Flex, Tooltip, Typography} from 'antd';
 import {DeleteOutlined, EditOutlined, FolderOutlined} from '@ant-design/icons';
 import {useTranslations} from 'next-intl';
-import {Collection} from '@/app/lib/definitions';
+import {Collection} from '@/app/lib/types';
 import CustomNextImage from '../next-image';
 import React from "react";
 

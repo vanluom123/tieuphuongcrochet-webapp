@@ -13,11 +13,10 @@ import {
 } from "antd";
 import { EyeOutlined, LeftOutlined, RightOutlined, UserOutlined, HeartOutlined } from "@ant-design/icons";
 import Link from "next/link";
-import { findIndex, map } from "lodash";
 import { useTranslations } from "next-intl";
 
-import { FileUpload, Product } from "@/app/lib/definitions";
-import { Pattern } from "@/app/lib/definitions";
+import { FileUpload, Product } from "@/app/lib/types";
+import { Pattern } from "@/app/lib/types";
 import { getElement, getStatusColor } from "@/app/lib/utils";
 import { DragScroll } from "@/app/lib/utils";
 import DownloadImage from "../custom-image";
@@ -25,7 +24,7 @@ import {
   ROUTE_PATH,
   SOCIAL_LINKS,
   TRANSLATION_STATUS,
-} from "@/app/lib/constant";
+} from "@/app/lib/constants";
 import FormattedCurrency from "../forrmat-currency";
 import "../../ui/components/introduction-card.scss";
 import ShareButton from "../share-button";
@@ -68,17 +67,14 @@ const IntroductionCard = ({
 
   useEffect(() => {
     if (src) {
-      const index = findIndex(
-        images,
-        (img: FileUpload) => img.fileContent === src
-      );
+      const index = images?.findIndex((img: FileUpload) => img.fileContent === src) ?? -1;
       if (index !== -1) {
         setActiveThumbnail({ index, src });
       }
     }
     if (isShowThumbnail && images && images?.length > 1) {
       DragScroll(".images-outer");
-      const widthThumbnail = getElement(".images").offsetWidth;
+      const widthThumbnail = getElement(".images")?.offsetWidth ?? 0;
       const thumbnailItems = document.querySelectorAll(".thumbnail-item");
       for (let i = 0; i < thumbnailItems.length; i++) {
         const item = thumbnailItems[i] as HTMLElement;
@@ -95,7 +91,7 @@ const IntroductionCard = ({
 
   const getImageWidth = () => {
     return (
-      (getElement(".thumbnail-item").offsetWidth + IMAGE_MARGIN) * IMAGE_AMOUNT
+      ((getElement(".thumbnail-item")?.offsetWidth ?? 0) + IMAGE_MARGIN) * IMAGE_AMOUNT
     );
   };
 
@@ -183,7 +179,7 @@ const IntroductionCard = ({
               <div ref={sliderRef} className="images-outer">
                 <Flex className="images">
                   {images &&
-                    map(images, (image, index) => (
+                    images.map((image, index) => (
                       <DownloadImage
                         onClick={() =>
                           onClickThumbnail(

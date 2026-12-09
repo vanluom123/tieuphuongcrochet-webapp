@@ -1,7 +1,7 @@
 import { Flex, Tooltip, Button } from "antd";
 import { AppstoreOutlined, MenuOutlined } from '@ant-design/icons';
 import { useTranslations } from "next-intl";
-import { TDirection } from "@/app/lib/definitions";
+import { TDirection } from "@/app/lib/types";
 
 interface DirectionGroupProps {
     direction: TDirection;

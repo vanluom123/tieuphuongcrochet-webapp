@@ -3,14 +3,14 @@ import { Col, Empty, FloatButton, Row, Spin, Typography } from 'antd'
 import { useTranslations } from 'next-intl'
 import { ExclamationCircleFilled, LeftOutlined, PlusOutlined } from '@ant-design/icons'
 import CollectionCard from './CollectionCard'
-import { Collection, initialListParams, IResponseList, Pattern } from '@/app/lib/definitions'
+import { Collection, initialListParams, IResponseList, Pattern } from '@/app/lib/types'
 import {
   deleteCollection,
   fetchCollectionById,
   fetchFreePatternsByCollection,
   fetchUserCollections,
-} from '@/app/lib/service/profileService'
-import { ROUTE_PATH } from '@/app/lib/constant'
+} from '@/app/lib/services/profileService'
+import { ROUTE_PATH } from '@/app/lib/constants'
 import CollectionFormModal from './CollectionFormModal'
 import { modal, notification } from '@/app/lib/notify'
 import FreePatternCard from '@/app/components/free-pattern-card'

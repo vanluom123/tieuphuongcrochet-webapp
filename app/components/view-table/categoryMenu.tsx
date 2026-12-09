@@ -1,6 +1,6 @@
 'use client'
-import { ALL_ITEM } from "@/app/lib/constant";
-import { TabsItem } from "@/app/lib/definitions";
+import { ALL_ITEM } from "@/app/lib/constants";
+import { TabsItem } from "@/app/lib/types";
 import { Button, Dropdown } from "antd";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DownOutlined } from '@ant-design/icons';

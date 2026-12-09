@@ -1,4 +1,4 @@
-import { ROUTE_PATH } from "@/app/lib/constant";
+import { ROUTE_PATH } from "@/app/lib/constants";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import CategoriesList from "./Categories";

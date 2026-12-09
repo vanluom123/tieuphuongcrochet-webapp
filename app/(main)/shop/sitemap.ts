@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next"
-import { PARAMS_FOR_SITEMAP, ROUTE_PATH } from '@/app/lib/constant';
-import { DataType } from '@/app/lib/definitions';
-import { fetchProducts } from '@/app/lib/service/productService';
+import { PARAMS_FOR_SITEMAP, ROUTE_PATH } from '@/app/lib/constants';
+import { DataType } from '@/app/lib/types';
+import { fetchProducts } from '@/app/lib/services/productService';
 
 // Calculate and output sitemap URLs ex sitemap/1.xml
 export async function generateSitemaps() {

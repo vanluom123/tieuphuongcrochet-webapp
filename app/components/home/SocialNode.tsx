@@ -1,6 +1,6 @@
 import { Col, Row } from "antd";
 import HeaderPart from "../header-part";
-import { SOCIALS } from "@/app/lib/constant";
+import { SOCIALS } from "@/app/lib/constants";
 import SocialBox from "../social-box";
 
 const SocialNode = () => {

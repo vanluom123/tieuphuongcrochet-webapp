@@ -4,8 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { Card } from 'antd';
 
-import { ROUTE_PATH } from '@/app/lib/constant';
-import { Post } from '@/app/lib/definitions';
+import { ROUTE_PATH } from '@/app/lib/constants';
+import { Post } from '@/app/lib/types';
 import ReadMoreBtn from '../read-more';
 import CustomNextImage from '../next-image';
 import '../../ui/components/blogCard.scss';

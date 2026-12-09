@@ -7,9 +7,9 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { User } from '@/app/lib/definitions';
-import { REGEX } from '@/app/lib/constant';
-import { resendVerificationEmail } from '@/app/lib/service/registerService';
+import { User } from '@/app/lib/types';
+import { REGEX } from '@/app/lib/constants';
+import { resendVerificationEmail } from '@/app/lib/services/registerService';
 import { notification } from '@/app/lib/notify';
 import AuthTextLink from '../primitives/AuthTextLink';
 

@@ -1,6 +1,6 @@
-import type { VideoPopup, VideoPopupClip } from '@/app/lib/definitions'
-import { uploadVideoToR2 } from '@/app/lib/service/r2Service'
-import { createVideoPopup, updateVideoPopup } from '@/app/lib/service/videoPopupService'
+import type { VideoPopup, VideoPopupClip } from '@/app/lib/types'
+import { uploadVideoToR2 } from '@/app/lib/services/r2Service'
+import { createVideoPopup, updateVideoPopup } from '@/app/lib/services/videoPopupService'
 
 import type { ClipFormValue, PopupFormValues } from './videoPopupEditor.helpers'
 

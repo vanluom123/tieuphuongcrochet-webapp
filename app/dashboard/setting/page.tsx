@@ -5,8 +5,8 @@ import { Button, Popconfirm, Spin, Tag, notification } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { useTranslations } from 'next-intl'
 import BannerItem from '@/app/components/cover-page/BannerItem'
-import { Banner, DataType, IBannerType } from '@/app/lib/definitions'
-import { createUpdateBanners, fetchBanners, fetchBannerTypes } from '@/app/lib/service/settingService'
+import { Banner, DataType, IBannerType } from '@/app/lib/types'
+import { createUpdateBanners, fetchBanners, fetchBannerTypes } from '@/app/lib/services/settingService'
 import { uid } from '@/app/lib/utils'
 import BannerForm, { EdittingBanner, initialEdittingBanner } from './BannerForm'
 import BannerType from './BannerType'
@@ -59,7 +59,18 @@ const Setting = () => {
     }
     setSavingBanners(true)
     try {
-      await createUpdateBanners(bannersList)
+      const res = await createUpdateBanners(bannersList)
+      if (res.success) {
+        notification.success({
+          message: 'Success',
+          description: 'Banners updated successfully',
+        })
+      } else {
+        notification.error({
+          message: 'Failed',
+          description: 'An error occurred while updating the banner',
+        })
+      }
       bannerRef.current = bannersList
       setIsUpdatedBList(false)
     } finally {

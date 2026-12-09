@@ -3,7 +3,7 @@ import { Tag } from "antd";
 import { Button } from "antd";
 import { DeleteOutlined, CommentOutlined, BellOutlined, FileOutlined, ShoppingOutlined, ReadOutlined } from "@ant-design/icons";
 import { useLocale, useTranslations } from "next-intl";
-import { Notification } from "@/app/lib/service/notificationService";
+import { Notification } from "@/app/lib/services/notificationService";
 import '@/app/ui/components/notificationCard.scss';
 import { timeUtils } from "@/app/lib/utils";
 

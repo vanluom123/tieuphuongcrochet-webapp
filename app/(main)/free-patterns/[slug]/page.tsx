@@ -1,9 +1,9 @@
 import type { Metadata, ResolvingMetadata } from 'next'
-import { fetchFreePatternDetail } from '@/app/lib/service/freePatternService'
+import { fetchFreePatternDetail } from '@/app/lib/services/freePatternService'
 import PatternDetail from './PatternDetail'
 import { getTranslations } from 'next-intl/server'
 
-import { ROUTE_PATH } from '@/app/lib/constant'
+import { ROUTE_PATH } from '@/app/lib/constants'
 import StructureData, {
   createBreadcrumbSchema,
   createCreativeWorkSchema,

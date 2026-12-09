@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { ROUTE_PATH } from './lib/constant'
+import { ROUTE_PATH } from '@/app/lib/constants'
 
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = process.env.NEXT_PUBLIC_URL || 'https://www.tieuphuongcrochet.com'

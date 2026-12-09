@@ -2,7 +2,7 @@
 import { getToken } from "next-auth/jwt";
 import { withAuth, NextRequestWithAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
-import { ROUTE_PATH, USER_ROLES } from "./app/lib/constant";
+import { ROUTE_PATH, USER_ROLES } from "./app/lib/constants";
 
 // API routes that must stay reachable without authentication. Anonymous view
 // tracking (POST /api/views) lives here: the route itself is safe to be public

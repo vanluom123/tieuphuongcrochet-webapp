@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { extname } from "path";
-import type { FileUpload } from "@/app/lib/definitions";
-import { USER_ROLES, VIDEO_UPLOAD } from "@/app/lib/constant";
+import type { FileUpload } from "@/app/lib/types";
+import { USER_ROLES, VIDEO_UPLOAD } from "@/app/lib/constants";
 import { options as authOptions } from "@/app/api/auth/[...nextauth]/options";
 
 const LONG_UPLOAD_TIMEOUT_MS = 120_000;

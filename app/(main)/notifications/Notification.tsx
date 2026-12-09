@@ -5,13 +5,13 @@ import { Typography, List, Button, Pagination, Tag, Empty, message, Popconfirm }
 import { DeleteOutlined, CheckOutlined } from '@ant-design/icons';
 import { useSession } from 'next-auth/react';
 import { useAuthModal } from '@/app/context/AuthModalProvider';
-import { ROUTE_PATH } from '@/app/lib/constant';
+import { ROUTE_PATH } from '@/app/lib/constants';
 import { useRouter } from 'next/navigation';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { useTranslations } from 'next-intl';
 
-import { notificationService, Notification } from '@/app/lib/service/notificationService';
+import { notificationService, Notification } from '@/app/lib/services/notificationService';
 import '@/app/ui/components/notification.scss';
 import NotificationCard from '@/app/components/notification/NotificationCard';
 dayjs.extend(relativeTime);

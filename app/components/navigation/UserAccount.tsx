@@ -9,7 +9,7 @@ import {
   StarOutlined,
 } from "@ant-design/icons";
 import { signOut, useSession } from "next-auth/react";
-import { ROUTE_PATH, USER_ROLES } from "@/app/lib/constant";
+import { ROUTE_PATH, USER_ROLES } from "@/app/lib/constants";
 import { useRouter } from "next/navigation";
 import { useAuthModal } from "@/app/context/AuthModalProvider";
 import { useTranslations } from "next-intl";

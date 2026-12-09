@@ -1,14 +1,14 @@
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ROUTE_PATH } from "@/app/lib/constant";
+import { ROUTE_PATH } from "@/app/lib/constants";
 import Blogs from "./Blogs";
-import { fetchBlogs } from "@/app/lib/service/blogsService";
-import { initialListParams, DataType } from "@/app/lib/definitions";
+import { fetchBlogs } from "@/app/lib/services/blogsService";
+import { initialListParams, DataType } from "@/app/lib/types";
 import StructureData, { createArticleSchemaShort } from "@/app/components/StructureData";
 import {
   fetchBlogCategories,
   mapBlogCategoriesToDataType,
-} from "@/app/lib/service/blogCategoryService";
+} from "@/app/lib/services/blogCategoryService";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Blog");

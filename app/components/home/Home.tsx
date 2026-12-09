@@ -1,5 +1,5 @@
 'use client'
-import { Product, Pattern, Post } from '@/app/lib/definitions';
+import { Product, Pattern, Post } from '@/app/lib/types';
 import { animationHome } from '@/app/lib/utils';
 import { useEffect } from 'react';
 import BlogsNode from './BlogsNode';

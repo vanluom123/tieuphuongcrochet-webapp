@@ -1,11 +1,11 @@
 import React, { memo, useEffect, useState } from 'react'
 import { Alert, Button, Divider, Form, Input, Modal, Space } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
-import { includes, map } from 'lodash'
 import DataTable from '@/app/components/data-table'
-import { BANNER_TYPES_DEFAULT } from '@/app/lib/constant'
-import { DataType, IBannerType, TBannerType } from '@/app/lib/definitions'
-import { createUpdateBannerType, deleteBannerType } from '@/app/lib/service/settingService'
+import { BANNER_TYPES_DEFAULT } from '@/app/lib/constants'
+import { DataType, IBannerType, TBannerType } from '@/app/lib/types'
+import { notification } from '@/app/lib/notify'
+import { createUpdateBannerType, deleteBannerType } from '@/app/lib/services/settingService'
 import '../../ui/bannerTypes.scss'
 import styles from './SettingPage.module.scss'
 
@@ -41,7 +41,18 @@ const CUTypeModal = ({ openCUModal, setOpenCUModal, onRefresh }: TypeBannerModal
       .validateFields()
       .then(async (values: IBannerType) => {
         const sendData = openCUModal.id ? { ...values, id: openCUModal.id } : values
-        await createUpdateBannerType(sendData)
+        const res = await createUpdateBannerType(sendData)
+        if (res.success) {
+          notification.success({
+            message: 'Success',
+            description: 'Create banner type successfully',
+          })
+        } else {
+          notification.error({
+            message: 'Failed',
+            description: 'An error occurred while creating the banner type',
+          })
+        }
         setOpenCUModal({ open: false, id: '' })
         form.resetFields()
         onRefresh()
@@ -55,7 +66,7 @@ const CUTypeModal = ({ openCUModal, setOpenCUModal, onRefresh }: TypeBannerModal
   }
 
   const validateName = (name: string) => {
-    if (includes(BANNER_TYPES_DEFAULT, name)) {
+    if (BANNER_TYPES_DEFAULT.includes(name as TBannerType)) {
       return Promise.resolve()
     }
     return Promise.reject(new Error('Vui lòng nhập tên thuộc một trong các tên bên trên!'))
@@ -77,7 +88,7 @@ const CUTypeModal = ({ openCUModal, setOpenCUModal, onRefresh }: TypeBannerModal
           type="warning"
           description={
             <Space wrap>
-              {map(BANNER_TYPES_DEFAULT, (b, index) => (
+              {BANNER_TYPES_DEFAULT.map((b, index) => (
                 <React.Fragment key={b}>
                   <span>{b}</span>
                   {index < BANNER_TYPES_DEFAULT.length - 1 ? <Divider type="vertical" /> : null}
@@ -115,7 +126,18 @@ const BannerType = ({ bannerTypes, onRefresh, loading }: BannerTypeProps) => {
   const [openCUModal, setOpenCUModal] = useState<ModalForm>({ open: false, id: '' })
 
   const onDeleteRecord = async (id: string | number) => {
-    await deleteBannerType(id as string)
+    const res = await deleteBannerType(id as string)
+    if (res.success) {
+      notification.success({
+        message: 'Success',
+        description: 'Delete banner type successfully',
+      })
+    } else {
+      notification.error({
+        message: 'Failed',
+        description: 'An error occurred while deleting the banner type',
+      })
+    }
     onRefresh()
   }
 

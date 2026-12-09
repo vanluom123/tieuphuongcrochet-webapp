@@ -1,8 +1,8 @@
 import { Form, Input, Button } from 'antd';
 import { useTranslations } from 'next-intl';
-import { changeUserPassword } from '@/app/lib/service/profileService';
+import { changeUserPassword } from '@/app/lib/services/profileService';
 import { notification } from '@/app/lib/notify';
-import { REGEX } from '@/app/lib/constant';
+import { REGEX } from '@/app/lib/constants';
 import { useState } from 'react';
 
 const ChangePassword = () => {

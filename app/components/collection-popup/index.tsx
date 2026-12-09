@@ -5,9 +5,9 @@ import { FolderOutlined, PlusOutlined, CheckOutlined, CloseOutlined } from '@ant
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
-import { Collection } from '@/app/lib/definitions'
-import { createCollection, fetchUserCollections } from '@/app/lib/service/profileService'
-import { savePatternToCollection } from '@/app/lib/service/collectionService'
+import { Collection } from '@/app/lib/types'
+import { createCollection, fetchUserCollections } from '@/app/lib/services/profileService'
+import { savePatternToCollection } from '@/app/lib/services/collectionService'
 import '../../ui/components/collections-popup.scss'
 
 interface CollectionPopupProps {

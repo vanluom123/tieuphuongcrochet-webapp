@@ -1,11 +1,10 @@
 import { memo, useEffect, useState } from "react";
 import ImgCrop from "antd-img-crop";
-import { filter, map } from "lodash";
 import { UploadOutlined } from "@ant-design/icons";
 import { Modal, Radio, Upload, UploadFile, UploadProps, message } from "antd";
 
-import { FileUpload, UPLOAD_MODES } from "@/app/lib/definitions";
-import { UploadMode } from "@/app/lib/definitions";
+import { UPLOAD_MODES } from "@/app/lib/constants";
+import { FileUpload, UploadMode } from "@/app/lib/types";
 import { getBase64, uid } from "@/app/lib/utils";
 import { notification } from "@/app/lib/notify";
 import Image from "next/image";
@@ -90,7 +89,7 @@ const UploadFiles = ({
       okText: t("confirm_yes"),
       cancelText: t("confirm_no"),
       async onOk() {
-        const newFileList = filter(fileList, (f) => f.url !== file.url);
+        const newFileList = fileList.filter((f) => f.url !== file.url);
         setFileList(newFileList);
         onChangeFile(newFileList);
       },
@@ -128,7 +127,7 @@ const UploadFiles = ({
   const uploadModes = isShowDirectory
     ? [UPLOAD_MODES.CROP, UPLOAD_MODES.NORMAL, UPLOAD_MODES.DIRECTORY]
     : [UPLOAD_MODES.CROP, UPLOAD_MODES.NORMAL];
-  const radioItems = map(uploadModes, (type) => (
+  const radioItems = uploadModes.map((type) => (
     <Radio key={type} value={type}>
       <span>{t(type)}</span>
     </Radio>

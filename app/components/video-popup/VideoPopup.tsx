@@ -5,9 +5,9 @@ import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { useAuthModal } from '@/app/context/AuthModalProvider'
-import { USER_ROLES } from '@/app/lib/constant'
-import { VideoPopup as VideoPopupItem } from '@/app/lib/definitions'
-import { fetchActiveVideoPopups } from '@/app/lib/service/videoPopupService'
+import { USER_ROLES } from '@/app/lib/constants'
+import { VideoPopup as VideoPopupItem } from '@/app/lib/types'
+import { fetchActiveVideoPopups } from '@/app/lib/services/videoPopupService'
 import {
   hasBlockingOverlay,
   isWithinCooldown,
