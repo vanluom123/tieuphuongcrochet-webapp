@@ -1,54 +1,64 @@
 'use client'
-import { Tag } from 'antd'
-import { useEffect, useRef, useState } from 'react'
-import { useTranslations } from 'next-intl'
+
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Category,
-  DataTableState,
-  initialListParams,
-  SearchParams,
-  TTranslationStatus,
-} from '@/app/lib/types'
-import { getStatusColor } from '@/app/lib/utils'
-import { SegmentedValue } from 'antd/es/segmented'
+import { Tag } from 'antd'
+import { useTranslations } from 'next-intl'
+
 import DataTable from '@/app/components/ui/admin-table/AdminTable'
 import SearchTable from '@/app/components/ui/admin-table/AdminTableToolbar'
-import { deleteFreePattern, fetchFreePatterns } from '@/app/lib/services/freePatternService'
 import { ROUTE_PATH } from '@/app/lib/constants'
 import { notification } from '@/app/lib/notify'
 import { fetchCategories } from '@/app/lib/services/categoryService'
-import type { DataNode } from 'rc-tree-select/lib/interface'
+import { deleteFreePattern, fetchFreePatterns } from '@/app/lib/services/freePatternService'
+import { initialListParams } from '@/app/lib/types'
+import { getStatusColor } from '@/app/lib/utils'
 
-const initialState: DataTableState = {
-  loading: false,
-  data: [],
-  totalRecord: 0,
-}
+import type { TablePaginationConfig } from 'antd'
+import type { SegmentedValue } from 'antd/es/segmented'
+import type { DataNode } from 'rc-tree-select/lib/interface'
+import type { Category, DataTableState, SearchParams, TTranslationStatus } from '@/app/lib/types'
 
 const FreePatterns = () => {
-  const [state, setState] = useState(initialState)
+  const [state, setState] = useState<DataTableState>({
+    loading: true,
+    data: [],
+    totalRecord: 0,
+  })
   const [params, setParams] = useState(initialListParams)
-  const categories = useRef<Category[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
 
   const t = useTranslations('FreePattern')
   const router = useRouter()
 
   useEffect(() => {
+    let cancelled = false
     fetchCategories().then((data) => {
-      categories.current = data as Category[]
+      if (!cancelled) {
+        setCategories(data as Category[])
+      }
     })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   useEffect(() => {
-    setState((prevState) => ({ ...prevState, loading: true }))
+    let cancelled = false
     fetchFreePatterns(params, { revalidate: 0 })
       .then(({ data, totalRecords }) => {
-        setState((prevState) => ({ ...prevState, data, totalRecord: totalRecords }))
+        if (!cancelled) {
+          setState((prev) => ({ ...prev, data, totalRecord: totalRecords }))
+        }
       })
       .finally(() => {
-        setState((prevState) => ({ ...prevState, loading: false }))
+        if (!cancelled) {
+          setState((prev) => ({ ...prev, loading: false }))
+        }
       })
+    return () => {
+      cancelled = true
+    }
   }, [params])
 
   const onEditRecord = (id: string | number) => {
@@ -57,27 +67,29 @@ const FreePatterns = () => {
 
   const onDeleteRecord = async (rd: string | number) => {
     try {
-      const res = await deleteFreePattern(rd as string)
+      const res = await deleteFreePattern(String(rd))
       if (res.success) {
-        notification.success({ message: 'Success', description: 'Delete free pattern successfully' })
+        notification.success({
+          message: 'Success',
+          description: 'Delete free pattern successfully',
+        })
       } else {
         notification.error({
           message: 'Failed',
           description: res.message || 'An unexpected error occurred',
         })
       }
-      // Refresh the data after successful deletion
-      setState((prevState) => ({ ...prevState, loading: true }))
+      setState((prev) => ({ ...prev, loading: true }))
       const { data, totalRecords } = await fetchFreePatterns(params, { revalidate: 0 })
-      setState((prevState) => ({ ...prevState, data, totalRecord: totalRecords }))
-    } catch (error) {
+      setState((prev) => ({ ...prev, data, totalRecord: totalRecords }))
+    } catch (error: unknown) {
       notification.error({
         message: 'Failed',
         description: error instanceof Error ? error.message : 'An unexpected error occurred',
       })
       console.error('Error deleting pattern:', error)
     } finally {
-      setState((prevState) => ({ ...prevState, loading: false }))
+      setState((prev) => ({ ...prev, loading: false }))
     }
   }
 
@@ -85,18 +97,13 @@ const FreePatterns = () => {
     {
       title: t('Fields.category'),
       dataIndex: 'category',
-      render: (category: any) => <span>{category?.name}</span>,
+      render: (category?: Category) => <span>{category?.name}</span>,
     },
     {
       title: t('Fields.author'),
       dataIndex: 'author',
       width: '25%',
     },
-    // {
-    //     title: t('Fields.is_home'),
-    //     dataIndex: 'is_home',
-    //     render: (value: boolean) => value ? 'Yes' : 'No'
-    // },
     {
       title: t('Fields.status'),
       dataIndex: 'status',
@@ -112,53 +119,52 @@ const FreePatterns = () => {
     router.push(`${ROUTE_PATH.DASHBOARD_FREE_PATTERNS}/${ROUTE_PATH.CREATE}`)
   }
 
-  const onPageChange = (pagination: any) => {
-    const { current, pageSize } = pagination
-    const newParams = {
+  const onPageChange = (pagination: TablePaginationConfig) => {
+    const current = pagination.current ?? 1
+    const pageSize = pagination.pageSize ?? params.pageSize
+    setState((prev) => ({ ...prev, loading: true }))
+    setParams({
       ...params,
       pageNo: current - 1,
-      pageSize: pageSize,
-    }
-    setParams(newParams)
+      pageSize,
+    })
   }
 
   const onSearchChange = (searchParams: SearchParams) => {
-    const newParams = {
+    setState((prev) => ({ ...prev, loading: true }))
+    setParams({
       ...params,
       ...searchParams,
-    }
-    setParams(newParams)
+    })
   }
 
   return (
-    <>
-      <div className="patterns-admin">
-        <SearchTable
-          isShowFilter
-          onAddNew={onAddNew}
-          onSearchChange={onSearchChange}
+    <div className="patterns-admin">
+      <SearchTable
+        isShowFilter
+        onAddNew={onAddNew}
+        onSearchChange={onSearchChange}
+        loading={state.loading}
+        searchFields={['name', 'author', 'description']}
+        isShowStatusFilter
+        categories={categories as DataNode[]}
+      />
+      <div className="admin-table">
+        <DataTable
           loading={state.loading}
-          searchFields={['name', 'author', 'description']}
-          isShowStatusFilter
-          categories={categories.current as DataNode[]}
+          pageSize={params.pageSize}
+          pageIndex={params.pageNo}
+          isShowImage
+          visiblePagination
+          dataSource={state.data}
+          customColumns={columns}
+          totalPageSize={state.totalRecord}
+          onEditRecord={onEditRecord}
+          onTableChange={onPageChange}
+          onDeleteRecord={onDeleteRecord}
         />
-        <div className="admin-table">
-          <DataTable
-            loading={state.loading}
-            pageSize={params.pageSize}
-            pageIndex={params.pageNo}
-            isShowImage
-            visiblePagination
-            dataSource={state.data}
-            customColumns={columns}
-            totalPageSize={state.totalRecord}
-            onEditRecord={onEditRecord}
-            onTableChange={onPageChange}
-            onDeleteRecord={onDeleteRecord}
-          />
-        </div>
       </div>
-    </>
+    </div>
   )
 }
 

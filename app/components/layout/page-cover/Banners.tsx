@@ -1,28 +1,28 @@
-import React from 'react';
-import { Carousel } from 'antd';
+import React from 'react'
+import { Carousel } from 'antd'
 
-import BannerItem from './BannerItem';
-import { getBannersByType } from '@/app/lib/utils';
-import { Banner } from '@/app/lib/types';
-import '@/app/ui/components/banner-style.scss';
+import { getBannersByType } from '@/app/lib/utils'
 
-interface BannersListProps {    
-    banners: Banner[];
+import BannerItem from './BannerItem'
+
+import type { Banner } from '@/app/lib/types'
+
+import styles from './BannerItem.module.scss'
+
+interface BannersListProps {
+  banners: Banner[]
 }
 
 const BannersList = ({ banners }: BannersListProps) => {
-
-	return (
-		<div className='banner-wrap'>
-			<Carousel autoplay fade waitForAnimate dots={{className: 'dots-custom'}}>
-				{
-					getBannersByType(banners, 'Home').map((b, index) => (
-						<BannerItem key={`banner_${index}`} banner={b} />
-					))
-				}
-			</Carousel>
-		</div>
-	)
+  return (
+    <div className={`${styles.bannerWrap} banner-wrap`}>
+      <Carousel autoplay fade waitForAnimate dots={{ className: 'dots-custom' }}>
+        {getBannersByType(banners, 'Home').map((b, index) => (
+          <BannerItem key={`banner_${index}`} banner={b} />
+        ))}
+      </Carousel>
+    </div>
+  )
 }
 
-export default BannersList;
+export default BannersList

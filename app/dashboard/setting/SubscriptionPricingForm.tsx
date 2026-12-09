@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from 'react'
 import { Button, Col, Form, Input, Row, Space, Spin } from 'antd'
+
 import { notification } from '@/app/lib/notify'
 import { fetchSettings, updateSetting } from '@/app/lib/services/settingService'
+
 import styles from './SettingPage.module.scss'
 
 const SubscriptionPricingForm: React.FC = () => {
@@ -24,7 +26,7 @@ const SubscriptionPricingForm: React.FC = () => {
           PAYMENT_MONTHLY_PRICE: monthly,
           PAYMENT_YEARLY_PRICE: yearly,
         })
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Failed to fetch settings:', error)
       } finally {
         if (!cancelled) {
@@ -67,7 +69,7 @@ const SubscriptionPricingForm: React.FC = () => {
           })
         }
       })
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to update settings:', error)
     } finally {
       setSubmitting(false)

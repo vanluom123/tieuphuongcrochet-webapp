@@ -1,0 +1,237 @@
+@use '@/app/variables.module.scss' as *;
+
+.headerWrap {
+  &:global(.ant-layout-header) {
+    background-color: $backgroundColor;
+    height: fit-content;
+    padding: 0;
+  }
+
+  .headerSidebar:global(.ant-menu) {
+    width: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid #f9e4e4;
+
+    :global(li.ant-menu-item) {
+      a {
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+
+      &::before {
+        content: '';
+        position: absolute;
+        display: block;
+        border-top: 2px solid transparent;
+        inset-inline: 16px;
+        transition: all 0.3s;
+        top: -1px;
+      }
+
+      &:hover,
+      &[class*='menu-item-selected'] {
+        &::before {
+          border-top-color: $colorPrimary;
+        }
+
+        a {
+          color: $colorPrimary;
+        }
+      }
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+}
+
+.headerUser {
+  width: 100%;
+  display: flex;
+  flex-flow: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  position: relative;
+  height: 65px;
+}
+
+.sidebarMenuIcon {
+  font-size: 20px;
+}
+
+.headerLogo {
+  max-height: 120px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  img {
+    transition: all 0.5s;
+    max-height: 120px;
+    margin: 0;
+  }
+}
+
+.logoWrapper {
+  position: relative;
+  width: 50px;
+  height: 50px;
+}
+
+.imageLogo {
+  object-fit: contain;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.btnLang:global(.ant-btn) {
+  color: $textPrimaryColor;
+
+  &:hover {
+    background: #fff;
+  }
+}
+
+.caretIcon {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.caretIconOpen {
+  transform: rotate(180deg);
+}
+
+.drawerMenu {
+  :global(.ant-drawer-header) {
+    border-bottom: none;
+    padding: 24px 35px;
+    background-color: $borderColor;
+
+    :global(.ant-drawer-header-title .ant-drawer-close) {
+      color: $secondColor;
+      font-size: 18px;
+    }
+  }
+
+  .headerSidebar {
+    :global(.ant-menu-inline) {
+      border: none;
+    }
+
+    :global(li.ant-menu-item) a {
+      font-size: $fontSize_middle;
+      text-transform: uppercase;
+      font-weight: $fontWeight_semibold;
+    }
+  }
+}
+
+.drawerMenuHeaderLogo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logoText {
+  color: $secondColor;
+  font-family: var(--font-rubik), 'HelveticaNeue', 'Helvetica Neue', sans-serif;
+}
+
+.userMenu {
+  :global(.ant-avatar) {
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    &.defaultUserAvatar {
+      background-color: #fc8282;
+    }
+  }
+
+  .userMenuIcon:global(.ant-btn) {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+
+    &:hover,
+    &:focus-visible {
+      background: transparent;
+    }
+  }
+}
+
+.userAvatarContainer {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+}
+
+.premiumAvatar {
+  :global(.ant-avatar) {
+    box-shadow: 0 0 0 2px rgba(142, 72, 56, 0.3);
+  }
+}
+
+.upgradePremiumIcon {
+  color: #775a19;
+}
+
+@media screen and (min-width: $xs) {
+  .headerUser {
+    padding: 5px 30px;
+  }
+}
+
+@media screen and (min-width: $md) {
+  .headerUser {
+    padding: 5px 40px;
+    height: 130px;
+  }
+
+  .logoWrapper {
+    width: 120px;
+    height: 120px;
+  }
+
+  .sidebarMenuIcon {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .headerWrap .headerSidebar:global(.ant-menu) {
+    display: flex;
+  }
+}
+
+@media screen and (min-width: $lg) {
+  .headerWrap .headerSidebar:global(.ant-menu) {
+    :global(li.ant-menu-item) a {
+      margin: 0 20px;
+      font-size: $fontSize_small;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headerLogo img,
+  .caretIcon,
+  .userMenu :global(.ant-avatar) {
+    transition: none;
+  }
+}

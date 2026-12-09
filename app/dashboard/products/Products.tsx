@@ -1,134 +1,138 @@
 'use client'
-import {useEffect, useRef, useState} from 'react';
-import {useTranslations} from 'next-intl';
-import {useRouter} from 'next/navigation';
-import {Category, DataTableState, initialListParams, SearchParams} from '@/app/lib/types';
-import DataTable from '@/app/components/ui/admin-table/AdminTable';
-import SearchTable from '@/app/components/ui/admin-table/AdminTableToolbar';
-import {deleteProduct, fetchProducts} from '@/app/lib/services/productService';
-import {ROUTE_PATH} from '@/app/lib/constants';
-import {notification} from '@/app/lib/notify';
-import {fetchCategories} from '@/app/lib/services/categoryService';
-import type { DataNode } from 'rc-tree-select/lib/interface';
 
-const initialState: DataTableState = {
-    loading: false,
-    data: [],
-    totalRecord: 0,
-};
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+
+import DataTable from '@/app/components/ui/admin-table/AdminTable'
+import SearchTable from '@/app/components/ui/admin-table/AdminTableToolbar'
+import { ROUTE_PATH } from '@/app/lib/constants'
+import { notification } from '@/app/lib/notify'
+import { fetchCategories } from '@/app/lib/services/categoryService'
+import { deleteProduct, fetchProducts } from '@/app/lib/services/productService'
+import { initialListParams } from '@/app/lib/types'
+
+import type { TablePaginationConfig } from 'antd'
+import type { DataNode } from 'rc-tree-select/lib/interface'
+import type { Category, DataTableState, SearchParams } from '@/app/lib/types'
 
 const Products = () => {
-    const [state, setState] = useState(initialState);
-    const [params, setParams] = useState(initialListParams)
-    const categories = useRef<Category[]>([]);
+  const [state, setState] = useState<DataTableState>({
+    loading: true,
+    data: [],
+    totalRecord: 0,
+  })
+  const [params, setParams] = useState(initialListParams)
+  const [categories, setCategories] = useState<Category[]>([])
 
-    const t = useTranslations('Product');
-    const router = useRouter();
+  const t = useTranslations('Product')
+  const router = useRouter()
 
-    useEffect(() => {
-        setState(prevState => ({...prevState, loading: true}));
-        Promise.all([
-            fetchProducts(params),
-            fetchCategories()
-        ])
-            .then(([{data, totalRecords}, categoriesData]) => {
-                setState(prevState => ({...prevState, data, totalRecord: totalRecords}));
-                categories.current = categoriesData as Category[];
-            })
-            .finally(() => {
-                setState(prevState => ({...prevState, loading: false}));
-            });
-    }, [params]);
-
-    const onEditRecord = (id: string | number) => {
-        router.push(`${ROUTE_PATH.DASHBOARD_PRODUCTS}/${id}`)
-    }
-
-    const onDeleteRecord = async (rd: string | number) => {
-        try {
-            setState(prevState => ({...prevState, loading: true}));
-            const res = await deleteProduct(rd as string);
-            if (res.success) {
-                notification.success({ message: 'Success', description: 'Delete product successfully' });
-            } else {
-                notification.error({ message: 'Failed', description: res.message });
-            }
-            // Refresh the data after successful deletion
-            const {data, totalRecords} = await fetchProducts(params);
-            setState(prevState => ({...prevState, data, totalRecord: totalRecords}));
-        } catch (error) {
-            console.error('Error deleting product:', error);
-        } finally {
-            setState(prevState => ({...prevState, loading: false}));
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([fetchProducts(params), fetchCategories()])
+      .then(([{ data, totalRecords }, categoriesData]) => {
+        if (cancelled) return
+        setState((prev) => ({ ...prev, data, totalRecord: totalRecords }))
+        setCategories(categoriesData as Category[])
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setState((prev) => ({ ...prev, loading: false }))
         }
+      })
+    return () => {
+      cancelled = true
     }
+  }, [params])
 
-    const columns = [
-        {
-            title: t('Fields.name'),
-            dataIndex: 'name',
-        },
-        {
-            title: t('Fields.price'),
-            dataIndex: 'price',
-        },
-        {
-            title: t('Fields.currency_code'),
-            dataIndex: 'currencyCode',
-        },
-    ]
+  const onEditRecord = (id: string | number) => {
+    router.push(`${ROUTE_PATH.DASHBOARD_PRODUCTS}/${id}`)
+  }
 
-    const onAddNew = () => {
-        router.push(`${ROUTE_PATH.DASHBOARD_PRODUCTS}/${ROUTE_PATH.CREATE}`)
+  const onDeleteRecord = async (rd: string | number) => {
+    try {
+      setState((prev) => ({ ...prev, loading: true }))
+      const res = await deleteProduct(String(rd))
+      if (res.success) {
+        notification.success({ message: 'Success', description: 'Delete product successfully' })
+      } else {
+        notification.error({ message: 'Failed', description: res.message })
+      }
+      const { data, totalRecords } = await fetchProducts(params)
+      setState((prev) => ({ ...prev, data, totalRecord: totalRecords }))
+    } catch (error: unknown) {
+      console.error('Error deleting product:', error)
+    } finally {
+      setState((prev) => ({ ...prev, loading: false }))
     }
+  }
 
-    const onPageChange = (pagination: any) => {
-        const {current, pageSize} = pagination;
-        const newParams = {
-            ...params,
-            pageNo: current - 1,
-            pageSize: pageSize,
-        }
-        setParams(newParams)
-    }
+  const columns = [
+    {
+      title: t('Fields.name'),
+      dataIndex: 'name',
+    },
+    {
+      title: t('Fields.price'),
+      dataIndex: 'price',
+    },
+    {
+      title: t('Fields.currency_code'),
+      dataIndex: 'currencyCode',
+    },
+  ]
 
-    const onSearchChange = (searchParams: SearchParams) => {
-        const newParams = {
-            ...params,
-            ...searchParams
-        }
-        setParams(newParams)
-    }
+  const onAddNew = () => {
+    router.push(`${ROUTE_PATH.DASHBOARD_PRODUCTS}/${ROUTE_PATH.CREATE}`)
+  }
 
-    return (
-        <>
-            <div className='products-admin'>
-                <SearchTable
-                    isShowFilter
-                    onAddNew={onAddNew}
-                    onSearchChange={onSearchChange}
-                    loading={state.loading}
-                    searchFields={['name', 'description']}
-                    categories={categories.current as DataNode[]}
-                />
-                <div className='admin-table'>
-                    <DataTable
-                        loading={state.loading}
-                        pageSize={params.pageSize}
-                        pageIndex={params.pageNo}
-                        isShowImage
-                        visiblePagination
-                        dataSource={state.data}
-                        customColumns={columns}
-                        totalPageSize={state.totalRecord}
-                        onEditRecord={onEditRecord}
-                        onTableChange={onPageChange}
-                        onDeleteRecord={onDeleteRecord}
-                    />
-                </div>
-            </div>
-        </>
-    )
+  const onPageChange = (pagination: TablePaginationConfig) => {
+    const current = pagination.current ?? 1
+    const pageSize = pagination.pageSize ?? params.pageSize
+    setState((prev) => ({ ...prev, loading: true }))
+    setParams({
+      ...params,
+      pageNo: current - 1,
+      pageSize,
+    })
+  }
+
+  const onSearchChange = (searchParams: SearchParams) => {
+    setState((prev) => ({ ...prev, loading: true }))
+    setParams({
+      ...params,
+      ...searchParams,
+    })
+  }
+
+  return (
+    <div className="products-admin">
+      <SearchTable
+        isShowFilter
+        onAddNew={onAddNew}
+        onSearchChange={onSearchChange}
+        loading={state.loading}
+        searchFields={['name', 'description']}
+        categories={categories as DataNode[]}
+      />
+      <div className="admin-table">
+        <DataTable
+          loading={state.loading}
+          pageSize={params.pageSize}
+          pageIndex={params.pageNo}
+          isShowImage
+          visiblePagination
+          dataSource={state.data}
+          customColumns={columns}
+          totalPageSize={state.totalRecord}
+          onEditRecord={onEditRecord}
+          onTableChange={onPageChange}
+          onDeleteRecord={onDeleteRecord}
+        />
+      </div>
+    </div>
+  )
 }
 
-export default Products;
+export default Products

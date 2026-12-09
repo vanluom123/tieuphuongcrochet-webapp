@@ -12,10 +12,23 @@ import {
   Typography,
 } from 'antd'
 import { PlusOutlined, SaveOutlined } from '@ant-design/icons'
+
 import UploadFiles from '@/app/components/ui/file-upload'
-import { Banner, DataType, FileUpload } from '@/app/lib/types'
 import { uploadMultipleImagesToServer } from '@/app/lib/utils'
+
+import type { Banner, DataType, FileUpload } from '@/app/lib/types'
+
 import styles from './SettingPage.module.scss'
+
+interface BannerFormValues {
+  title?: string
+  content?: string
+  url?: string
+  bannerTypeId: string
+  bannerImage: FileUpload[]
+  active?: boolean
+  textColor?: string | { toHexString: () => string }
+}
 
 export interface EdittingBanner {
   isEditting: boolean
@@ -70,7 +83,7 @@ const BannerForm = ({
     }
   }, [edittingBanner, form])
 
-  const onAddBanner = async (values: any) => {
+  const onAddBanner = async (values: BannerFormValues) => {
     const { title, content, url, bannerImage, bannerTypeId, active, textColor } = values
 
     let fileContent = bannerImage[0]?.fileContent || bannerImage[0]?.url || ''
@@ -80,8 +93,8 @@ const BannerForm = ({
       try {
         const uploadedFiles = await uploadMultipleImagesToServer(bannerImage, 'banners')
         fileContent = uploadedFiles[0].fileContent
-        fileName = uploadedFiles[0].fileName
-      } catch (error) {
+        fileName = uploadedFiles[0].fileName ?? uploadedFiles[0].name ?? ''
+      } catch (error: unknown) {
         notification.error({
           message: 'Upload failed',
           description: error instanceof Error ? error.message : undefined,
