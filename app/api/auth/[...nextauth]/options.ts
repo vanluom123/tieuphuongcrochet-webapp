@@ -190,7 +190,7 @@ export const options: NextAuthOptions = {
                         retry: 0
                     });
                     return res?.data ?? null;
-                } catch (error) {
+                } catch {
                     return null;
                 }
             }

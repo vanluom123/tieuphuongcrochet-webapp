@@ -27,11 +27,12 @@ export default getRequestConfig(async () => {
       const allKeys = new Set<string>();
       
       // Function to collect all keys (including nested ones)
-      const collectKeys = (obj: any, prefix = '') => {
+      const collectKeys = (obj: Record<string, unknown>, prefix = '') => {
         for (const key in obj) {
           const fullKey = prefix ? `${prefix}.${key}` : key;
-          if (typeof obj[key] === 'object' && obj[key] !== null) {
-            collectKeys(obj[key], fullKey);
+          const value = obj[key];
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+            collectKeys(value as Record<string, unknown>, fullKey);
           } else {
             allKeys.add(fullKey);
           }
