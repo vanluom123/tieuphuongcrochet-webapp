@@ -1,39 +1,34 @@
-"use client";
-import React from "react";
-import {
-  Button,
-  Col,
-  Divider,
-  Form,
-  Input,
-  notification,
-  Row,
-  Space,
-} from "antd";
-import emailjs from "@emailjs/browser";
-import SocialBox from "@/app/components/features/social/SocialLinksBox";
-import { REGEX, ROUTE_PATH, SOCIALS } from "@/app/lib/constants";
-import { useTranslations } from "next-intl";
-import "../../ui/contact.scss";
+'use client'
+
+import React from 'react'
+
+import { App, Button, Col, Divider, Form, Input, Row, Space } from 'antd'
+import emailjs from '@emailjs/browser'
+import { useTranslations } from 'next-intl'
+
+import SocialBox from '@/app/components/features/social/SocialLinksBox'
 import StructuredData, {
   createContactPageSchema,
-} from "@/app/components/ui/structured-data/StructuredData";
+} from '@/app/components/ui/structured-data/StructuredData'
+import { REGEX, SOCIALS } from '@/app/lib/constants'
+
+import styles from './Contact.module.scss'
+
+interface ContactFormValues {
+  name: string
+  email: string
+  subject: string
+  content: string
+}
+
+const SERVICE_ID = 'service_7v8jlqr'
+const TEMPLATE_ID = 'template_usd1qy4'
+const PUBLIC_KEY = 'FUxGmh_olTTCGh57P'
 
 const Contact = () => {
-  const service_ID = "service_7v8jlqr";
-  const template_ID = "template_usd1qy4";
-  const public_KEY = "FUxGmh_olTTCGh57P";
-  const [form] = Form.useForm();
-
-  const t = useTranslations("Contact");
-
-  // Define a type for the form values
-  interface ContactFormValues {
-    name: string;
-    email: string;
-    subject: string;
-    content: string;
-  }
+  const [form] = Form.useForm<ContactFormValues>()
+  const { notification } = App.useApp()
+  const t = useTranslations('Contact')
 
   const onSendEmail = (value: ContactFormValues) => {
     const templateParams = {
@@ -41,47 +36,45 @@ const Contact = () => {
       from_email: value.email,
       message: value.content,
       subject: value.subject.toUpperCase(),
-    };
+    }
 
-    emailjs.send(service_ID, template_ID, templateParams, public_KEY).then(
+    emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY).then(
       () => {
         notification.success({
-          message: t("Form.success"),
-          description: t("Form.success"),
-        });
-
-        // Clears the form after sending the email
-        form.resetFields();
+          message: t('Form.success'),
+          description: t('Form.success'),
+        })
+        form.resetFields()
       },
-      (error) => {
-        notification.success({
-          message: t("Form.error"),
-          description: t("Form.error"),
-        });
-      }
-    );
-  };
+      () => {
+        notification.error({
+          message: t('Form.error'),
+          description: t('Form.error'),
+        })
+      },
+    )
+  }
 
   const contactSchema = createContactPageSchema({
-    title: t("title"),
-    description: t("description"),
-    phone: "0969545937",
-    email: "thamphuong.crochet@gmail.com",
-  });
+    title: t('title'),
+    description: t('description'),
+    phone: '0969545937',
+    email: 'thamphuong.crochet@gmail.com',
+  })
 
   return (
     <>
       <StructuredData data={contactSchema} />
-      <Space direction="vertical" size={40} style={{ width: "100%" }}>
-        <Row gutter={30} className="contact-page scroll-animate">
+      <Space direction="vertical" size={40} style={{ width: '100%' }}>
+        <Row gutter={30} className={`contact-page scroll-animate ${styles.contactPage}`}>
           <Col xs={24} md={12} className="animation-wrap">
-            <h1 className="content-title">{t("title")}</h1>
-            <p className="content-text">{t("description")}</p>
+            <h1 className="content-title">{t('title')}</h1>
+            <p className="content-text">{t('description')}</p>
           </Col>
           <Col xs={24} md={12}>
-            <h2 className="align-center">{t("Form.title")}</h2>
+            <h2 className="align-center">{t('Form.title')}</h2>
             <Form
-              className="form-contact"
+              className={styles.formContact}
               name="contactForm"
               form={form}
               onFinish={onSendEmail}
@@ -91,7 +84,7 @@ const Contact = () => {
                 rules={[
                   {
                     required: true,
-                    message: t("Form.input_name"),
+                    message: t('Form.input_name'),
                   },
                 ]}
               >
@@ -102,11 +95,11 @@ const Contact = () => {
                 rules={[
                   {
                     required: true,
-                    message: t("Form.input_email"),
+                    message: t('Form.input_email'),
                   },
                   {
                     pattern: new RegExp(REGEX.EMAIL),
-                    message: t("Form.error_msg_incorrect_email"),
+                    message: t('Form.error_msg_incorrect_email'),
                   },
                 ]}
               >
@@ -117,7 +110,7 @@ const Contact = () => {
                 rules={[
                   {
                     required: true,
-                    message: t("Form.input_title"),
+                    message: t('Form.input_title'),
                   },
                 ]}
               >
@@ -128,7 +121,7 @@ const Contact = () => {
                 rules={[
                   {
                     required: true,
-                    message: t("Form.input_content"),
+                    message: t('Form.input_content'),
                   },
                 ]}
               >
@@ -136,14 +129,14 @@ const Contact = () => {
               </Form.Item>
               <div className="align-center">
                 <Button className="btn-border" type="primary" htmlType="submit">
-                  {t("Form.btn_send")}
+                  {t('Form.btn_send')}
                 </Button>
               </div>
             </Form>
           </Col>
         </Row>
         <Divider>
-          <h1 className="align-center">{t("Form.via")}</h1>
+          <h1 className="align-center">{t('Form.via')}</h1>
         </Divider>
         <Row
           className="justify-center"
@@ -160,7 +153,7 @@ const Contact = () => {
         </Row>
       </Space>
     </>
-  );
-};
+  )
+}
 
-export default Contact;
+export default Contact

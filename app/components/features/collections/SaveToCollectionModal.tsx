@@ -1,14 +1,18 @@
 'use client'
 
-import { App, Button, Col, Empty, Form, Input, List, Modal, Row, Spin } from 'antd'
-import { FolderOutlined, PlusOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons'
 import { useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+
+import { CheckOutlined, CloseOutlined, FolderOutlined, PlusOutlined } from '@ant-design/icons'
+import { App, Button, Col, Empty, Form, Grid, Input, List, Modal, Row, Spin } from 'antd'
 import { useSession } from 'next-auth/react'
-import { Collection } from '@/app/lib/types'
-import { createCollection, fetchUserCollections } from '@/app/lib/services/profileService'
+import { useTranslations } from 'next-intl'
+
 import { savePatternToCollection } from '@/app/lib/services/collectionService'
-import '@/app/ui/components/collections-popup.scss'
+import { createCollection, fetchUserCollections } from '@/app/lib/services/profileService'
+
+import type { Collection } from '@/app/lib/types'
+
+import styles from './SaveToCollectionModal.module.scss'
 
 interface CollectionPopupProps {
   isOpen: boolean
@@ -29,6 +33,7 @@ const CollectionPopup = ({
   const { message } = App.useApp()
   const { data: session } = useSession()
   const [form] = Form.useForm()
+  const screens = Grid.useBreakpoint()
 
   const [collections, setCollections] = useState<Collection[]>([])
   const [loading, setLoading] = useState(false)
@@ -36,29 +41,40 @@ const CollectionPopup = ({
   const [saving, setSaving] = useState<string | null>(null)
   const [showCreateForm, setShowCreateForm] = useState(false)
 
-  // Fetch user collections when modal opens
   useEffect(() => {
-    if (isOpen && session?.user?.id) {
-      fetchCollections()
-    }
-  }, [isOpen, session?.user?.id])
+    const userId = session?.user?.id
+    if (!isOpen || !userId) return
 
-  const fetchCollections = async () => {
-    if (!session?.user?.id) return
+    let cancelled = false
 
-    setLoading(true)
-    try {
-      const userCollections = await fetchUserCollections(session.user.id)
-      setCollections(userCollections)
-    } catch (error) {
-      console.error('Error fetching collections:', error)
-      message.error(t('fetchError'))
-    } finally {
-      setLoading(false)
+    const loadCollections = async () => {
+      setLoading(true)
+      try {
+        const userCollections = await fetchUserCollections(userId)
+        if (!cancelled) {
+          setCollections(userCollections)
+        }
+      } catch (error: unknown) {
+        console.error('Error fetching collections:', error)
+        if (!cancelled) {
+          message.error(t('fetchError'))
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
     }
-  }
+
+    void loadCollections()
+
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen, session?.user?.id, message, t])
 
   const handleCreateCollection = async (values: { name: string }) => {
+    const userId = session?.user?.id
     setCreating(true)
     try {
       const response = await createCollection(values.name)
@@ -66,11 +82,14 @@ const CollectionPopup = ({
         message.success(t('createSuccess'))
         form.resetFields()
         setShowCreateForm(false)
-        await fetchCollections() // Refresh collections list
+        if (userId) {
+          const userCollections = await fetchUserCollections(userId)
+          setCollections(userCollections)
+        }
       } else {
         message.error(response.message || t('createError'))
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error creating collection:', error)
       message.error(t('createError'))
     } finally {
@@ -89,7 +108,7 @@ const CollectionPopup = ({
       } else {
         message.error(response.message || t('saveError'))
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error saving to collection:', error)
       message.error(t('saveError'))
     } finally {
@@ -108,28 +127,23 @@ const CollectionPopup = ({
   return (
     <Modal
       title={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className={styles.collectionsPopupTitle}>
           <FolderOutlined />
           {t('title')}
         </div>
       }
       open={isOpen}
       onCancel={handleClose}
-      width={typeof window !== 'undefined' && window.innerWidth < 768 ? '95%' : 500}
+      width={screens.md === false ? '95%' : 500}
       centered
       destroyOnHidden
-      // style={{
-      //   maxWidth: '95vw',
-      //   margin: '0 auto',
-      // }}
-      className="collectionsPopup"
+      className={styles.collectionsPopup}
       footer={
-        <div className="collectionsPopup__footer">
-          {/* Create New Collection Form */}
+        <div className={styles.collectionsPopupFooter}>
           {showCreateForm ? (
             <Form
               form={form}
-              className="collectionsPopup__footer-Form"
+              className={styles.collectionsPopupFooterForm}
               onFinish={handleCreateCollection}
             >
               <Form.Item name="name" rules={[{ required: true, message: t('nameRequired') }]}>
@@ -164,13 +178,8 @@ const CollectionPopup = ({
             <Button
               type="dashed"
               icon={<PlusOutlined />}
-              className="collectionsPopup__footer-btn"
+              className={styles.collectionsPopupFooterBtn}
               onClick={() => setShowCreateForm(true)}
-              style={{
-                width: '100%',
-                fontSize:
-                  typeof window !== 'undefined' && window.innerWidth < 768 ? '16px' : '14px',
-              }}
             >
               {t('createNewCollection')}
             </Button>
@@ -179,21 +188,21 @@ const CollectionPopup = ({
       }
     >
       <div>{t('description', { patternName: patternName || t('thisPattern') })}:</div>
-      {/* Collections List */}
       {collections.length > 0 ? (
         <List
           loading={loading}
-          className="collectionsPopup__items"
+          className={styles.collectionsPopupItems}
           dataSource={collections}
           renderItem={(collection) => (
             <List.Item
-              style={{
-                cursor: saving === collection.id ? 'not-allowed' : 'pointer',
-                opacity: saving === collection.id ? 0.6 : 1,
-              }}
+              className={
+                saving === collection.id
+                  ? styles.collectionsPopupItemSaving
+                  : styles.collectionsPopupItem
+              }
               onClick={() => {
                 if (saving !== collection.id) {
-                  handleSaveToCollection(collection.id)
+                  void handleSaveToCollection(collection.id)
                 }
               }}
             >
@@ -202,37 +211,10 @@ const CollectionPopup = ({
                   saving === collection.id ? (
                     <Spin size="small" />
                   ) : (
-                    <FolderOutlined
-                      style={{
-                        fontSize:
-                          typeof window !== 'undefined' && window.innerWidth < 768 ? 24 : 20,
-                        color: '#1890ff',
-                      }}
-                    />
+                    <FolderOutlined className={styles.collectionsPopupFolderIcon} />
                   )
                 }
-                title={
-                  <span
-                    style={{
-                      fontWeight: 400
-                    }}
-                  >
-                    {collection.name}
-                  </span>
-                }
-                // description={
-                //   <span
-                //     style={{
-                //       color: '#666',
-                //       fontSize:
-                //         typeof window !== 'undefined' && window.innerWidth < 768
-                //           ? '14px'
-                //           : '12px',
-                //     }}
-                //   >
-                //     {collection.totalPatterns || 0} {t('patterns')}
-                //   </span>
-                // }
+                title={<span className={styles.collectionsPopupItemName}>{collection.name}</span>}
               />
             </List.Item>
           )}
