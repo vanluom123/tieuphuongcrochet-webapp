@@ -1,3 +1,4 @@
+import { getValidAccessToken } from '../api/authHttpClient'
 import { API_ROUTES } from '../api/endpoints'
 import type { FileUpload } from '../types'
 
@@ -69,6 +70,9 @@ async function uploadFiles(
 ): Promise<UploadedFile[]> {
   if (files.length === 0 || files.some((file) => !(file instanceof File))) {
     throw new Error('No valid files selected for upload')
+  }
+  if (!(await getValidAccessToken())) {
+    throw new Error('Authentication required')
   }
   const formData = new FormData()
   formData.append('page', page)

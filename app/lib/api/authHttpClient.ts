@@ -24,23 +24,24 @@ function clearCachedAccessToken(): void {
 
 async function getServerAccessToken(): Promise<string | null> {
   try {
-    const [{ getServerSession }, { options: authOptions }] = await Promise.all([
+    const [{ getServerSession }, { readOnlySessionOptions }] = await Promise.all([
       import('next-auth'),
       import('@/app/api/auth/[...nextauth]/options'),
     ])
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(readOnlySessionOptions)
 
     if (session?.error === 'RefreshAccessTokenError') {
       return null
     }
 
     const accessToken = session?.user?.accessToken
-    if (!accessToken || !isAccessTokenFresh(accessToken)) {
+    if (!accessToken || !isAccessTokenFresh(accessToken, 0)) {
       return null
     }
 
     return accessToken
-  } catch {
+  } catch (error: unknown) {
+    console.error('Unable to read server session', error)
     return null
   }
 }
@@ -70,10 +71,8 @@ export async function getValidAccessToken(): Promise<string | null> {
     return null
   }
 
-  if (!isAccessTokenFresh(accessToken)) {
-    console.error('Access token expired after server-side refresh attempt.')
+  if (!isAccessTokenFresh(accessToken, 0)) {
     clearCachedAccessToken()
-    await signOutOnAuthFailure()
     return null
   }
 

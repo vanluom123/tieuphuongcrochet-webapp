@@ -2,12 +2,12 @@ import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { options as authOptions } from '@/app/api/auth/[...nextauth]/options'
+import { readOnlySessionOptions } from '@/app/api/auth/[...nextauth]/options'
 import AdminShell from '@/app/components/layout/admin-shell/AdminShell'
 import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constants'
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  const session = await getServerSession(authOptions)
+  const session = await getServerSession(readOnlySessionOptions)
 
   if (!session) {
     redirect(`${ROUTE_PATH.LOGIN}?callbackUrl=${ROUTE_PATH.DASHBOARD}`)
