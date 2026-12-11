@@ -1,12 +1,14 @@
-import type { DataNode } from 'rc-tree-select/lib/interface'
+import { cache } from 'react'
 
 import { authApiRequest } from '../api/authHttpClient'
 import { API_ROUTES } from '../api/endpoints'
 import { apiRequest } from '../api/httpClient'
-import type { Category, ResponseData } from '../types'
 import { mapTreeData } from '../utils/tree'
 
-export const fetchCategories = async (): Promise<DataNode[]> => {
+import type { DataNode } from 'rc-tree-select/lib/interface'
+import type { Category, ResponseData } from '../types'
+
+export const fetchCategories = cache(async (): Promise<DataNode[]> => {
   try {
     const res = await apiRequest<ResponseData<Category[]>>({
       endpoint: API_ROUTES.CATEGORIES,
@@ -17,7 +19,7 @@ export const fetchCategories = async (): Promise<DataNode[]> => {
     console.error('Error fetching categories:', error)
     return []
   }
-}
+})
 
 export const createCategory = async (data: Category): Promise<ResponseData<unknown>> =>
   authApiRequest<ResponseData<unknown>>({

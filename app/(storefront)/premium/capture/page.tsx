@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import { Button, Result, Spin, Typography } from 'antd'
@@ -14,7 +14,9 @@ import styles from './page.module.scss'
 
 const { Title, Text } = Typography
 
-export default function PremiumCapturePage() {
+const LOADING_SPIN = <Spin size="large" className={styles.captureSpin} />
+
+function PremiumCaptureContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const t = useTranslations('Premium')
@@ -88,17 +90,15 @@ export default function PremiumCapturePage() {
   return (
     <div className={styles.captureContainer}>
       <div className={styles.captureCard}>
-        {effectiveStatus === 'loading' && (
+        {effectiveStatus === 'loading' ? (
           <>
-            <Spin size="large" className={styles.captureSpin} />
+            {LOADING_SPIN}
             <Title level={3} className={styles.captureTitle}>
               {t('capture.loading_title')}
             </Title>
             <Text className={styles.captureText}>{t('capture.loading_description')}</Text>
           </>
-        )}
-
-        {effectiveStatus === 'success' && (
+        ) : effectiveStatus === 'success' ? (
           <Result
             status="success"
             title={<span className={styles.captureResultTitle}>{t('capture.success_title')}</span>}
@@ -109,9 +109,7 @@ export default function PremiumCapturePage() {
             }
             extra={successExtra}
           />
-        )}
-
-        {effectiveStatus === 'error' && (
+        ) : (
           <Result
             status="error"
             title={<span className={styles.captureResultTitle}>{t('capture.error_title')}</span>}
@@ -123,5 +121,19 @@ export default function PremiumCapturePage() {
         )}
       </div>
     </div>
+  )
+}
+
+export default function PremiumCapturePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className={styles.captureContainer}>
+          <div className={styles.captureCard}>{LOADING_SPIN}</div>
+        </div>
+      }
+    >
+      <PremiumCaptureContent />
+    </Suspense>
   )
 }

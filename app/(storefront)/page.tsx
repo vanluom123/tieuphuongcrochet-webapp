@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+
 import { getTranslations } from 'next-intl/server'
 
 import Home from '@/app/components/features/home/Home'
@@ -6,7 +8,10 @@ import StructuredData, {
 } from '@/app/components/ui/structured-data/StructuredData'
 import { fetchHomeData } from '@/app/lib/services/homeService'
 
-export async function generateMetadata() {
+import type { Metadata } from 'next'
+import type { HomeData } from '@/app/lib/types'
+
+export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('App')
 
   return {
@@ -31,8 +36,13 @@ export async function generateMetadata() {
   }
 }
 
+async function HomeContent({ homeDataPromise }: { homeDataPromise: Promise<HomeData> }) {
+  const { blogs, freePatterns, products } = await homeDataPromise
+  return <Home blogs={blogs} freePatterns={freePatterns} products={products} />
+}
+
 export default async function Page() {
-  const { blogs, freePatterns, products } = await fetchHomeData()
+  const homeDataPromise = fetchHomeData()
   const t = await getTranslations('App')
 
   return (
@@ -44,7 +54,9 @@ export default async function Page() {
           url: `${process.env.NEXT_PUBLIC_URL}` || 'https://www.tieuphuongcrochet.com',
         })}
       />
-      <Home blogs={blogs} freePatterns={freePatterns} products={products} />
+      <Suspense fallback={null}>
+        <HomeContent homeDataPromise={homeDataPromise} />
+      </Suspense>
     </>
   )
 }

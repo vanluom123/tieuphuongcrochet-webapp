@@ -32,8 +32,8 @@ export const genBlobName = (
 }
 
 export const checkPdfFile = (fileName: string): boolean => {
-  const ext = fileName.substring(fileName.lastIndexOf('.') + 1)
-  return ext === 'pdf'
+  const lastDot = fileName.lastIndexOf('.')
+  return lastDot !== -1 && fileName.substring(lastDot + 1).toLowerCase() === 'pdf'
 }
 
 export const getAvatar = (images: FileUpload[]): string | undefined => {
@@ -46,9 +46,13 @@ export const getAvatar = (images: FileUpload[]): string | undefined => {
 }
 
 export function mapImagesPreview(images: FileUpload[]): { src: string; alt: string }[] {
-  return images
-    .map((img) => ({ src: img.fileContent, alt: img.fileName ?? '' }))
-    .filter((item) => Boolean(item.src))
+  const previews: { src: string; alt: string }[] = []
+  for (const img of images) {
+    if (img.fileContent) {
+      previews.push({ src: img.fileContent, alt: img.fileName ?? '' })
+    }
+  }
+  return previews
 }
 
 export const uploadMultipleImagesToServer = async (
@@ -56,14 +60,24 @@ export const uploadMultipleImagesToServer = async (
   page = '',
   category = '',
 ): Promise<FileUpload[]> => {
-  // Previously attached files are retained; storage lifecycle belongs to the backend.
-  const uploadedImages = currentImages.filter((img) => img.fileContent)
-  const filesToUpload = currentImages.filter((img) => !img.fileContent)
+  if (currentImages.length === 0) return []
 
-  let uploadedResult: FileUpload[] = []
-  if (filesToUpload.length > 0) {
-    uploadedResult = await uploadMultipleImagesToR2(filesToUpload, page, category)
+  // Previously attached files are retained; storage lifecycle belongs to the backend.
+  const uploadedImages: FileUpload[] = []
+  const filesToUpload: FileUpload[] = []
+
+  for (const img of currentImages) {
+    if (img.fileContent) {
+      uploadedImages.push(img)
+    } else {
+      filesToUpload.push(img)
+    }
   }
 
+  if (filesToUpload.length === 0) {
+    return uploadedImages
+  }
+
+  const uploadedResult = await uploadMultipleImagesToR2(filesToUpload, page, category)
   return [...uploadedImages, ...uploadedResult]
 }

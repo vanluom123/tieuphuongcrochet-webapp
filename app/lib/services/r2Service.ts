@@ -5,6 +5,8 @@ import type { FileUpload } from '../types'
 type UploadedFile = FileUpload & { fileName: string }
 export type UploadedVideo = UploadedFile
 
+const REQUIRED_UPLOAD_FILE_KEYS = ['uid', 'name', 'url', 'fileContent', 'fileName'] as const
+
 export async function uploadImageToR2(
   file: File,
   page: string,
@@ -43,7 +45,7 @@ async function readErrorMessage(res: Response): Promise<string> {
 function isUploadedFile(value: unknown): value is UploadedFile {
   if (typeof value !== 'object' || value === null) return false
   const file = value as Record<string, unknown>
-  return ['uid', 'name', 'url', 'fileContent', 'fileName'].every(
+  return REQUIRED_UPLOAD_FILE_KEYS.every(
     (key) => typeof file[key] === 'string' && (file[key] as string).trim().length > 0,
   )
 }
@@ -63,11 +65,7 @@ function parseUploadedFiles(body: unknown, expectedCount: number): UploadedFile[
   return publicUrls
 }
 
-async function uploadFiles(
-  files: File[],
-  page: string,
-  category: string,
-): Promise<UploadedFile[]> {
+async function uploadFiles(files: File[], page: string, category: string): Promise<UploadedFile[]> {
   if (files.length === 0 || files.some((file) => !(file instanceof File))) {
     throw new Error('No valid files selected for upload')
   }

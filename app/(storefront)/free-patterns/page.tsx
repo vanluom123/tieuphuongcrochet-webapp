@@ -1,20 +1,24 @@
-import { JsonLd } from 'react-schemaorg'
-import { WebPage } from 'schema-dts'
-import { Metadata } from 'next'
+import { Suspense } from 'react'
 
-import FreePatterns from './FreePatterns'
 import { getTranslations } from 'next-intl/server'
+import { JsonLd } from 'react-schemaorg'
+
 import { ROUTE_PATH } from '@/app/lib/constants'
 import { fetchCategories } from '@/app/lib/services/categoryService'
 import { fetchFreePatterns } from '@/app/lib/services/freePatternService'
-import { Category, DataType, FileUpload, initialListParams } from '@/app/lib/types'
+import { initialListParams } from '@/app/lib/types'
+
+import FreePatterns from './FreePatterns'
+
+import type { Metadata } from 'next'
+import type { WebPage } from 'schema-dts'
+import type { Category, DataType, FileUpload } from '@/app/lib/types'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('FreePattern')
   return {
     title: t('title'),
     description: t('description'),
-
     openGraph: {
       title: t('title'),
       description: t('description'),
@@ -41,12 +45,6 @@ export async function generateMetadata(): Promise<Metadata> {
       'DIY patterns',
       'free patterns',
       'free sewing patterns',
-      'free sewing templates',
-      'free sewing patterns',
-      'free sewing templates',
-      'free sewing patterns',
-      'free sewing templates',
-      'free sewing patterns',
     ],
     alternates: {
       canonical: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.FREEPATTERNS}`,
@@ -54,23 +52,27 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: {
       index: true,
       follow: true,
-    }, // Ensure the page is indexable
+    },
   }
 }
 
-async function getFreePatterns() {
-  const { data, totalRecords } = await fetchFreePatterns(initialListParams, { revalidate: 0 })
-  return { data, totalRecords }
+const toClientPatternItem = (item: DataType): DataType => {
+  const serialized = { ...item }
+  delete serialized.content
+  delete serialized.files
+  delete serialized.images
+  return serialized
 }
 
-async function getCategories() {
-  return await fetchCategories()
-}
+async function FreePatternsContent() {
+  const [freePatterns, categories, t] = await Promise.all([
+    fetchFreePatterns(initialListParams, { revalidate: 0 }),
+    fetchCategories(),
+    getTranslations(),
+  ])
 
-const Page = async () => {
-  const [freePatterns, categories] = await Promise.all([getFreePatterns(), getCategories()])
-
-  const t = await getTranslations()
+  const baseUrl = process.env.NEXT_PUBLIC_URL ?? ''
+  const serializedData = freePatterns.data.map(toClientPatternItem)
 
   return (
     <>
@@ -80,7 +82,7 @@ const Page = async () => {
           '@type': 'WebPage',
           name: t('FreePattern.title'),
           description: t('FreePattern.description'),
-          url: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.FREEPATTERNS}`,
+          url: `${baseUrl}${ROUTE_PATH.FREEPATTERNS}`,
           breadcrumb: {
             '@type': 'BreadcrumbList',
             name: t('FreePattern.title'),
@@ -89,30 +91,29 @@ const Page = async () => {
                 '@type': 'ListItem',
                 position: 1,
                 name: t('MenuNav.home'),
-                item: process.env.NEXT_PUBLIC_URL,
+                item: baseUrl,
               },
               {
                 '@type': 'ListItem',
                 position: 2,
                 name: t('MenuNav.freePattern'),
-                item: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.FREEPATTERNS}`,
+                item: `${baseUrl}${ROUTE_PATH.FREEPATTERNS}`,
               },
             ],
           },
-          // huộc tính phù hợp hơn để chỉ định các phần tử trong bộ sưu tập CollectionPage là type phù hợp hơn vì:
           hasPart: freePatterns.data.map((pattern: DataType) => ({
             '@type': 'CreativeWork',
             name: pattern.name,
             image: pattern.images?.map((image: FileUpload) => image.fileContent),
             description: pattern.description,
-            url: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.FREEPATTERNS}/${pattern.key}`,
+            url: `${baseUrl}${ROUTE_PATH.FREEPATTERNS}/${pattern.key}`,
           })),
         }}
       />
       <FreePatterns
         initialData={{
           loading: false,
-          data: freePatterns.data,
+          data: serializedData,
           totalRecord: freePatterns.totalRecords,
         }}
         categories={categories as Category[]}
@@ -121,4 +122,10 @@ const Page = async () => {
   )
 }
 
-export default Page
+export default function Page() {
+  return (
+    <Suspense fallback={null}>
+      <FreePatternsContent />
+    </Suspense>
+  )
+}

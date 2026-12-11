@@ -1,9 +1,12 @@
+import { cache } from 'react'
+
 import { API_ROUTES } from '../api/endpoints'
 import { apiRequest } from '../api/httpClient'
-import type { HomeData, Pattern, Post, Product, ResponseData } from '../types'
 import { getAvatar } from '../utils/upload'
 
-export const fetchHomeData = async (): Promise<HomeData> => {
+import type { HomeData, Pattern, Post, Product, ResponseData } from '../types'
+
+export const fetchHomeData = cache(async (): Promise<HomeData> => {
   let res: ResponseData<HomeData>
   try {
     res = await apiRequest<ResponseData<HomeData>>({
@@ -47,7 +50,10 @@ export const fetchHomeData = async (): Promise<HomeData> => {
   }))
 
   const blogs: Post[] = (res.data.blogs ?? []).map((bl) => ({
-    ...bl,
+    id: bl.id,
+    title: bl.title,
+    content: '',
+    createdDate: bl.createdDate,
     src: bl.fileContent || getAvatar(bl.files || []),
   }))
 
@@ -57,4 +63,4 @@ export const fetchHomeData = async (): Promise<HomeData> => {
     blogs,
     banners: res.data.banners,
   }
-}
+})

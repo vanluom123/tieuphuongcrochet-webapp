@@ -1,70 +1,80 @@
-import { ROUTE_PATH } from "@/app/lib/constants";
-import { fetchPostDetail } from "@/app/lib/services/blogsService";
-import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from 'next-intl/server'
 
-import PostDetail from "./PostDetail";
 import StructureData, {
   createArticleSchema,
   createBreadcrumbSchema,
-} from "@/app/components/ui/structured-data/StructuredData";
+} from '@/app/components/ui/structured-data/StructuredData'
+import { ROUTE_PATH } from '@/app/lib/constants'
+import { fetchPostDetail } from '@/app/lib/services/blogsService'
 
-type Props = {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-};
+import PostDetail from './PostDetail'
+
+import type { Metadata, ResolvingMetadata } from 'next'
+
+const BLOG_DETAIL_REVALIDATE = 86400
+
+interface PageProps {
+  params: Promise<{ slug: string }>
+}
+
+const getBlogDetailNextConfig = (slug: string): NextFetchRequestConfig => ({
+  revalidate: BLOG_DETAIL_REVALIDATE,
+  tags: [`blog-${slug}`],
+})
 
 export async function generateMetadata(
-  { params }: Props,
-  parent: ResolvingMetadata
+  { params }: PageProps,
+  parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  const { slug } = await params;
-  const blog = await fetchPostDetail(slug, {
-    revalidate: 86400,
-    tags: [`blog-${slug}`],
-  }).then((res) => res);
-  const previousImages = (await parent).openGraph?.images || [];
+  const { slug } = await params
+  const [blog, parentMetadata] = await Promise.all([
+    fetchPostDetail(slug, getBlogDetailNextConfig(slug)),
+    parent,
+  ])
+  const previousImages = parentMetadata.openGraph?.images || []
 
   return {
     title: blog.title,
     openGraph: {
       title: blog.title,
-      images: [blog.src || "", ...previousImages],
+      images: [blog.src || '', ...previousImages],
       url: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.BLOG}/${slug}`,
     },
-  };
+  }
 }
 
-export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const post = await fetchPostDetail(slug, {
-    revalidate: 86400,
-    tags: [`blog-${slug}`],
-  });
-  const t = await getTranslations("MenuNav");
+export default async function Page({ params }: PageProps) {
+  const { slug } = await params
+  const [post, t] = await Promise.all([
+    fetchPostDetail(slug, getBlogDetailNextConfig(slug)),
+    getTranslations('MenuNav'),
+  ])
+
+  const baseUrl = process.env.NEXT_PUBLIC_URL ?? ''
+  const postUrl = `${baseUrl}${ROUTE_PATH.BLOG}/${slug}`
 
   return (
     <>
       <StructureData
         data={createBreadcrumbSchema([
           {
-            name: t("home"),
-            url: `${process.env.NEXT_PUBLIC_URL}`,
+            name: t('home'),
+            url: baseUrl,
           },
           {
-            name: t("blog"),
-            url: `${process.env.NEXT_PUBLIC_URL}/${ROUTE_PATH.BLOG}`,
+            name: t('blog'),
+            url: `${baseUrl}${ROUTE_PATH.BLOG}`,
           },
           {
             name: post.title,
-            url: `${process.env.NEXT_PUBLIC_URL}/${ROUTE_PATH.BLOG}/${slug}`,
+            url: postUrl,
           },
         ])}
       />
       <StructureData
         data={createArticleSchema({
           title: post.title,
-          url: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.BLOG}/${slug}`,
+          url: postUrl,
           image: post.src,
           datePublished: post.createdDate,
           articleBody: post.content,
@@ -72,5 +82,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       />
       <PostDetail post={post} />
     </>
-  );
+  )
 }

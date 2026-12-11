@@ -1,8 +1,18 @@
+import { cache } from 'react'
+
 import { authApiRequest } from '../api/authHttpClient'
 import { API_ROUTES } from '../api/endpoints'
 import { apiRequest } from '../api/httpClient'
-import type { DataType, FileUpload, ListParams, PageResponse, Product, ResponseData } from '../types'
 import { getAvatar } from '../utils/upload'
+
+import type {
+  DataType,
+  FileUpload,
+  ListParams,
+  PageResponse,
+  Product,
+  ResponseData,
+} from '../types'
 
 interface ProductListItem extends Product {
   id: string
@@ -50,23 +60,25 @@ export const fetchProducts = async (
   }
 }
 
-export const fetchProductDetail = async (id: string, revalidate?: number): Promise<Product> => {
-  const res = await apiRequest<ResponseData<Product>>({
-    endpoint: `${API_ROUTES.PRODUCTS}/${id}`,
-    method: 'GET',
-    next: { revalidate: revalidate || 0, tags: [`product-${id}`] },
-  })
+export const fetchProductDetail = cache(
+  async (id: string, revalidate?: number): Promise<Product> => {
+    const res = await apiRequest<ResponseData<Product>>({
+      endpoint: `${API_ROUTES.PRODUCTS}/${id}`,
+      method: 'GET',
+      next: { revalidate: revalidate || 0, tags: [`product-${id}`] },
+    })
 
-  if (!res.success || !res.data) {
-    return {} as Product
-  }
+    if (!res.success || !res.data) {
+      return {} as Product
+    }
 
-  return {
-    ...res.data,
-    src: getAvatar((res.data.images ?? []) as FileUpload[]),
-    images: res.data.images?.map((f: FileUpload) => ({ ...f, url: f.fileContent })),
-  }
-}
+    return {
+      ...res.data,
+      src: getAvatar((res.data.images ?? []) as FileUpload[]),
+      images: res.data.images?.map((f: FileUpload) => ({ ...f, url: f.fileContent })),
+    }
+  },
+)
 
 export const deleteProduct = async (id: string): Promise<ResponseData<unknown>> =>
   authApiRequest<ResponseData<unknown>>({

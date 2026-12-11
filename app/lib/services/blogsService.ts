@@ -1,11 +1,14 @@
+import { cache } from 'react'
+
 import { sfEqual } from 'spring-filter-query-builder'
 
 import { authApiRequest } from '../api/authHttpClient'
 import { API_ROUTES } from '../api/endpoints'
 import { apiRequest } from '../api/httpClient'
 import { ALL_ITEM } from '../constants/routes'
-import type { DataType, FileUpload, ListParams, PageResponse, Post, ResponseData } from '../types'
 import { getAvatar } from '../utils/upload'
+
+import type { DataType, FileUpload, ListParams, PageResponse, Post, ResponseData } from '../types'
 
 interface BlogItem extends Post {
   id: string
@@ -24,6 +27,36 @@ const buildBlogFilter = (params: ListParams): string => {
 
   return filterParts.length > 0 ? filterParts.join(' and ') : ''
 }
+
+const fetchPostDetailCached = cache(
+  async (id: string, revalidate?: number | false, tagsKey?: string): Promise<Post> => {
+    const next: NextFetchRequestConfig | undefined =
+      revalidate !== undefined || tagsKey !== undefined
+        ? {
+            ...(revalidate !== undefined ? { revalidate } : {}),
+            ...(tagsKey ? { tags: tagsKey.split('\0') } : {}),
+          }
+        : undefined
+
+    const res = await apiRequest<ResponseData<Post>>({
+      endpoint: `${API_ROUTES.BLOGS}/${id}`,
+      method: 'GET',
+      next,
+    })
+
+    if (!res.success || !res.data) {
+      return {} as Post
+    }
+
+    return {
+      ...res.data,
+      src: getAvatar(res.data.files || []),
+      files: res.data.files
+        ? res.data.files.map((f: FileUpload) => ({ ...f, url: f.fileContent }))
+        : [],
+    }
+  },
+)
 
 export const fetchBlogs = async (
   params: ListParams,
@@ -67,28 +100,8 @@ export const fetchBlogs = async (
   }
 }
 
-export const fetchPostDetail = async (
-  id: string,
-  next?: NextFetchRequestConfig,
-): Promise<Post> => {
-  const res = await apiRequest<ResponseData<Post>>({
-    endpoint: `${API_ROUTES.BLOGS}/${id}`,
-    method: 'GET',
-    next,
-  })
-
-  if (!res.success || !res.data) {
-    return {} as Post
-  }
-
-  return {
-    ...res.data,
-    src: getAvatar(res.data.files || []),
-    files: res.data.files
-      ? res.data.files.map((f: FileUpload) => ({ ...f, url: f.fileContent }))
-      : [],
-  }
-}
+export const fetchPostDetail = async (id: string, next?: NextFetchRequestConfig): Promise<Post> =>
+  fetchPostDetailCached(id, next?.revalidate, next?.tags?.join('\0'))
 
 export const deletePost = async (id: string): Promise<ResponseData<unknown>> =>
   authApiRequest<ResponseData<unknown>>({

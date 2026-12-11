@@ -17,29 +17,20 @@ export function filterByText(value: string, ...keys: string[]): Filter {
 }
 
 export const mapNameFilters = (filters: Filter[], name: string, obFilter: Filter): Filter[] => {
-  let tempFilters: Filter[] = [...filters]
-  const index = tempFilters.findIndex((f) => f.name === name)
+  const index = filters.findIndex((f) => f.name === name)
+  const hasFilter = Boolean(obFilter && Object.keys(obFilter).length > 0)
 
-  if (index > -1) {
-    if (!obFilter || Object.keys(obFilter).length < 1) {
-      tempFilters.splice(index, 1)
-    } else {
-      tempFilters[index] = {
-        name,
-        ...obFilter,
-      }
-    }
-  } else {
-    tempFilters = [
-      ...tempFilters,
-      {
-        name,
-        ...obFilter,
-      },
-    ]
+  if (index === -1) {
+    return hasFilter ? [...filters, { name, ...obFilter }] : [...filters]
   }
 
-  return tempFilters
+  if (!hasFilter) {
+    return filters.filter((_, i) => i !== index)
+  }
+
+  const nextFilters = [...filters]
+  nextFilters[index] = { name, ...obFilter }
+  return nextFilters
 }
 
 export const combineFilters = ({
@@ -63,10 +54,9 @@ export const combineFilters = ({
     filterParts.push(sfEqual('isHome', isHome).toString())
   }
 
-  if (search) {
+  if (search && searchFields.length > 0) {
     const searchFilterParts = searchFields.map((field) => sfLike(field, search))
-    const searchFilter = sfOr(searchFilterParts).toString()
-    filterParts.push(searchFilter)
+    filterParts.push(sfOr(searchFilterParts).toString())
   }
 
   return filterParts.length > 0 ? filterParts.join(' and ') : ''

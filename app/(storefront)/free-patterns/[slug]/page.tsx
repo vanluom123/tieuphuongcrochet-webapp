@@ -1,28 +1,32 @@
-import type { Metadata, ResolvingMetadata } from 'next'
-import { fetchFreePatternDetail } from '@/app/lib/services/freePatternService'
-import PatternDetail from './PatternDetail'
 import { getTranslations } from 'next-intl/server'
 
-import { ROUTE_PATH } from '@/app/lib/constants'
 import StructureData, {
   createBreadcrumbSchema,
   createCreativeWorkSchema,
 } from '@/app/components/ui/structured-data/StructuredData'
+import { ROUTE_PATH } from '@/app/lib/constants'
+import { fetchFreePatternDetail } from '@/app/lib/services/freePatternService'
 
-// Define metadata props
-type Props = {
+import PatternDetail from './PatternDetail'
+
+import type { Metadata, ResolvingMetadata } from 'next'
+
+const PATTERN_DETAIL_REVALIDATE = 3600
+
+interface PageProps {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-// Generate metadata
 export async function generateMetadata(
-  { params }: Props,
+  { params }: PageProps,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
   const { slug } = await params
-  const pattern = await fetchFreePatternDetail(slug, 3600).then((res) => res)
-  const previousImages = (await parent).openGraph?.images || []
+  const [pattern, parentMetadata] = await Promise.all([
+    fetchFreePatternDetail(slug, PATTERN_DETAIL_REVALIDATE),
+    parent,
+  ])
+  const previousImages = parentMetadata.openGraph?.images || []
 
   return {
     title: pattern.name,
@@ -36,11 +40,15 @@ export async function generateMetadata(
   }
 }
 
-// Generate Pattern Detail Page
-export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+export default async function Page({ params }: PageProps) {
   const { slug } = await params
-  const pattern = await fetchFreePatternDetail(slug)
-  const t = await getTranslations('MenuNav')
+  const [pattern, t] = await Promise.all([
+    fetchFreePatternDetail(slug, PATTERN_DETAIL_REVALIDATE),
+    getTranslations('MenuNav'),
+  ])
+
+  const baseUrl = process.env.NEXT_PUBLIC_URL ?? ''
+  const patternUrl = `${baseUrl}${ROUTE_PATH.FREEPATTERNS}/${slug}`
 
   return (
     <>
@@ -48,15 +56,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         data={createBreadcrumbSchema([
           {
             name: t('home'),
-            url: `${process.env.NEXT_PUBLIC_URL}`,
+            url: baseUrl,
           },
           {
             name: t('freePattern'),
-            url: `${process.env.NEXT_PUBLIC_URL}/${ROUTE_PATH.FREEPATTERNS}`,
+            url: `${baseUrl}${ROUTE_PATH.FREEPATTERNS}`,
           },
           {
             name: pattern.name,
-            url: `${process.env.NEXT_PUBLIC_URL}/${ROUTE_PATH.FREEPATTERNS}/${slug}`,
+            url: patternUrl,
           },
         ])}
       />
@@ -64,7 +72,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         data={createCreativeWorkSchema({
           title: pattern.name,
           description: pattern.description || '',
-          url: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.FREEPATTERNS}/${slug}`,
+          url: patternUrl,
           author: pattern.author || pattern.username,
           image: pattern.images?.map((img) => img.fileContent),
         })}

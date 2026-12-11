@@ -1,8 +1,18 @@
+import { cache } from 'react'
+
 import { authApiRequest } from '../api/authHttpClient'
 import { API_ROUTES } from '../api/endpoints'
 import { apiRequest } from '../api/httpClient'
-import type { DataType, FileUpload, ListParams, PageResponse, Pattern, ResponseData } from '../types'
 import { getAvatar } from '../utils/upload'
+
+import type {
+  DataType,
+  FileUpload,
+  ListParams,
+  PageResponse,
+  Pattern,
+  ResponseData,
+} from '../types'
 
 interface PatternListItem extends Pattern {
   id: string
@@ -51,43 +61,40 @@ export const fetchFreePatterns = async (
   }
 }
 
-export const fetchFreePatternDetail = async (
-  id: string,
-  revalidate?: number,
-): Promise<Pattern> => {
-  try {
-    const res = await apiRequest<ResponseData<Pattern>>({
-      endpoint: `${API_ROUTES.FREE_PATTERNS}/${id}`,
-      method: 'GET',
-      next: {
-        revalidate: revalidate || 0,
-        tags: [`free-pattern-${id}`],
-      },
-    })
+export const fetchFreePatternDetail = cache(
+  async (id: string, revalidate?: number): Promise<Pattern> => {
+    try {
+      const res = await apiRequest<ResponseData<Pattern>>({
+        endpoint: `${API_ROUTES.FREE_PATTERNS}/${id}`,
+        method: 'GET',
+        next: {
+          revalidate: revalidate || 0,
+          tags: [`free-pattern-${id}`],
+        },
+      })
 
-    if (!res.data) {
+      if (!res.data) {
+        return {} as Pattern
+      }
+
+      return {
+        ...res.data,
+        src: getAvatar((res.data.images ?? []) as FileUpload[]) ?? '',
+        files: res.data.files
+          ? res.data.files.map((f: FileUpload) => ({ ...f, url: f.fileContent }))
+          : [],
+        images: res.data.images
+          ? res.data.images.map((f: FileUpload) => ({ ...f, url: f.fileContent }))
+          : [],
+      }
+    } catch (error: unknown) {
+      console.error('Error fetching pattern details:', error)
       return {} as Pattern
     }
+  },
+)
 
-    return {
-      ...res.data,
-      src: getAvatar((res.data.images ?? []) as FileUpload[]) ?? '',
-      files: res.data.files
-        ? res.data.files.map((f: FileUpload) => ({ ...f, url: f.fileContent }))
-        : [],
-      images: res.data.images
-        ? res.data.images.map((f: FileUpload) => ({ ...f, url: f.fileContent }))
-        : [],
-    }
-  } catch (error: unknown) {
-    console.error('Error fetching pattern details:', error)
-    return {} as Pattern
-  }
-}
-
-export const createUpdateFreePattern = async (
-  data: Pattern,
-): Promise<ResponseData<unknown>> => {
+export const createUpdateFreePattern = async (data: Pattern): Promise<ResponseData<unknown>> => {
   try {
     return await authApiRequest<ResponseData<unknown>>({
       endpoint: API_ROUTES.FREE_PATTERNS,

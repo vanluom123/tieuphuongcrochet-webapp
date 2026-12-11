@@ -1,13 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 
 import { PlusOutlined } from '@ant-design/icons'
 import { FloatButton } from 'antd'
 import { useSession } from 'next-auth/react'
 
-import FreePatternFormModal from '@/app/components/features/profile/FreePatternFormModal'
 import HeaderPart from '@/app/components/layout/section-heading'
 import ViewTable from '@/app/components/ui/catalog-grid/CatalogGrid'
 import { getValidAccessToken } from '@/app/lib/api/authHttpClient'
@@ -19,12 +19,19 @@ import { combineFilters } from '@/app/lib/utils/filter'
 import type { Category, DataTableState, DataType } from '@/app/lib/types'
 import type { SegmentedValue } from 'antd/es/segmented'
 
+const FreePatternFormModal = dynamic(
+  () => import('@/app/components/features/profile/FreePatternFormModal'),
+  { ssr: false },
+)
+
 interface FreePatternProps {
   categories: Category[]
   initialData: DataTableState
 }
 
 const SEARCH_FIELDS = ['name', 'description', 'author']
+const PLUS_ICON = <PlusOutlined />
+const FETCH_NO_CACHE: NextFetchRequestConfig = { revalidate: 0 }
 
 const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
   const router = useRouter()
@@ -38,69 +45,72 @@ const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
     status: '',
     search: '',
   })
-  const memoizedParams = useMemo(() => params, [params])
 
   const { data: session, status: sessionStatus } = useSession()
+  const currentUserId = session?.user?.id
   const hasHydratedRef = useRef(false)
   const lastUserIdRef = useRef<string | undefined>(undefined)
-  const lastParamsRef = useRef(memoizedParams)
+  const lastParamsRef = useRef(params)
 
-  const loadPatterns = useCallback(async (fetchParams: typeof params) => {
-    try {
-      const response = await fetchFreePatterns(fetchParams, { revalidate: 0 })
-      return response
-    } catch (error: unknown) {
-      console.error('Error loading patterns:', error)
-      throw error
-    }
+  const handlePageChange = useCallback((current: number, pageSize: number) => {
+    startTransition(() => {
+      setParams((prev) => ({
+        ...prev,
+        pageNo: current - 1,
+        pageSize,
+      }))
+    })
   }, [])
 
-  const onPageChange = useCallback((current: number, pageSize: number) => {
-    setParams((prev) => ({
-      ...prev,
-      pageNo: current - 1,
-      pageSize,
-    }))
-  }, [])
-
-  const onSearchFreePatterns = useCallback((value: string) => {
+  const handleSearchFreePatterns = useCallback((value: string) => {
     const nextFilters = { ...filtersRef.current, search: value }
     filtersRef.current = nextFilters
-    setParams((prevParams) => ({
-      ...prevParams,
-      filter: combineFilters({
-        ...nextFilters,
-        searchFields: SEARCH_FIELDS,
-      }),
-    }))
+    startTransition(() => {
+      setParams((prevParams) => ({
+        ...prevParams,
+        filter: combineFilters({
+          ...nextFilters,
+          searchFields: SEARCH_FIELDS,
+        }),
+      }))
+    })
   }, [])
 
-  const onTabChange = useCallback((key: string | number) => {
-    setParams((prev) => ({
-      ...prev,
-      categoryId: key === ALL_ITEM.key ? '' : (key as string),
-    }))
+  const handleTabChange = useCallback((key: string | number) => {
+    startTransition(() => {
+      setParams((prev) => ({
+        ...prev,
+        categoryId: key === ALL_ITEM.key ? '' : (key as string),
+      }))
+    })
   }, [])
 
-  const onStatusFilter = useCallback((value: SegmentedValue) => {
+  const handleStatusFilter = useCallback((value: SegmentedValue) => {
     const status = value === TRANSLATION_STATUS.ALL ? '' : (value as string)
     const nextFilters = { ...filtersRef.current, status }
     filtersRef.current = nextFilters
-    setParams((prevParams) => ({
-      ...prevParams,
-      filter: combineFilters({
-        ...nextFilters,
-        searchFields: SEARCH_FIELDS,
-      }),
-    }))
+    startTransition(() => {
+      setParams((prevParams) => ({
+        ...prevParams,
+        filter: combineFilters({
+          ...nextFilters,
+          searchFields: SEARCH_FIELDS,
+        }),
+      }))
+    })
   }, [])
 
-  const onRefreshData = useCallback(async () => {
+  const handleReadDetail = useCallback(
+    (id: string | number) => {
+      router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)
+    },
+    [router],
+  )
+
+  const handleRefreshData = useCallback(async () => {
     setState((prev) => ({ ...prev, loading: true }))
     try {
-      const response = await loadPatterns(memoizedParams)
-      if (!response) throw new Error('No response from server')
-
+      const response = await fetchFreePatterns(lastParamsRef.current, FETCH_NO_CACHE)
       setState({
         loading: false,
         data: response.data || [],
@@ -110,33 +120,31 @@ const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
       console.error('Error fetching free patterns:', error)
       setState({ loading: false, data: [], totalRecord: 0 })
     }
-  }, [memoizedParams, loadPatterns])
+  }, [])
 
   useEffect(() => {
     if (sessionStatus === 'loading') {
       return
     }
 
-    const currentUserId = session?.user?.id
     if (!hasHydratedRef.current) {
       hasHydratedRef.current = true
       lastUserIdRef.current = currentUserId
-      lastParamsRef.current = memoizedParams
+      lastParamsRef.current = params
       return
     }
 
-    if (lastUserIdRef.current === currentUserId && lastParamsRef.current === memoizedParams) {
+    if (lastUserIdRef.current === currentUserId && lastParamsRef.current === params) {
       return
     }
     lastUserIdRef.current = currentUserId
-    lastParamsRef.current = memoizedParams
+    lastParamsRef.current = params
 
     let cancelled = false
     const loadData = async () => {
       setState((prev) => ({ ...prev, loading: true }))
       try {
-        const response = await loadPatterns(memoizedParams)
-        if (!response) throw new Error('No response from server')
+        const response = await fetchFreePatterns(params, FETCH_NO_CACHE)
         if (!cancelled) {
           setState({
             loading: false,
@@ -156,11 +164,12 @@ const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
     return () => {
       cancelled = true
     }
-  }, [memoizedParams, session?.user?.id, sessionStatus, loadPatterns])
+  }, [params, currentUserId, sessionStatus])
 
-  const onAddPattern = useCallback(async () => {
-    await getValidAccessToken()
-    setModalData({ open: true, id: '' })
+  const handleAddPattern = useCallback(() => {
+    void getValidAccessToken().then(() => {
+      setModalData({ open: true, id: '' })
+    })
   }, [])
 
   return (
@@ -168,7 +177,7 @@ const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
       <HeaderPart titleId="FreePattern.title" descriptionId="FreePattern.description" />
       <ViewTable
         mode="Pattern"
-        onReadDetail={(id) => router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)}
+        onReadDetail={handleReadDetail}
         dataSource={state.data}
         total={state.totalRecord}
         loading={state.loading}
@@ -176,23 +185,25 @@ const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
         itemsTabs={categories as DataType[]}
         pageIndex={params.pageNo}
         pageSize={params.pageSize}
-        onPageChange={onPageChange}
-        onSearch={onSearchFreePatterns}
-        onTabChange={onTabChange}
-        onStatusFilter={onStatusFilter}
+        onPageChange={handlePageChange}
+        onSearch={handleSearchFreePatterns}
+        onTabChange={handleTabChange}
+        onStatusFilter={handleStatusFilter}
         isShowStatusFilter
       />
       <FloatButton
         type="primary"
         className="float-btn-right-bottom"
-        icon={<PlusOutlined />}
-        onClick={() => void onAddPattern()}
+        icon={PLUS_ICON}
+        onClick={handleAddPattern}
       />
-      <FreePatternFormModal
-        modalData={modalData}
-        setModalData={setModalData}
-        onRefreshData={onRefreshData}
-      />
+      {modalData.open ? (
+        <FreePatternFormModal
+          modalData={modalData}
+          setModalData={setModalData}
+          onRefreshData={handleRefreshData}
+        />
+      ) : null}
     </div>
   )
 }

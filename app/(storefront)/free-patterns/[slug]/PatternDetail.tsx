@@ -1,5 +1,6 @@
 'use client'
 
+import { useCallback } from 'react'
 import dynamic from 'next/dynamic'
 
 import { Divider, Flex } from 'antd'
@@ -7,7 +8,6 @@ import { useTranslations } from 'next-intl'
 
 import { ReportView } from '@/app/components/features/analytics/ReportView'
 import IntroductionCard from '@/app/components/features/catalog/DetailIntroCard'
-import CollectionPopup from '@/app/components/features/collections/SaveToCollectionModal'
 import CommentSection from '@/app/components/features/comments/CommentSection'
 import ViewDetailWrapper from '@/app/components/ui/detail-shell'
 
@@ -17,6 +17,10 @@ import { usePatternDetailActions } from './usePatternDetailActions'
 import type { Pattern } from '@/app/lib/types'
 
 const ViewImagesList = dynamic(() => import('@/app/components/ui/image-gallery'), { ssr: false })
+const CollectionPopup = dynamic(
+  () => import('@/app/components/features/collections/SaveToCollectionModal'),
+  { ssr: false },
+)
 
 const PatternDetail = ({ pattern }: { pattern: Pattern }) => {
   const t = useTranslations('FreePattern')
@@ -38,15 +42,26 @@ const PatternDetail = ({ pattern }: { pattern: Pattern }) => {
 
   const patternId = pattern?.id?.toString() || ''
 
+  const onToggleLike = useCallback(() => {
+    void handleToggleLike()
+  }, [handleToggleLike])
+
+  const onToggleBookmark = useCallback(
+    (id: string) => {
+      void handleToggleBookmark(id)
+    },
+    [handleToggleBookmark],
+  )
+
   return (
     <ViewDetailWrapper isShowAlert alertMessage={t('note')} alertType="warning">
-      {pattern?.id && (
+      {pattern?.id ? (
         <ReportView
           id={pattern.id.toString()}
           type="FREE_PATTERN"
           onViewCounted={handleViewCounted}
         />
-      )}
+      ) : null}
 
       <div className="pattern-header">
         <Flex vertical gap="small">
@@ -78,19 +93,21 @@ const PatternDetail = ({ pattern }: { pattern: Pattern }) => {
         likeLoading={likeLoading}
         isInCollection={isInCollection}
         isBookmarkLoading={isLoading}
-        onToggleLike={() => void handleToggleLike()}
-        onToggleBookmark={(id) => void handleToggleBookmark(id)}
+        onToggleLike={onToggleLike}
+        onToggleBookmark={onToggleBookmark}
       />
 
       <CommentSection id={patternId} type="free-pattern" />
 
-      <CollectionPopup
-        isOpen={showCollectionPopup}
-        onClose={closeCollectionPopup}
-        patternId={patternId}
-        patternName={pattern?.name}
-        onSuccess={handleSaveSuccess}
-      />
+      {showCollectionPopup ? (
+        <CollectionPopup
+          isOpen={showCollectionPopup}
+          onClose={closeCollectionPopup}
+          patternId={patternId}
+          patternName={pattern?.name}
+          onSuccess={handleSaveSuccess}
+        />
+      ) : null}
     </ViewDetailWrapper>
   )
 }

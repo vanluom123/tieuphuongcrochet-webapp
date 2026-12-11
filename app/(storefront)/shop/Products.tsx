@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { sfLike, sfOr } from 'spring-filter-query-builder'
@@ -25,13 +25,15 @@ const Products = ({ initialData, categories }: ProductsProps) => {
 
   const router = useRouter()
 
-  const onPageChange = (current: number, pageSize: number) => {
-    setParams({
-      ...params,
-      pageNo: current - 1,
-      pageSize,
+  const handlePageChange = useCallback((current: number, pageSize: number) => {
+    startTransition(() => {
+      setParams((prev) => ({
+        ...prev,
+        pageNo: current - 1,
+        pageSize,
+      }))
     })
-  }
+  }, [])
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -58,33 +60,38 @@ const Products = ({ initialData, categories }: ProductsProps) => {
     }
   }, [params])
 
-  const onSearchProducts = (value: string) => {
-    setParams((prevParams) => {
-      const newFilter = sfOr([sfLike('name', value), sfLike('description', value)]).toString()
-      return {
+  const handleSearchProducts = useCallback((value: string) => {
+    const newFilter = sfOr([sfLike('name', value), sfLike('description', value)]).toString()
+    startTransition(() => {
+      setParams((prevParams) => ({
         ...prevParams,
         filter: newFilter,
-      }
+      }))
     })
-  }
+  }, [])
 
-  const onViewProduct = (id: string | number) => {
-    router.push(`${ROUTE_PATH.SHOP}/${id}`)
-  }
+  const handleViewProduct = useCallback(
+    (id: string | number) => {
+      router.push(`${ROUTE_PATH.SHOP}/${id}`)
+    },
+    [router],
+  )
 
-  const onTabChange = (key: string | number) => {
-    setParams((prevParams) => ({
-      ...prevParams,
-      categoryId: key === ALL_ITEM.key ? '' : (key as string),
-    }))
-  }
+  const handleTabChange = useCallback((key: string | number) => {
+    startTransition(() => {
+      setParams((prevParams) => ({
+        ...prevParams,
+        categoryId: key === ALL_ITEM.key ? '' : (key as string),
+      }))
+    })
+  }, [])
 
   return (
     <div className="shop-page scroll-animate">
       <HeaderPart titleId="Shop.title" descriptionId="Shop.description" />
       <ViewTable
         mode="Product"
-        onReadDetail={(id) => onViewProduct(id)}
+        onReadDetail={handleViewProduct}
         dataSource={state.data}
         total={state.totalRecord}
         loading={state.loading}
@@ -92,9 +99,9 @@ const Products = ({ initialData, categories }: ProductsProps) => {
         itemsTabs={categories as DataType[]}
         pageIndex={params.pageNo}
         pageSize={params.pageSize}
-        onPageChange={onPageChange}
-        onSearch={onSearchProducts}
-        onTabChange={onTabChange}
+        onPageChange={handlePageChange}
+        onSearch={handleSearchProducts}
+        onTabChange={handleTabChange}
       />
     </div>
   )

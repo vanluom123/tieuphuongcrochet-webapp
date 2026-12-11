@@ -1,30 +1,44 @@
+import { cache } from 'react'
+
 import { authApiRequest } from '../api/authHttpClient'
 import { API_ROUTES } from '../api/endpoints'
 import { apiRequest } from '../api/httpClient'
+
 import type { BlogCategory, DataType, ResponseData } from '../types'
 
 export type { BlogCategory }
 
-export const fetchBlogCategories = async (
-  next?: NextFetchRequestConfig,
-): Promise<BlogCategory[]> => {
-  try {
-    const res = await apiRequest<ResponseData<BlogCategory[]>>({
-      endpoint: API_ROUTES.BLOG_CATEGORIES,
-      method: 'GET',
-      next,
-    })
+const fetchBlogCategoriesCached = cache(
+  async (revalidate?: number | false, tagsKey?: string): Promise<BlogCategory[]> => {
+    const next: NextFetchRequestConfig | undefined =
+      revalidate !== undefined || tagsKey !== undefined
+        ? {
+            ...(revalidate !== undefined ? { revalidate } : {}),
+            ...(tagsKey ? { tags: tagsKey.split('\0') } : {}),
+          }
+        : undefined
 
-    if (!res.success) {
+    try {
+      const res = await apiRequest<ResponseData<BlogCategory[]>>({
+        endpoint: API_ROUTES.BLOG_CATEGORIES,
+        method: 'GET',
+        next,
+      })
+
+      if (!res.success) {
+        return []
+      }
+
+      return res.data || []
+    } catch (error: unknown) {
+      console.error('Error fetching blog categories:', error)
       return []
     }
+  },
+)
 
-    return res.data || []
-  } catch (error: unknown) {
-    console.error('Error fetching blog categories:', error)
-    return []
-  }
-}
+export const fetchBlogCategories = async (next?: NextFetchRequestConfig): Promise<BlogCategory[]> =>
+  fetchBlogCategoriesCached(next?.revalidate, next?.tags?.join('\0'))
 
 export const createBlogCategory = async (data: {
   name: string

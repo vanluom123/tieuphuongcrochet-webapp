@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { CheckOutlined, DeleteOutlined } from '@ant-design/icons'
@@ -19,7 +19,10 @@ import styles from './Notification.module.scss'
 
 const { Title } = Typography
 
-const NotificationsPage: React.FC = () => {
+const CHECK_ICON = <CheckOutlined />
+const DELETE_ICON = <DeleteOutlined />
+
+const NotificationsPage = () => {
   const { data: session, status } = useSession()
   const { openAuth } = useAuthModal()
   const { message } = App.useApp()
@@ -69,19 +72,22 @@ const NotificationsPage: React.FC = () => {
     }
   }, [queryKey, page, pageSize, message, t])
 
-  const markAsRead = async (notificationId: string) => {
-    try {
-      await notificationService.markAsRead(notificationId)
-      setNotifications((prevNotifications) =>
-        prevNotifications.map((n) => (n.id === notificationId ? { ...n, read: true } : n)),
-      )
-    } catch (error: unknown) {
-      console.error('Error marking notification as read:', error)
-      message.error(t('error.mark_as_read'))
-    }
-  }
+  const handleMarkAsRead = useCallback(
+    async (notificationId: string) => {
+      try {
+        await notificationService.markAsRead(notificationId)
+        setNotifications((prevNotifications) =>
+          prevNotifications.map((n) => (n.id === notificationId ? { ...n, read: true } : n)),
+        )
+      } catch (error: unknown) {
+        console.error('Error marking notification as read:', error)
+        message.error(t('error.mark_as_read'))
+      }
+    },
+    [message, t],
+  )
 
-  const markAllAsRead = async () => {
+  const handleMarkAllAsRead = useCallback(async () => {
     try {
       await notificationService.markAllAsRead()
       setNotifications((prevNotifications) => prevNotifications.map((n) => ({ ...n, read: true })))
@@ -90,22 +96,26 @@ const NotificationsPage: React.FC = () => {
       console.error('Error marking all as read:', error)
       message.error(t('error.mark_all_as_read'))
     }
-  }
+  }, [message, t])
 
-  const deleteNotification = async (notificationId: string) => {
-    try {
-      await notificationService.deleteNotification(notificationId)
-      setNotifications((prevNotifications) =>
-        prevNotifications.filter((n) => n.id !== notificationId),
-      )
-      message.success(t('success.delete'))
-    } catch (error: unknown) {
-      console.error('Error deleting notification:', error)
-      message.error(t('error.delete'))
-    }
-  }
+  const handleDeleteNotification = useCallback(
+    async (notificationId: string) => {
+      try {
+        await notificationService.deleteNotification(notificationId)
+        setNotifications((prevNotifications) =>
+          prevNotifications.filter((n) => n.id !== notificationId),
+        )
+        setTotal((prev) => Math.max(0, prev - 1))
+        message.success(t('success.delete'))
+      } catch (error: unknown) {
+        console.error('Error deleting notification:', error)
+        message.error(t('error.delete'))
+      }
+    },
+    [message, t],
+  )
 
-  const deleteAllNotifications = async () => {
+  const handleDeleteAllNotifications = useCallback(async () => {
     try {
       await notificationService.deleteAllNotifications()
       setNotifications([])
@@ -115,42 +125,62 @@ const NotificationsPage: React.FC = () => {
       console.error('Error deleting all notifications:', error)
       message.error(t('error.delete_all'))
     }
-  }
+  }, [message, t])
 
-  const handleNotificationClick = (notification: Notification) => {
-    if (!notification.read) {
-      void markAsRead(notification.id)
-    }
+  const handleNotificationClick = useCallback(
+    (notification: Notification) => {
+      if (!notification.read) {
+        void handleMarkAsRead(notification.id)
+      }
 
-    if (notification.link) {
-      router.push(notification.link)
-    }
-  }
+      if (notification.link) {
+        router.push(notification.link)
+      }
+    },
+    [handleMarkAsRead, router],
+  )
 
-  const handlePaginationChange = (nextPage: number, nextPageSize: number) => {
-    setPage(nextPage)
-    setPageSize(nextPageSize)
-  }
+  const handlePaginationChange = useCallback((nextPage: number, nextPageSize: number) => {
+    startTransition(() => {
+      setPage(nextPage)
+      setPageSize(nextPageSize)
+    })
+  }, [])
+
+  const listLocale = useMemo(
+    () => ({ emptyText: <Empty description={t('no_notifications')} /> }),
+    [t],
+  )
+
+  const renderItem = useCallback(
+    (notification: Notification) => (
+      <NotificationCard
+        notification={notification}
+        onDelete={handleDeleteNotification}
+        onMarkAsRead={handleMarkAsRead}
+        onNotificationClick={handleNotificationClick}
+      />
+    ),
+    [handleDeleteNotification, handleMarkAsRead, handleNotificationClick],
+  )
+
+  const isMarkAllDisabled = notifications.length === 0 || notifications.every((n) => n.read)
 
   return (
     <div className={styles.notificationsPage}>
       <div className={styles.notificationsHeader}>
         <Title level={2}>{t('title_page')}</Title>
         <div className={styles.actions}>
-          <Button
-            icon={<CheckOutlined />}
-            onClick={markAllAsRead}
-            disabled={notifications.length === 0 || notifications.every((n) => n.read)}
-          >
+          <Button icon={CHECK_ICON} onClick={handleMarkAllAsRead} disabled={isMarkAllDisabled}>
             {t('mark_all_as_read')}
           </Button>
           <Popconfirm
             title={t('delete_all_confirm_title')}
-            onConfirm={deleteAllNotifications}
+            onConfirm={handleDeleteAllNotifications}
             okText={t('yes')}
             cancelText={t('no')}
           >
-            <Button danger icon={<DeleteOutlined />} disabled={notifications.length === 0}>
+            <Button danger icon={DELETE_ICON} disabled={notifications.length === 0}>
               {t('delete_all')}
             </Button>
           </Popconfirm>
@@ -160,18 +190,11 @@ const NotificationsPage: React.FC = () => {
       <List
         loading={loading}
         dataSource={notifications}
-        locale={{ emptyText: <Empty description={t('no_notifications')} /> }}
-        renderItem={(notification) => (
-          <NotificationCard
-            notification={notification}
-            onDelete={deleteNotification}
-            onMarkAsRead={markAsRead}
-            onNotificationClick={handleNotificationClick}
-          />
-        )}
+        locale={listLocale}
+        renderItem={renderItem}
       />
 
-      {total > 0 && (
+      {total > 0 ? (
         <div className={styles.paginationWrapper}>
           <Pagination
             current={page}
@@ -182,7 +205,7 @@ const NotificationsPage: React.FC = () => {
             showQuickJumper
           />
         </div>
-      )}
+      ) : null}
     </div>
   )
 }
