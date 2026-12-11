@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Button, Form, Input, Modal, Popconfirm, Spin, Switch, Tag } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { useTranslations } from 'next-intl'
@@ -12,7 +13,6 @@ import {
   updateVideoPopup,
 } from '@/app/lib/services/videoPopupService'
 
-import ClipEditorRow from './ClipEditorRow'
 import {
   createEmptyClip,
   removeVideoPopupById,
@@ -25,6 +25,12 @@ import type { VideoPopup } from '@/app/lib/types'
 import type { PopupFormValues } from './videoPopupEditor.helpers'
 
 import styles from './VideoPopupListSettings.module.scss'
+
+const ClipEditorRow = dynamic(() => import('./ClipEditorRow'), { ssr: false })
+
+const PLUS_ICON = <PlusOutlined />
+const EDIT_ICON = <EditOutlined />
+const DELETE_ICON = <DeleteOutlined />
 
 export default function VideoPopupListSettings() {
   const t = useTranslations('VideoPopupList')
@@ -53,7 +59,7 @@ export default function VideoPopupListSettings() {
         if (!cancelled) setLoading(false)
       }
     }
-    load()
+    void load()
     return () => {
       cancelled = true
     }
@@ -64,81 +70,114 @@ export default function VideoPopupListSettings() {
     form.setFieldsValue(toPopupFormValues(editingItem))
   }, [modalOpen, editingItem, form])
 
-  const openCreate = () => {
+  const openCreate = useCallback(() => {
     setEditingItem(null)
     setModalOpen(true)
-  }
+  }, [])
 
-  const openEdit = (item: VideoPopup) => {
+  const openEdit = useCallback((item: VideoPopup) => {
     setEditingItem(item)
     setModalOpen(true)
-  }
+  }, [])
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setModalOpen(false)
     setEditingItem(null)
-  }
+  }, [])
 
-  const handleToggleActive = async (item: VideoPopup, active: boolean) => {
-    if (!item.id) return
-    setTogglingId(item.id)
-    try {
-      const updated = await updateVideoPopup(item.id, {
-        title: item.title,
-        active,
-        clips: item.clips,
-      })
-      setLists((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
-      notification.success({ message: t('update_success') })
-    } catch (error: unknown) {
-      notification.error({
-        message: t('save_error'),
-        description: error instanceof Error ? error.message : undefined,
-      })
-    } finally {
-      setTogglingId(null)
-    }
-  }
+  const handleToggleActive = useCallback(
+    async (item: VideoPopup, active: boolean) => {
+      if (!item.id) return
+      setTogglingId(item.id)
+      try {
+        const updated = await updateVideoPopup(item.id, {
+          title: item.title,
+          active,
+          clips: item.clips,
+        })
+        setLists((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
+        notification.success({ message: t('update_success') })
+      } catch (error: unknown) {
+        notification.error({
+          message: t('save_error'),
+          description: error instanceof Error ? error.message : undefined,
+        })
+      } finally {
+        setTogglingId(null)
+      }
+    },
+    [t],
+  )
 
-  const handleDelete = async (id: string) => {
-    try {
-      await deleteVideoPopup(id)
-      setLists((current) => removeVideoPopupById(current, id))
-      notification.success({ message: t('delete_success') })
-    } catch (error: unknown) {
-      notification.error({
-        message: t('delete_error'),
-        description: error instanceof Error ? error.message : undefined,
-      })
-    }
-  }
+  const handleDelete = useCallback(
+    async (id: string) => {
+      try {
+        await deleteVideoPopup(id)
+        setLists((current) => removeVideoPopupById(current, id))
+        notification.success({ message: t('delete_success') })
+      } catch (error: unknown) {
+        notification.error({
+          message: t('delete_error'),
+          description: error instanceof Error ? error.message : undefined,
+        })
+      }
+    },
+    [t],
+  )
 
-  const handleFinish = async (values: PopupFormValues) => {
-    setSaving(true)
-    try {
-      const { saved, isUpdate } = await saveVideoPopup(
-        values,
-        t('video_upload_failed'),
-        editingItem?.id,
-      )
-      setLists((current) => upsertVideoPopup(current, saved, isUpdate))
-      notification.success({ message: t(isUpdate ? 'update_success' : 'create_success') })
-      closeModal()
-    } catch (error: unknown) {
-      notification.error({
-        message: t('save_error'),
-        description: error instanceof Error ? error.message : undefined,
-      })
-    } finally {
-      setSaving(false)
-    }
-  }
+  const editingId = editingItem?.id
+
+  const handleFinish = useCallback(
+    async (values: PopupFormValues) => {
+      setSaving(true)
+      try {
+        const { saved, isUpdate } = await saveVideoPopup(
+          values,
+          t('video_upload_failed'),
+          editingId,
+        )
+        setLists((current) => upsertVideoPopup(current, saved, isUpdate))
+        notification.success({ message: t(isUpdate ? 'update_success' : 'create_success') })
+        closeModal()
+      } catch (error: unknown) {
+        notification.error({
+          message: t('save_error'),
+          description: error instanceof Error ? error.message : undefined,
+        })
+      } finally {
+        setSaving(false)
+      }
+    },
+    [closeModal, editingId, t],
+  )
+
+  const handleModalOk = useCallback(() => {
+    form.submit()
+  }, [form])
+
+  const titleRules = useMemo(
+    () => [{ required: true, whitespace: true, message: t('title_required') }],
+    [t],
+  )
+
+  const clipsRules = useMemo(
+    () => [
+      {
+        validator: async (_rule: unknown, value: unknown) => {
+          if (!Array.isArray(value) || value.length === 0) {
+            return Promise.reject(new Error(t('clips_required')))
+          }
+        },
+      },
+    ],
+    [t],
+  )
 
   return (
     <Spin spinning={loading}>
       <div className={styles.settings}>
         <div className={styles.toolbar}>
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+          <Button type="primary" icon={PLUS_ICON} onClick={openCreate}>
             {t('add')}
           </Button>
         </div>
@@ -166,7 +205,7 @@ export default function VideoPopupListSettings() {
                     onChange={(checked) => handleToggleActive(item, checked)}
                   />
                   <Button
-                    icon={<EditOutlined />}
+                    icon={EDIT_ICON}
                     aria-label={t('edit')}
                     title={t('edit')}
                     onClick={() => openEdit(item)}
@@ -175,11 +214,13 @@ export default function VideoPopupListSettings() {
                     title={t('delete_list_confirm')}
                     okText={t('confirm_yes')}
                     cancelText={t('confirm_no')}
-                    onConfirm={() => item.id && handleDelete(item.id)}
+                    onConfirm={() => {
+                      if (item.id) void handleDelete(item.id)
+                    }}
                   >
                     <Button
                       danger
-                      icon={<DeleteOutlined />}
+                      icon={DELETE_ICON}
                       aria-label={t('remove_list')}
                       title={t('remove_list')}
                     />
@@ -195,7 +236,7 @@ export default function VideoPopupListSettings() {
         open={modalOpen}
         title={editingItem ? t('edit') : t('add')}
         onCancel={closeModal}
-        onOk={() => form.submit()}
+        onOk={handleModalOk}
         okText={t('save')}
         cancelText={t('cancel')}
         confirmLoading={saving}
@@ -204,11 +245,7 @@ export default function VideoPopupListSettings() {
         width={720}
       >
         <Form form={form} layout="vertical" className={styles.modalForm} onFinish={handleFinish}>
-          <Form.Item
-            name="title"
-            label={t('name')}
-            rules={[{ required: true, whitespace: true, message: t('title_required') }]}
-          >
+          <Form.Item name="title" label={t('name')} rules={titleRules}>
             <Input />
           </Form.Item>
 
@@ -218,18 +255,7 @@ export default function VideoPopupListSettings() {
 
           <Form.Item label={t('clips')} required>
             <p className={styles.hint}>{t('order_hint')}</p>
-            <Form.List
-              name="clips"
-              rules={[
-                {
-                  validator: async (_, value) => {
-                    if (!value || value.length === 0) {
-                      return Promise.reject(new Error(t('clips_required')))
-                    }
-                  },
-                },
-              ]}
-            >
+            <Form.List name="clips" rules={clipsRules}>
               {(fields, { add, remove, move }, { errors }) => (
                 <>
                   {fields.map((field, index) => (
@@ -243,7 +269,7 @@ export default function VideoPopupListSettings() {
                       onRemove={remove}
                     />
                   ))}
-                  <Button icon={<PlusOutlined />} onClick={() => add(createEmptyClip())}>
+                  <Button icon={PLUS_ICON} onClick={() => add(createEmptyClip())}>
                     {t('add_clip')}
                   </Button>
                   <Form.ErrorList errors={errors} />

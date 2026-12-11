@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { Button, Col, Flex, Form, Input, Row, Spin, Switch, TreeSelect } from 'antd'
 import { useTranslations } from 'next-intl'
@@ -18,9 +18,20 @@ import { uploadMultipleImagesToServer } from '@/app/lib/utils'
 import { useEntityFormSubmit } from '../_hooks/useEntityFormSubmit'
 
 import type { DataNode } from 'rc-tree-select/lib/interface'
-import type { Category, FileUpload, Pattern } from '@/app/lib/types'
+import type { Category, FileUpload, Pattern, TranslationStatus } from '@/app/lib/types'
 
 const CustomEditor = dynamic(() => import('@/app/components/ui/rich-text-editor'), { ssr: false })
+
+const { TextArea } = Input
+const { Item } = Form
+
+const EMPTY_FILES: FileUpload[] = []
+const EMPTY_PATTERN: Pattern = { name: '', src: '', images: [], files: [] }
+const STATUS_OPTIONS: TranslationStatus[] = [
+  { label: 'NONE', value: 'NONE' },
+  { label: 'PENDING', value: 'PENDING' },
+  { label: 'SUCCESS', value: 'SUCCESS' },
+]
 
 interface FreePatternFormProps {
   params?: {
@@ -36,37 +47,36 @@ interface FreePatternFormState {
   editorContent: string
 }
 
-const emptyPattern: Pattern = { name: '', src: '', images: [], files: [] }
-
 const FreePatternForm = ({ params }: FreePatternFormProps) => {
   const [form] = Form.useForm<FreePatternFormValues>()
-  const { TextArea } = Input
-  const { Item } = Form
   const t = useTranslations('FreePattern')
   const entityId = params?.id
 
   const [categories, setCategories] = useState<Category[]>([])
-  const [state, setState] = useState<FreePatternFormState>({
+  const [state, setState] = useState<FreePatternFormState>(() => ({
     loading: Boolean(entityId),
-    pattern: {} as Pattern,
+    pattern: EMPTY_PATTERN,
     editorContent: '',
-  })
+  }))
 
   useEffect(() => {
     let cancelled = false
-    fetchCategories().then((data) => {
-      if (!cancelled) setCategories(data as Category[])
-    })
-    return () => {
-      cancelled = true
+
+    if (!entityId) {
+      fetchCategories()
+        .then((data) => {
+          if (!cancelled) setCategories(data as Category[])
+        })
+        .catch((error: unknown) => {
+          console.error('Error fetching categories:', error)
+        })
+      return () => {
+        cancelled = true
+      }
     }
-  }, [])
 
-  useEffect(() => {
-    if (!entityId) return
-    let cancelled = false
-    fetchFreePatternDetail(entityId)
-      .then((pattern) => {
+    Promise.all([fetchCategories(), fetchFreePatternDetail(entityId)])
+      .then(([categoriesData, pattern]) => {
         if (cancelled) return
         const { category, ...restPattern } = pattern
         const newPattern: FreePatternFormValues = {
@@ -75,23 +85,38 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
           status: pattern.status || TRANSLATION_STATUS.NONE,
         }
         form.setFieldsValue(newPattern)
-        setState((prev) => ({
-          ...prev,
+        setCategories(categoriesData as Category[])
+        setState({
+          loading: false,
           pattern,
           editorContent: pattern.content || '',
-        }))
+        })
       })
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Error loading free pattern form data:', error)
         if (!cancelled) setState((prev) => ({ ...prev, loading: false }))
       })
+
     return () => {
       cancelled = true
     }
   }, [entityId, form])
 
+  const categoryNameByKey = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const ct of categories) {
+      if (ct.key !== undefined) {
+        map.set(String(ct.key), ct.name)
+      }
+    }
+    return map
+  }, [categories])
+
   const preparePayload = useCallback(
     async (values: FreePatternFormValues, id?: string): Promise<Pattern> => {
-      const categoryName = categories.find((ct) => ct.key === values.category_id)?.name
+      const categoryName = values.category_id
+        ? categoryNameByKey.get(String(values.category_id))
+        : undefined
       const [uploadedImages, uploadedFiles] = await Promise.all([
         uploadMultipleImagesToServer(values.images ?? [], 'free-pattern', categoryName),
         uploadMultipleImagesToServer(values.files ?? [], 'free-pattern', categoryName),
@@ -103,13 +128,13 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
         files: uploadedFiles,
       }
     },
-    [categories],
+    [categoryNameByKey],
   )
 
   const handleSuccessReset = useCallback(() => {
     setState({
       loading: false,
-      pattern: emptyPattern,
+      pattern: EMPTY_PATTERN,
       editorContent: '',
     })
   }, [])
@@ -122,11 +147,34 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
     entityId,
     entityLabel: 'free pattern',
     redirectPath: ROUTE_PATH.DASHBOARD_FREE_PATTERNS,
-    fallbackErrorMessage: 'An unexpected error occurred)',
+    fallbackErrorMessage: 'An unexpected error occurred',
     preparePayload,
     submitEntity: createUpdateFreePattern,
     onSuccessReset: handleSuccessReset,
   })
+
+  const handleImagesChange = useCallback(
+    (files: FileUpload[]) => {
+      form.setFieldsValue({ images: files })
+    },
+    [form],
+  )
+
+  const handleFilesChange = useCallback(
+    (files: FileUpload[]) => {
+      form.setFieldsValue({ files })
+    },
+    [form],
+  )
+
+  const handleEditorBlur = useCallback(
+    (_event: unknown, editor: { getData: () => string }) => {
+      const content = editor.getData()
+      form.setFieldsValue({ content })
+      setState((prev) => ({ ...prev, editorContent: content }))
+    },
+    [form],
+  )
 
   const isBusy = state.loading || isSubmitting
 
@@ -149,10 +197,8 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
             rules={[{ required: true, message: t('Fields.error_msg_required_images') }]}
           >
             <UploadFiles
-              files={state.pattern.images || []}
-              onChangeFile={(files: FileUpload[]) => {
-                form.setFieldsValue({ images: files })
-              }}
+              files={state.pattern.images || EMPTY_FILES}
+              onChangeFile={handleImagesChange}
             />
           </Item>
           <Row gutter={48}>
@@ -196,14 +242,7 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
           <Row gutter={48}>
             <Col xs={24} lg={12}>
               <Item name="status" label={t('Fields.status')}>
-                <FreePatternStatus
-                  value={state.pattern.status}
-                  options={[
-                    { label: 'NONE', value: 'NONE' },
-                    { label: 'PENDING', value: 'PENDING' },
-                    { label: 'SUCCESS', value: 'SUCCESS' },
-                  ]}
-                />
+                <FreePatternStatus value={state.pattern.status} options={STATUS_OPTIONS} />
               </Item>
             </Col>
             <Col xs={24} lg={12}>
@@ -218,10 +257,8 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
           </Item>
           <Item name="files" label={t('Fields.files')}>
             <UploadFiles
-              files={state.pattern.files || []}
-              onChangeFile={(files: FileUpload[]) => {
-                form.setFieldsValue({ files })
-              }}
+              files={state.pattern.files || EMPTY_FILES}
+              onChangeFile={handleFilesChange}
               defaultImageMode="normal"
             />
           </Item>
@@ -229,11 +266,7 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
             <CustomEditor
               key="editor-form-free-pattern"
               initialData={state.editorContent}
-              onBlur={(_, editor) => {
-                const content = editor.getData()
-                form.setFieldsValue({ content })
-                setState((prev) => ({ ...prev, editorContent: content }))
-              }}
+              onBlur={handleEditorBlur}
               page="free-pattern"
             />
           </Item>

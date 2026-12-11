@@ -1,20 +1,26 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Button, Popconfirm, Spin, Tag } from 'antd'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
 
 import BannerItem from '@/app/components/layout/page-cover/BannerItem'
 import { notification } from '@/app/lib/notify'
-import { createUpdateBanners, fetchBanners } from '@/app/lib/services/settingService'
+import { createUpdateBanners } from '@/app/lib/services/settingService'
 import { uid } from '@/app/lib/utils'
 
-import BannerForm, { initialEdittingBanner } from '../BannerForm'
+import { initialEdittingBanner } from '../bannerForm.types'
 
-import type { Banner, DataType, IBannerType } from '@/app/lib/types'
-import type { EdittingBanner } from '../BannerForm'
+import type { Banner, DataType } from '@/app/lib/types'
+import type { EdittingBanner } from '../bannerForm.types'
 
 import styles from '../SettingPage.module.scss'
+
+const BannerForm = dynamic(() => import('../BannerForm'), { ssr: false })
+
+const EDIT_ICON = <EditOutlined />
+const DELETE_ICON = <DeleteOutlined />
 
 interface BannerSectionProps {
   bannersList: Banner[]
@@ -47,13 +53,15 @@ export default function BannerSection({
     savedBannersRef.current = initialBanners
   }, [initialBanners])
 
-  const handleRefreshBanners = async () => {
-    const banners = await fetchBanners()
-    setBannersList(banners)
-    savedBannersRef.current = banners
-  }
+  const bannerTypeNameById = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const bt of bannerTypes) {
+      map.set(String(bt.key), bt.name)
+    }
+    return map
+  }, [bannerTypes])
 
-  const onSaveBanners = async () => {
+  const onSaveBanners = useCallback(async () => {
     if (bannersList.length === 0) {
       notification.warning({ message: 'Phải có ít nhất 1 banner' })
       return
@@ -77,41 +85,47 @@ export default function BannerSection({
     } finally {
       setSavingBanners(false)
     }
-  }
+  }, [bannersList])
 
-  const onDiscardBanners = () => {
+  const onDiscardBanners = useCallback(() => {
     setBannersList(savedBannersRef.current)
     setIsUpdatedBList(false)
     setEdittingBanner(initialEdittingBanner)
     setShowBannerForm(false)
-  }
+  }, [setBannersList, setEdittingBanner, setShowBannerForm])
 
-  const onEditBanner = (banner: Banner, index: number) => {
-    setEdittingBanner({
-      isEditting: true,
-      index,
-      image: [
-        {
-          fileContent: banner.fileContent,
-          fileName: banner.fileName,
-          url: banner.fileContent,
-          name: banner.fileName,
-          uid: banner.id || uid(),
-        },
-      ],
-      banner,
-    })
-    setShowBannerForm(true)
-  }
+  const onEditBanner = useCallback(
+    (banner: Banner, index: number) => {
+      setEdittingBanner({
+        isEditting: true,
+        index,
+        image: [
+          {
+            fileContent: banner.fileContent,
+            fileName: banner.fileName,
+            url: banner.fileContent,
+            name: banner.fileName,
+            uid: banner.id || uid(),
+          },
+        ],
+        banner,
+      })
+      setShowBannerForm(true)
+    },
+    [setEdittingBanner, setShowBannerForm],
+  )
 
-  const onDeleteBanner = (index: number) => {
-    setBannersList((prev) => prev.filter((_, i) => i !== index))
-    setIsUpdatedBList(true)
-  }
+  const onDeleteBanner = useCallback(
+    (index: number) => {
+      setBannersList((prev) => prev.filter((_, i) => i !== index))
+      setIsUpdatedBList(true)
+    },
+    [setBannersList],
+  )
 
-  const getBannerTypeName = (id?: string, bannerType?: IBannerType) => {
-    return id ? bannerTypes.find((bt) => bt.key === id)?.name : bannerType?.name
-  }
+  const handleCloseBannerForm = useCallback(() => {
+    setShowBannerForm(false)
+  }, [setShowBannerForm])
 
   const isEditorVisible = showBannerForm || edittingBanner.isEditting
 
@@ -131,8 +145,7 @@ export default function BannerSection({
             setEdittingBanner={setEdittingBanner}
             SetBannersList={setBannersList}
             setIsUpdatedBList={setIsUpdatedBList}
-            onRefresh={handleRefreshBanners}
-            onClose={() => setShowBannerForm(false)}
+            onClose={handleCloseBannerForm}
           />
         </div>
       ) : null}
@@ -145,7 +158,9 @@ export default function BannerSection({
         ) : (
           <div className={styles.bannerList}>
             {bannersList.map((item, index) => {
-              const typeName = getBannerTypeName(item.bannerTypeId, item.bannerType)
+              const typeName = item.bannerTypeId
+                ? bannerTypeNameById.get(String(item.bannerTypeId))
+                : item.bannerType?.name
               return (
                 <article className={styles.bannerRow} key={item.id ?? `banner-${index}`}>
                   <div className={styles.bannerPreview}>
@@ -170,7 +185,7 @@ export default function BannerSection({
 
                   <div className={styles.bannerActions}>
                     <Button
-                      icon={<EditOutlined />}
+                      icon={EDIT_ICON}
                       aria-label="Sửa banner"
                       title="Sửa"
                       disabled={edittingBanner.isEditting}
@@ -184,7 +199,7 @@ export default function BannerSection({
                     >
                       <Button
                         danger
-                        icon={<DeleteOutlined />}
+                        icon={DELETE_ICON}
                         aria-label="Xóa banner"
                         title="Xóa"
                         disabled={edittingBanner.isEditting}

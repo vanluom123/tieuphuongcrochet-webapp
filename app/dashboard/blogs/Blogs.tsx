@@ -13,7 +13,20 @@ import { initialListParams } from '@/app/lib/types'
 
 import type { TablePaginationConfig } from 'antd'
 import type { SearchProps } from 'antd/es/input'
-import type { DataTableState } from '@/app/lib/types'
+import type { ColumnsType } from 'antd/es/table'
+import type { DataTableState, DataType } from '@/app/lib/types'
+
+const BLOG_CUSTOM_COLUMNS: ColumnsType<DataType> = [
+  {
+    title: 'Show on home',
+    dataIndex: 'is_home',
+    render: (value: boolean) => (value ? 'Yes' : 'No'),
+  },
+  {
+    title: 'Created Date',
+    dataIndex: 'createdDate',
+  },
+]
 
 const Blogs = () => {
   const [state, setState] = useState<DataTableState>({
@@ -30,10 +43,11 @@ const Blogs = () => {
     fetchBlogs(params)
       .then(({ data, totalRecords }) => {
         if (!cancelled) {
-          setState((prev) => ({ ...prev, data, totalRecord: totalRecords }))
+          setState({ loading: false, data, totalRecord: totalRecords })
         }
       })
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Error fetching blogs:', error)
         if (!cancelled) {
           setState((prev) => ({ ...prev, loading: false }))
         }
@@ -51,18 +65,21 @@ const Blogs = () => {
     }
   }, [])
 
-  const onEditRecord = (id: string | number) => {
-    router.push(`${ROUTE_PATH.DASHBOARD_POSTS}/${id}`)
-  }
+  const onEditRecord = useCallback(
+    (id: string | number) => {
+      router.push(`${ROUTE_PATH.DASHBOARD_POSTS}/${id}`)
+    },
+    [router],
+  )
 
-  const onDeleteRecord = async (id: string | number) => {
+  const onDeleteRecord = useCallback(async (id: string | number) => {
     const res = await deletePost(String(id))
     if (res.success) {
       notification.success({ message: 'Success', description: 'Delete post successfully' })
     } else {
       notification.error({ message: 'Failed', description: res.message })
     }
-  }
+  }, [])
 
   const debouncedSearch = useCallback((value: string) => {
     if (searchTimerRef.current) {
@@ -77,36 +94,26 @@ const Blogs = () => {
     }, 500)
   }, [])
 
-  const onSearch: SearchProps['onSearch'] = (value) => {
-    debouncedSearch(value)
-  }
+  const onSearch: SearchProps['onSearch'] = useCallback(
+    (value: string) => {
+      debouncedSearch(value)
+    },
+    [debouncedSearch],
+  )
 
-  const onPageChange = (pagination: TablePaginationConfig) => {
+  const onPageChange = useCallback((pagination: TablePaginationConfig) => {
     const current = pagination.current ?? 1
-    const pageSize = pagination.pageSize ?? params.pageSize
     setState((prev) => ({ ...prev, loading: true }))
-    setParams({
-      ...params,
+    setParams((prev) => ({
+      ...prev,
       pageNo: current - 1,
-      pageSize,
-    })
-  }
+      pageSize: pagination.pageSize ?? prev.pageSize,
+    }))
+  }, [])
 
-  const customColumns = [
-    {
-      title: 'Show on home',
-      dataIndex: 'is_home',
-      render: (value: boolean) => (value ? 'Yes' : 'No'),
-    },
-    {
-      title: 'Created Date',
-      dataIndex: 'createdDate',
-    },
-  ]
-
-  const onAddNew = () => {
+  const onAddNew = useCallback(() => {
     router.push(`${ROUTE_PATH.DASHBOARD_POSTS}/${ROUTE_PATH.CREATE}`)
-  }
+  }, [router])
 
   return (
     <div className="blogs-admin">
@@ -123,7 +130,7 @@ const Blogs = () => {
           onEditRecord={onEditRecord}
           onTableChange={onPageChange}
           onDeleteRecord={onDeleteRecord}
-          customColumns={customColumns}
+          customColumns={BLOG_CUSTOM_COLUMNS}
         />
       </div>
     </div>

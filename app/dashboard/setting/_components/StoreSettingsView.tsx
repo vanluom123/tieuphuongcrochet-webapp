@@ -1,22 +1,44 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Button } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { useTranslations } from 'next-intl'
 
 import { fetchBanners, fetchBannerTypes } from '@/app/lib/services/settingService'
 
-import { initialEdittingBanner } from '../BannerForm'
-import BannerType from '../BannerType'
-import SubscriptionPricingForm from '../SubscriptionPricingForm'
+import { initialEdittingBanner } from '../bannerForm.types'
 import BannerSection from './BannerSection'
-import VideoPopupListSettings from './video-popup-settings/VideoPopupListSettings'
 
 import type { Banner, DataType } from '@/app/lib/types'
-import type { EdittingBanner } from '../BannerForm'
+import type { EdittingBanner } from '../bannerForm.types'
 
 import styles from '../SettingPage.module.scss'
+
+const BannerType = dynamic(() => import('../BannerType'), { ssr: false })
+const SubscriptionPricingForm = dynamic(() => import('../SubscriptionPricingForm'), { ssr: false })
+const VideoPopupListSettings = dynamic(
+  () => import('./video-popup-settings/VideoPopupListSettings'),
+  { ssr: false },
+)
+
+const PLUS_ICON = <PlusOutlined />
+
+const STATIC_SECTION_META = {
+  banners: {
+    title: 'Banner trang chủ',
+    subtitle: 'Sắp xếp nội dung hiển thị ở đầu trang và kiểm tra trước khi xuất bản.',
+  },
+  pricing: {
+    title: 'Gói thành viên',
+    subtitle: 'Thiết lập mức giá thanh toán theo tháng và theo năm cho tài khoản Premium.',
+  },
+  'banner-types': {
+    title: 'Loại banner',
+    subtitle: 'Quản lý các vị trí và phân loại banner đang được hỗ trợ trên hệ thống.',
+  },
+} as const
 
 type SettingSection = 'banners' | 'video-popup' | 'pricing' | 'banner-types'
 
@@ -44,8 +66,10 @@ export default function StoreSettingsView() {
         setBannerTypes(types)
         setBannersList(banners)
         setInitialBanners(banners)
+        setLoading(false)
       })
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Failed to load store settings:', error)
         if (!cancelled) setLoading(false)
       })
 
@@ -54,36 +78,36 @@ export default function StoreSettingsView() {
     }
   }, [])
 
-  const handleRefreshBannerTypes = async () => {
+  const handleRefreshBannerTypes = useCallback(async () => {
     const types = await fetchBannerTypes()
     setBannerTypes(types)
-  }
+  }, [])
 
-  const navItems: NavItemConfig[] = [
-    { key: 'banners', label: 'Banner trang chủ', count: bannersList.length },
-    { key: 'video-popup', label: t('title') },
-    { key: 'pricing', label: 'Gói thành viên' },
-    { key: 'banner-types', label: 'Loại banner', count: bannerTypes.length },
-  ]
+  const handleShowBannerForm = useCallback(() => {
+    setShowBannerForm(true)
+  }, [])
 
-  const sectionMeta = {
-    banners: {
-      title: 'Banner trang chủ',
-      subtitle: 'Sắp xếp nội dung hiển thị ở đầu trang và kiểm tra trước khi xuất bản.',
-    },
-    'video-popup': {
-      title: t('title'),
-      subtitle: 'Cấu hình danh sách video giới thiệu hiển thị tự động cho khách truy cập.',
-    },
-    pricing: {
-      title: 'Gói thành viên',
-      subtitle: 'Thiết lập mức giá thanh toán theo tháng và theo năm cho tài khoản Premium.',
-    },
-    'banner-types': {
-      title: 'Loại banner',
-      subtitle: 'Quản lý các vị trí và phân loại banner đang được hỗ trợ trên hệ thống.',
-    },
-  } satisfies Record<SettingSection, { title: string; subtitle: string }>
+  const navItems: NavItemConfig[] = useMemo(
+    () => [
+      { key: 'banners', label: 'Banner trang chủ', count: bannersList.length },
+      { key: 'video-popup', label: t('title') },
+      { key: 'pricing', label: 'Gói thành viên' },
+      { key: 'banner-types', label: 'Loại banner', count: bannerTypes.length },
+    ],
+    [bannersList.length, bannerTypes.length, t],
+  )
+
+  const sectionMeta = useMemo(
+    () =>
+      ({
+        ...STATIC_SECTION_META,
+        'video-popup': {
+          title: t('title'),
+          subtitle: 'Cấu hình danh sách video giới thiệu hiển thị tự động cho khách truy cập.',
+        },
+      }) satisfies Record<SettingSection, { title: string; subtitle: string }>,
+    [t],
+  )
 
   const currentMeta = sectionMeta[activeSection]
   const isEditorVisible = showBannerForm || edittingBanner.isEditting
@@ -125,11 +149,7 @@ export default function StoreSettingsView() {
               <p className={styles.sectionSubtitle}>{currentMeta.subtitle}</p>
             </div>
             {activeSection === 'banners' && !isEditorVisible ? (
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => setShowBannerForm(true)}
-              >
+              <Button type="primary" icon={PLUS_ICON} onClick={handleShowBannerForm}>
                 Thêm banner
               </Button>
             ) : null}

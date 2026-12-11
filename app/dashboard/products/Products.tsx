@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
@@ -13,8 +13,11 @@ import { deleteProduct, fetchProducts } from '@/app/lib/services/productService'
 import { initialListParams } from '@/app/lib/types'
 
 import type { TablePaginationConfig } from 'antd'
+import type { ColumnsType } from 'antd/es/table'
 import type { DataNode } from 'rc-tree-select/lib/interface'
-import type { Category, DataTableState, SearchParams } from '@/app/lib/types'
+import type { Category, DataTableState, DataType, SearchParams } from '@/app/lib/types'
+
+const SEARCH_FIELDS = ['name', 'description']
 
 const Products = () => {
   const [state, setState] = useState<DataTableState>({
@@ -30,13 +33,30 @@ const Products = () => {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([fetchProducts(params), fetchCategories()])
-      .then(([{ data, totalRecords }, categoriesData]) => {
-        if (cancelled) return
-        setState((prev) => ({ ...prev, data, totalRecord: totalRecords }))
-        setCategories(categoriesData as Category[])
+    fetchCategories()
+      .then((categoriesData) => {
+        if (!cancelled) {
+          setCategories(categoriesData as Category[])
+        }
       })
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Error fetching categories:', error)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    fetchProducts(params)
+      .then(({ data, totalRecords }) => {
+        if (!cancelled) {
+          setState({ loading: false, data, totalRecord: totalRecords })
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Error fetching products:', error)
         if (!cancelled) {
           setState((prev) => ({ ...prev, loading: false }))
         }
@@ -46,65 +66,72 @@ const Products = () => {
     }
   }, [params])
 
-  const onEditRecord = (id: string | number) => {
-    router.push(`${ROUTE_PATH.DASHBOARD_PRODUCTS}/${id}`)
-  }
+  const onEditRecord = useCallback(
+    (id: string | number) => {
+      router.push(`${ROUTE_PATH.DASHBOARD_PRODUCTS}/${id}`)
+    },
+    [router],
+  )
 
-  const onDeleteRecord = async (rd: string | number) => {
-    try {
-      setState((prev) => ({ ...prev, loading: true }))
-      const res = await deleteProduct(String(rd))
-      if (res.success) {
-        notification.success({ message: 'Success', description: 'Delete product successfully' })
-      } else {
-        notification.error({ message: 'Failed', description: res.message })
+  const onDeleteRecord = useCallback(
+    async (rd: string | number) => {
+      try {
+        setState((prev) => ({ ...prev, loading: true }))
+        const res = await deleteProduct(String(rd))
+        if (res.success) {
+          notification.success({ message: 'Success', description: 'Delete product successfully' })
+        } else {
+          notification.error({ message: 'Failed', description: res.message })
+        }
+        const { data, totalRecords } = await fetchProducts(params)
+        setState({ loading: false, data, totalRecord: totalRecords })
+      } catch (error: unknown) {
+        console.error('Error deleting product:', error)
+        setState((prev) => ({ ...prev, loading: false }))
       }
-      const { data, totalRecords } = await fetchProducts(params)
-      setState((prev) => ({ ...prev, data, totalRecord: totalRecords }))
-    } catch (error: unknown) {
-      console.error('Error deleting product:', error)
-    } finally {
-      setState((prev) => ({ ...prev, loading: false }))
-    }
-  }
+    },
+    [params],
+  )
 
-  const columns = [
-    {
-      title: t('Fields.name'),
-      dataIndex: 'name',
-    },
-    {
-      title: t('Fields.price'),
-      dataIndex: 'price',
-    },
-    {
-      title: t('Fields.currency_code'),
-      dataIndex: 'currencyCode',
-    },
-  ]
+  const columns: ColumnsType<DataType> = useMemo(
+    () => [
+      {
+        title: t('Fields.name'),
+        dataIndex: 'name',
+      },
+      {
+        title: t('Fields.price'),
+        dataIndex: 'price',
+      },
+      {
+        title: t('Fields.currency_code'),
+        dataIndex: 'currencyCode',
+      },
+    ],
+    [t],
+  )
 
-  const onAddNew = () => {
+  const onAddNew = useCallback(() => {
     router.push(`${ROUTE_PATH.DASHBOARD_PRODUCTS}/${ROUTE_PATH.CREATE}`)
-  }
+  }, [router])
 
-  const onPageChange = (pagination: TablePaginationConfig) => {
+  const onPageChange = useCallback((pagination: TablePaginationConfig) => {
     const current = pagination.current ?? 1
-    const pageSize = pagination.pageSize ?? params.pageSize
     setState((prev) => ({ ...prev, loading: true }))
-    setParams({
-      ...params,
+    setParams((prev) => ({
+      ...prev,
       pageNo: current - 1,
-      pageSize,
-    })
-  }
+      pageSize: pagination.pageSize ?? prev.pageSize,
+    }))
+  }, [])
 
-  const onSearchChange = (searchParams: SearchParams) => {
+  const onSearchChange = useCallback((searchParams: SearchParams) => {
     setState((prev) => ({ ...prev, loading: true }))
-    setParams({
-      ...params,
+    setParams((prev) => ({
+      ...prev,
       ...searchParams,
-    })
-  }
+    }))
+  }, [])
 
   return (
     <div className="products-admin">
@@ -113,7 +140,7 @@ const Products = () => {
         onAddNew={onAddNew}
         onSearchChange={onSearchChange}
         loading={state.loading}
-        searchFields={['name', 'description']}
+        searchFields={SEARCH_FIELDS}
         categories={categories as DataNode[]}
       />
       <div className="admin-table">

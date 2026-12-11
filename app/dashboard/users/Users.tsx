@@ -13,7 +13,34 @@ import { initialListParams } from '@/app/lib/types'
 
 import type { TablePaginationConfig } from 'antd'
 import type { SearchProps } from 'antd/es/input'
+import type { ColumnsType } from 'antd/es/table'
 import type { DataTableState, DataType } from '@/app/lib/types'
+
+const NOOP = () => {}
+
+const USER_COLUMNS: ColumnsType<DataType> = [
+  {
+    title: 'Id',
+    dataIndex: 'id',
+    render: (value: string) => <Link href={`${ROUTE_PATH.PROFILE}/${value}`}>{value}</Link>,
+  },
+  {
+    title: 'Email',
+    dataIndex: 'email',
+  },
+  {
+    title: 'Role',
+    dataIndex: 'role',
+  },
+  {
+    title: 'Created date',
+    dataIndex: 'createdDate',
+  },
+  {
+    title: 'Last modified date',
+    dataIndex: 'lastModifiedDate',
+  },
+]
 
 const Users = () => {
   const [params, setParams] = useState(initialListParams)
@@ -30,14 +57,15 @@ const Users = () => {
     fetchUsers(params)
       .then(({ data, totalRecords }) => {
         if (!cancelled) {
-          setState((prev) => ({
-            ...prev,
+          setState({
+            loading: false,
             data: data as DataType[],
             totalRecord: totalRecords,
-          }))
+          })
         }
       })
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Error fetching users:', error)
         if (!cancelled) {
           setState((prev) => ({ ...prev, loading: false }))
         }
@@ -55,13 +83,16 @@ const Users = () => {
     }
   }, [])
 
-  const onEditRecord = (id: string | number) => {
-    router.push(`${ROUTE_PATH.DASHBOARD_USERS}/${id}`)
-  }
+  const onEditRecord = useCallback(
+    (id: string | number) => {
+      router.push(`${ROUTE_PATH.DASHBOARD_USERS}/${id}`)
+    },
+    [router],
+  )
 
-  const onDeleteRecord = (id: string | number) => {
-    deleteUser(String(id))
-  }
+  const onDeleteRecord = useCallback((id: string | number) => {
+    void deleteUser(String(id))
+  }, [])
 
   const debouncedSearch = useCallback((value: string) => {
     if (searchTimerRef.current) {
@@ -76,44 +107,22 @@ const Users = () => {
     }, 500)
   }, [])
 
-  const onSearch: SearchProps['onSearch'] = (value) => {
-    debouncedSearch(value)
-  }
+  const onSearch: SearchProps['onSearch'] = useCallback(
+    (value: string) => {
+      debouncedSearch(value)
+    },
+    [debouncedSearch],
+  )
 
-  const onPageChange = (pagination: TablePaginationConfig) => {
+  const onPageChange = useCallback((pagination: TablePaginationConfig) => {
     const current = pagination.current ?? 1
-    const pageSize = pagination.pageSize ?? params.pageSize
     setState((prev) => ({ ...prev, loading: true }))
-    setParams({
-      ...params,
+    setParams((prev) => ({
+      ...prev,
       pageNo: current - 1,
-      pageSize,
-    })
-  }
-
-  const columns = [
-    {
-      title: 'Id',
-      dataIndex: 'id',
-      render: (value: string) => <Link href={`${ROUTE_PATH.PROFILE}/${value}`}>{value}</Link>,
-    },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-    },
-    {
-      title: 'Role',
-      dataIndex: 'role',
-    },
-    {
-      title: 'Created date',
-      dataIndex: 'createdDate',
-    },
-    {
-      title: 'Last modified date',
-      dataIndex: 'lastModifiedDate',
-    },
-  ]
+      pageSize: pagination.pageSize ?? prev.pageSize,
+    }))
+  }, [])
 
   return (
     <div className="users-admin">
@@ -121,7 +130,7 @@ const Users = () => {
         isShowAddNew={false}
         onSearch={onSearch}
         loading={state.loading}
-        onAddNew={() => {}}
+        onAddNew={NOOP}
       />
       <div className="admin-table">
         <DataTable
@@ -129,7 +138,7 @@ const Users = () => {
           dataSource={state.data}
           onDeleteRecord={onDeleteRecord}
           onEditRecord={onEditRecord}
-          customColumns={columns}
+          customColumns={USER_COLUMNS}
           totalPageSize={state.totalRecord}
           pageSize={params.pageSize}
           pageIndex={params.pageNo}

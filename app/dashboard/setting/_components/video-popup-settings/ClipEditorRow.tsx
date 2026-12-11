@@ -1,5 +1,6 @@
 'use client'
 
+import { memo, useCallback, useMemo } from 'react'
 import { Button, Form, Input, Segmented, Space, Upload } from 'antd'
 import {
   ArrowDownOutlined,
@@ -24,6 +25,13 @@ import type { ClipFormValue, ClipSourceType, PopupFormValues } from './videoPopu
 
 import styles from './VideoPopupListSettings.module.scss'
 
+const ACCEPTED_VIDEO_MIME_TYPES = VIDEO_UPLOAD.MIME_TYPES.join(',')
+const ALLOWED_VIDEO_MIME_TYPES = new Set<string>(VIDEO_UPLOAD.MIME_TYPES)
+const ARROW_UP_ICON = <ArrowUpOutlined />
+const ARROW_DOWN_ICON = <ArrowDownOutlined />
+const DELETE_ICON = <DeleteOutlined />
+const UPLOAD_ICON = <UploadOutlined />
+
 export interface ClipEditorRowProps {
   fieldName: number
   index: number
@@ -33,28 +41,90 @@ export interface ClipEditorRowProps {
   onRemove: (index: number) => void
 }
 
-export default function ClipEditorRow({
-  fieldName,
-  index,
-  total,
-  form,
-  onMove,
-  onRemove,
-}: ClipEditorRowProps) {
+function ClipEditorRow({ fieldName, index, total, form, onMove, onRemove }: ClipEditorRowProps) {
   const t = useTranslations('VideoPopupList')
   const clip = Form.useWatch(['clips', fieldName], form)
   const sourceType: ClipSourceType = clip?.sourceType ?? 'upload'
   const fileName = resolveFileDisplayName(clip)
   const safePreviewUrl = isSafeVideoUrl(clip?.videoUrl ?? '') ? clip?.videoUrl?.trim() : undefined
 
-  const handleSourceChange = (nextValue: string | number) => {
-    if (nextValue === 'url') {
-      form.setFieldValue(['clips', fieldName, 'file'], undefined)
-      form.setFieldValue(['clips', fieldName, 'videoFileName'], undefined)
-      return
-    }
-    form.setFieldValue(['clips', fieldName, 'videoUrl'], '')
-  }
+  const handleSourceChange = useCallback(
+    (nextValue: string | number) => {
+      if (nextValue === 'url') {
+        form.setFieldValue(['clips', fieldName, 'file'], undefined)
+        form.setFieldValue(['clips', fieldName, 'videoFileName'], undefined)
+        return
+      }
+      form.setFieldValue(['clips', fieldName, 'videoUrl'], '')
+    },
+    [fieldName, form],
+  )
+
+  const handleBeforeUpload = useCallback(
+    (file: File) => {
+      if (!ALLOWED_VIDEO_MIME_TYPES.has(file.type) || file.size > VIDEO_UPLOAD.MAX_BYTES) {
+        notification.error({ message: t('video_invalid') })
+        return false
+      }
+      form.setFieldValue(['clips', fieldName, 'file'], file)
+      form.validateFields([['clips', fieldName, 'videoFileName']]).catch(() => undefined)
+      return false
+    },
+    [fieldName, form, t],
+  )
+
+  const sourceOptions = useMemo(
+    () => [
+      { label: t('source_upload'), value: 'upload' },
+      { label: t('source_url'), value: 'url' },
+    ],
+    [t],
+  )
+
+  const videoFileRules = useMemo(
+    () => [
+      {
+        validator: async () => {
+          const current = form.getFieldValue(['clips', fieldName]) as ClipFormValue | undefined
+          if (!current?.file && !current?.videoUrl) {
+            return Promise.reject(new Error(t('video_required')))
+          }
+        },
+      },
+    ],
+    [fieldName, form, t],
+  )
+
+  const videoUrlRules = useMemo(
+    () => [
+      {
+        validator: async (_rule: unknown, value: string | undefined) => {
+          const trimmed = (value ?? '').trim()
+          if (!trimmed) {
+            return Promise.reject(new Error(t('video_required')))
+          }
+          if (!isSafeVideoUrl(trimmed)) {
+            return Promise.reject(new Error(t('video_url_invalid')))
+          }
+        },
+      },
+    ],
+    [t],
+  )
+
+  const ctaUrlRules = useMemo(
+    () => [
+      {
+        validator: async (_rule: unknown, value: string | undefined) => {
+          const trimmed = (value ?? '').trim()
+          if (trimmed && !isSafeCtaUrl(trimmed)) {
+            return Promise.reject(new Error(t('cta_url_invalid')))
+          }
+        },
+      },
+    ],
+    [t],
+  )
 
   return (
     <div className={styles.clip}>
@@ -65,10 +135,7 @@ export default function ClipEditorRow({
             size="small"
             className={styles.sourceSegmented}
             aria-label={t('clips')}
-            options={[
-              { label: t('source_upload'), value: 'upload' },
-              { label: t('source_url'), value: 'url' },
-            ]}
+            options={sourceOptions}
             onChange={handleSourceChange}
           />
         </Form.Item>
@@ -76,14 +143,14 @@ export default function ClipEditorRow({
           <Button
             aria-label={t('move_up')}
             title={t('move_up')}
-            icon={<ArrowUpOutlined />}
+            icon={ARROW_UP_ICON}
             disabled={index === 0}
             onClick={() => onMove(index, index - 1)}
           />
           <Button
             aria-label={t('move_down')}
             title={t('move_down')}
-            icon={<ArrowDownOutlined />}
+            icon={ARROW_DOWN_ICON}
             disabled={index === total - 1}
             onClick={() => onMove(index, index + 1)}
           />
@@ -91,7 +158,7 @@ export default function ClipEditorRow({
             danger
             aria-label={t('remove_clip')}
             title={t('remove_clip')}
-            icon={<DeleteOutlined />}
+            icon={DELETE_ICON}
             onClick={() => onRemove(index)}
           />
         </Space>
@@ -103,21 +170,10 @@ export default function ClipEditorRow({
             <Upload
               maxCount={1}
               showUploadList={false}
-              accept={VIDEO_UPLOAD.MIME_TYPES.join(',')}
-              beforeUpload={(file) => {
-                if (
-                  !VIDEO_UPLOAD.MIME_TYPES.includes(file.type) ||
-                  file.size > VIDEO_UPLOAD.MAX_BYTES
-                ) {
-                  notification.error({ message: t('video_invalid') })
-                  return false
-                }
-                form.setFieldValue(['clips', fieldName, 'file'], file)
-                form.validateFields([['clips', fieldName, 'videoFileName']]).catch(() => undefined)
-                return false
-              }}
+              accept={ACCEPTED_VIDEO_MIME_TYPES}
+              beforeUpload={handleBeforeUpload}
             >
-              <Button icon={<UploadOutlined />}>{t('choose_file')}</Button>
+              <Button icon={UPLOAD_ICON}>{t('choose_file')}</Button>
             </Upload>
             {fileName ? (
               <span className={styles.fileBadge} title={fileName}>
@@ -129,17 +185,7 @@ export default function ClipEditorRow({
           <Form.Item
             name={[fieldName, 'videoFileName']}
             className={styles.fieldItem}
-            rules={[
-              {
-                validator: async () => {
-                  const current = form.getFieldValue(['clips', fieldName]) as
-                    ClipFormValue | undefined
-                  if (!current?.file && !current?.videoUrl) {
-                    return Promise.reject(new Error(t('video_required')))
-                  }
-                },
-              },
-            ]}
+            rules={videoFileRules}
           >
             <input type="hidden" />
           </Form.Item>
@@ -148,19 +194,7 @@ export default function ClipEditorRow({
         <Form.Item
           name={[fieldName, 'videoUrl']}
           className={styles.fieldItem}
-          rules={[
-            {
-              validator: async (_, value: string | undefined) => {
-                const trimmed = (value ?? '').trim()
-                if (!trimmed) {
-                  return Promise.reject(new Error(t('video_required')))
-                }
-                if (!isSafeVideoUrl(trimmed)) {
-                  return Promise.reject(new Error(t('video_url_invalid')))
-                }
-              },
-            },
-          ]}
+          rules={videoUrlRules}
         >
           <Input placeholder={t('video_url_placeholder')} aria-label={t('video_url')} />
         </Form.Item>
@@ -169,20 +203,7 @@ export default function ClipEditorRow({
       <ClipMediaPreview file={clip?.file} videoUrl={safePreviewUrl} />
 
       <div className={styles.metaFields}>
-        <Form.Item
-          name={[fieldName, 'ctaUrl']}
-          className={styles.fieldItem}
-          rules={[
-            {
-              validator: async (_, value: string | undefined) => {
-                const trimmed = (value ?? '').trim()
-                if (trimmed && !isSafeCtaUrl(trimmed)) {
-                  return Promise.reject(new Error(t('cta_url_invalid')))
-                }
-              },
-            },
-          ]}
-        >
+        <Form.Item name={[fieldName, 'ctaUrl']} className={styles.fieldItem} rules={ctaUrlRules}>
           <Input placeholder={t('cta_url')} aria-label={t('cta_url')} />
         </Form.Item>
 
@@ -193,3 +214,5 @@ export default function ClipEditorRow({
     </div>
   )
 }
+
+export default memo(ClipEditorRow)

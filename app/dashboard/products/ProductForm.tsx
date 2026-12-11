@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import {
   Button,
@@ -10,12 +10,12 @@ import {
   Input,
   InputNumber,
   Row,
+  Select,
   Space,
   Spin,
   Switch,
   TreeSelect,
 } from 'antd'
-import Select from 'antd/es/select'
 
 import UploadFiles from '@/app/components/ui/file-upload'
 import { CURRENCY_LIST, ROUTE_PATH } from '@/app/lib/constants'
@@ -25,12 +25,28 @@ import { uploadMultipleImagesToServer } from '@/app/lib/utils'
 
 import { useEntityFormSubmit } from '../_hooks/useEntityFormSubmit'
 
+import type { CSSProperties } from 'react'
 import type { DataNode } from 'rc-tree-select/lib/interface'
 import type { Category, FileUpload, Product } from '@/app/lib/types'
 
 const CustomEditor = dynamic(() => import('@/app/components/ui/rich-text-editor'), {
   ssr: false,
 })
+
+const { TextArea } = Input
+const { Item } = Form
+
+const EMPTY_FILES: FileUpload[] = []
+const EMPTY_PRODUCT = {} as Product
+const INITIAL_FORM_VALUES = { currency_code: CURRENCY_LIST[0].value }
+const NAME_RULES = [{ required: true, message: 'Please enter product name' }]
+const CATEGORY_RULES = [{ required: true, message: 'Please select the category' }]
+const PRICE_ITEM_STYLE: CSSProperties = { width: '70%' }
+const CURRENCY_ITEM_STYLE: CSSProperties = { width: '30%' }
+const PRICE_THOUSANDS_REGEX = /\B(?=(\d{3})+(?!\d))/g
+
+const formatPrice = (value: number | string | undefined): string =>
+  `${value ?? ''}`.replace(PRICE_THOUSANDS_REGEX, ',')
 
 interface ProductFormProps {
   params?: {
@@ -48,32 +64,33 @@ interface ProductFormState {
 
 const ProductForm = ({ params }: ProductFormProps) => {
   const [form] = Form.useForm<ProductFormValues>()
-  const { TextArea } = Input
-  const { Item } = Form
   const entityId = params?.id
 
   const [categories, setCategories] = useState<Category[]>([])
-  const [state, setState] = useState<ProductFormState>({
+  const [state, setState] = useState<ProductFormState>(() => ({
     loading: Boolean(entityId),
-    product: {} as Product,
+    product: EMPTY_PRODUCT,
     editorContent: '',
-  })
+  }))
 
   useEffect(() => {
     let cancelled = false
-    fetchCategories().then((data) => {
-      if (!cancelled) setCategories(data as Category[])
-    })
-    return () => {
-      cancelled = true
+
+    if (!entityId) {
+      fetchCategories()
+        .then((data) => {
+          if (!cancelled) setCategories(data as Category[])
+        })
+        .catch((error: unknown) => {
+          console.error('Error fetching categories:', error)
+        })
+      return () => {
+        cancelled = true
+      }
     }
-  }, [])
 
-  useEffect(() => {
-    if (!entityId) return
-    let cancelled = false
-    fetchProductDetail(entityId)
-      .then((product) => {
+    Promise.all([fetchCategories(), fetchProductDetail(entityId)])
+      .then(([categoriesData, product]) => {
         if (cancelled) return
         const { category, ...restProduct } = product
         const newProduct: ProductFormValues = {
@@ -81,23 +98,38 @@ const ProductForm = ({ params }: ProductFormProps) => {
           category_id: category?.id !== undefined ? String(category.id) : undefined,
         }
         form.setFieldsValue(newProduct)
-        setState((prev) => ({
-          ...prev,
+        setCategories(categoriesData as Category[])
+        setState({
+          loading: false,
           product: newProduct,
           editorContent: product.content || '',
-        }))
+        })
       })
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Error loading product form data:', error)
         if (!cancelled) setState((prev) => ({ ...prev, loading: false }))
       })
+
     return () => {
       cancelled = true
     }
   }, [entityId, form])
 
+  const categoryNameByKey = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const ct of categories) {
+      if (ct.key !== undefined) {
+        map.set(String(ct.key), ct.name)
+      }
+    }
+    return map
+  }, [categories])
+
   const preparePayload = useCallback(
     async (values: ProductFormValues, id?: string): Promise<Product> => {
-      const categoryName = categories.find((ct) => ct.key === values.category_id)?.name
+      const categoryName = values.category_id
+        ? categoryNameByKey.get(String(values.category_id))
+        : undefined
       const images = await uploadMultipleImagesToServer(
         values.images ?? [],
         'products',
@@ -109,13 +141,13 @@ const ProductForm = ({ params }: ProductFormProps) => {
         images,
       }
     },
-    [categories],
+    [categoryNameByKey],
   )
 
   const handleSuccessReset = useCallback(() => {
     setState({
       loading: false,
-      product: {} as Product,
+      product: EMPTY_PRODUCT,
       editorContent: '',
     })
   }, [])
@@ -133,6 +165,22 @@ const ProductForm = ({ params }: ProductFormProps) => {
     onSuccessReset: handleSuccessReset,
   })
 
+  const handleImagesChange = useCallback(
+    (files: FileUpload[]) => {
+      form.setFieldsValue({ images: files })
+    },
+    [form],
+  )
+
+  const handleEditorBlur = useCallback(
+    (_event: unknown, editor: { getData: () => string }) => {
+      const content = editor.getData()
+      form.setFieldsValue({ content })
+      setState((prev) => ({ ...prev, editorContent: content }))
+    },
+    [form],
+  )
+
   const isBusy = state.loading || isSubmitting
 
   return (
@@ -144,47 +192,32 @@ const ProductForm = ({ params }: ProductFormProps) => {
           form={form}
           onFinish={handleSubmit}
           className="form-wrap"
-          initialValues={{ currency_code: CURRENCY_LIST[0].value }}
+          initialValues={INITIAL_FORM_VALUES}
         >
           <Item name="images" label="Images:">
             <UploadFiles
               defaultImageMode="normal"
-              files={state.product.images || []}
-              onChangeFile={(files: FileUpload[]) => {
-                form.setFieldsValue({ images: files })
-              }}
+              files={state.product.images || EMPTY_FILES}
+              onChangeFile={handleImagesChange}
             />
           </Item>
           <Row gutter={48}>
             <Col span={24}>
-              <Item
-                name="name"
-                label="Product name:"
-                rules={[{ required: true, message: 'Please enter product name' }]}
-              >
+              <Item name="name" label="Product name:" rules={NAME_RULES}>
                 <Input placeholder="Product name" />
               </Item>
             </Col>
             <Col xs={24} md={12}>
-              <Item
-                name="category_id"
-                label="Category:"
-                rules={[{ required: true, message: 'Please select the category' }]}
-              >
+              <Item name="category_id" label="Category:" rules={CATEGORY_RULES}>
                 <TreeSelect treeData={categories as DataNode[]} />
               </Item>
             </Col>
             <Col xs={24} md={12}>
               <Space.Compact block>
-                <Item name="price" label="Price:" style={{ width: '70%' }}>
-                  <InputNumber
-                    width="100%"
-                    min={1}
-                    max={100000000}
-                    formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                  />
+                <Item name="price" label="Price:" style={PRICE_ITEM_STYLE}>
+                  <InputNumber width="100%" min={1} max={100000000} formatter={formatPrice} />
                 </Item>
-                <Item name="currency_code" label="Currency:" style={{ width: '30%' }}>
+                <Item name="currency_code" label="Currency:" style={CURRENCY_ITEM_STYLE}>
                   <Select options={CURRENCY_LIST} />
                 </Item>
               </Space.Compact>
@@ -210,11 +243,7 @@ const ProductForm = ({ params }: ProductFormProps) => {
             <CustomEditor
               key="editor-form-product"
               initialData={state.editorContent}
-              onBlur={(_, editor) => {
-                const content = editor.getData()
-                form.setFieldsValue({ content })
-                setState((prev) => ({ ...prev, editorContent: content }))
-              }}
+              onBlur={handleEditorBlur}
               page="products"
             />
           </Item>

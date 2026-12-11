@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { notification } from '@/app/lib/notify'
@@ -37,9 +37,12 @@ export function useEntityFormSubmit<TValues, TPayload = TValues, TResult = unkno
 }: UseEntityFormSubmitOptions<TValues, TPayload, TResult>): UseEntityFormSubmitResult<TValues> {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const isSubmittingRef = useRef(false)
 
   const handleSubmit = useCallback(
     async (values: TValues) => {
+      if (isSubmittingRef.current) return
+      isSubmittingRef.current = true
       setIsSubmitting(true)
       try {
         const payload = await preparePayload(values, entityId)
@@ -65,6 +68,7 @@ export function useEntityFormSubmit<TValues, TPayload = TValues, TResult = unkno
           description: error instanceof Error ? error.message : undefined,
         })
       } finally {
+        isSubmittingRef.current = false
         setIsSubmitting(false)
       }
     },

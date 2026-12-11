@@ -1,7 +1,7 @@
-import type { VideoPopup, VideoPopupClip } from '@/app/lib/types'
 import { uploadVideoToR2 } from '@/app/lib/services/r2Service'
 import { createVideoPopup, updateVideoPopup } from '@/app/lib/services/videoPopupService'
 
+import type { VideoPopup, VideoPopupClip } from '@/app/lib/types'
 import type { ClipFormValue, PopupFormValues } from './videoPopupEditor.helpers'
 
 async function resolveClipPayload(
@@ -44,10 +44,9 @@ export async function buildVideoPopupPayload(
   values: PopupFormValues,
   uploadFailedMessage: string,
 ): Promise<Omit<VideoPopup, 'id'>> {
-  const clips: VideoPopupClip[] = []
-  for (const clip of values.clips) {
-    clips.push(await resolveClipPayload(clip, uploadFailedMessage))
-  }
+  const clips = await Promise.all(
+    values.clips.map((clip) => resolveClipPayload(clip, uploadFailedMessage)),
+  )
   return {
     title: values.title.trim(),
     active: Boolean(values.active),

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 
 import { resolveVideoEmbedUrl } from '@/app/components/features/video-popup/videoPopup.utils'
 
@@ -11,7 +11,7 @@ export interface ClipMediaPreviewProps {
   videoUrl?: string
 }
 
-export default function ClipMediaPreview({ file, videoUrl }: ClipMediaPreviewProps) {
+function ClipMediaPreview({ file, videoUrl }: ClipMediaPreviewProps) {
   const [objectPreview, setObjectPreview] = useState<{ file: File; url: string } | null>(null)
 
   useEffect(() => {
@@ -48,3 +48,5 @@ export default function ClipMediaPreview({ file, videoUrl }: ClipMediaPreviewPro
 
   return <video className={styles.preview} src={src} controls preload="metadata" />
 }
+
+export default memo(ClipMediaPreview)

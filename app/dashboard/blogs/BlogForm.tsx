@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { Button, Col, Flex, Form, Input, Row, Select, Spin, Switch } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
@@ -12,12 +12,21 @@ import { createUpdatePost, fetchPostDetail } from '@/app/lib/services/blogsServi
 import { uploadMultipleImagesToServer } from '@/app/lib/utils'
 
 import { useEntityFormSubmit } from '../_hooks/useEntityFormSubmit'
-import BlogCategoryModal from './BlogCategoryModal'
 
+import type { CSSProperties } from 'react'
 import type { BlogCategory } from '@/app/lib/services/blogCategoryService'
 import type { FileUpload, Post } from '@/app/lib/types'
 
 const CustomEditor = dynamic(() => import('@/app/components/ui/rich-text-editor'), { ssr: false })
+const BlogCategoryModal = dynamic(() => import('./BlogCategoryModal'), { ssr: false })
+
+const { Item } = Form
+const EMPTY_FILES: FileUpload[] = []
+const EMPTY_POST = {} as Post
+const TITLE_RULES = [{ required: true, message: 'Please enter post title' }]
+const PLUS_ICON = <PlusOutlined />
+const CATEGORY_FLEX_STYLE: CSSProperties = { width: '100%' }
+const CATEGORY_ITEM_STYLE: CSSProperties = { flex: 1, marginBottom: 0 }
 
 interface BlogFormProps {
   params?: {
@@ -35,14 +44,13 @@ interface BlogFormState {
 
 const BlogForm = ({ params }: BlogFormProps) => {
   const [form] = Form.useForm<BlogFormValues>()
-  const { Item } = Form
   const entityId = params?.id
 
-  const [state, setState] = useState<BlogFormState>({
+  const [state, setState] = useState<BlogFormState>(() => ({
     loading: Boolean(entityId),
-    post: {} as Post,
+    post: EMPTY_POST,
     editorContent: '',
-  })
+  }))
   const [blogCategories, setBlogCategories] = useState<BlogCategory[]>([])
   const [categoryModalOpen, setCategoryModalOpen] = useState(false)
 
@@ -53,34 +61,40 @@ const BlogForm = ({ params }: BlogFormProps) => {
 
   useEffect(() => {
     let cancelled = false
-    fetchBlogCategories().then((categories) => {
-      if (!cancelled) setBlogCategories(categories)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
-  useEffect(() => {
-    if (!entityId) return
-    let cancelled = false
-    fetchPostDetail(entityId)
-      .then((data) => {
+    if (!entityId) {
+      fetchBlogCategories()
+        .then((categories) => {
+          if (!cancelled) setBlogCategories(categories)
+        })
+        .catch((error: unknown) => {
+          console.error('Error fetching blog categories:', error)
+        })
+      return () => {
+        cancelled = true
+      }
+    }
+
+    Promise.all([fetchBlogCategories(), fetchPostDetail(entityId)])
+      .then(([categories, data]) => {
         if (cancelled) return
         const newPost: BlogFormValues = {
           ...data,
           blogCategoryId: data.blogCategory?.id,
         }
         form.setFieldsValue(newPost)
-        setState((prev) => ({
-          ...prev,
+        setBlogCategories(categories)
+        setState({
+          loading: false,
           post: newPost,
           editorContent: newPost.content || '',
-        }))
+        })
       })
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Error loading blog form data:', error)
         if (!cancelled) setState((prev) => ({ ...prev, loading: false }))
       })
+
     return () => {
       cancelled = true
     }
@@ -110,16 +124,47 @@ const BlogForm = ({ params }: BlogFormProps) => {
     submitEntity: createUpdatePost,
   })
 
-  const handleCategoryDeleted = (id: string) => {
-    if (form.getFieldValue('blogCategoryId') === id) {
-      form.setFieldsValue({ blogCategoryId: undefined })
-    }
-  }
+  const handleCategoryDeleted = useCallback(
+    (id: string) => {
+      if (form.getFieldValue('blogCategoryId') === id) {
+        form.setFieldsValue({ blogCategoryId: undefined })
+      }
+    },
+    [form],
+  )
 
-  const categoryOptions = blogCategories.map((cat) => ({
-    label: cat.name,
-    value: cat.id,
-  }))
+  const handleFilesChange = useCallback(
+    (files: FileUpload[]) => {
+      form.setFieldsValue({ files })
+    },
+    [form],
+  )
+
+  const handleEditorBlur = useCallback(
+    (_event: unknown, editor: { getData: () => string }) => {
+      const content = editor.getData()
+      form.setFieldsValue({ content })
+      setState((prev) => ({ ...prev, editorContent: content }))
+    },
+    [form],
+  )
+
+  const handleOpenCategoryModal = useCallback(() => {
+    setCategoryModalOpen(true)
+  }, [])
+
+  const handleCloseCategoryModal = useCallback(() => {
+    setCategoryModalOpen(false)
+  }, [])
+
+  const categoryOptions = useMemo(
+    () =>
+      blogCategories.map((cat) => ({
+        label: cat.name,
+        value: cat.id,
+      })),
+    [blogCategories],
+  )
 
   return (
     <>
@@ -138,11 +183,9 @@ const BlogForm = ({ params }: BlogFormProps) => {
                   <UploadFiles
                     isShowDirectory={false}
                     isMultiple={false}
-                    files={state.post?.files || []}
+                    files={state.post?.files || EMPTY_FILES}
                     imgsNumber={1}
-                    onChangeFile={(files: FileUpload[]) => {
-                      form.setFieldsValue({ files })
-                    }}
+                    onChangeFile={handleFilesChange}
                   />
                 </Item>
               </Col>
@@ -154,28 +197,16 @@ const BlogForm = ({ params }: BlogFormProps) => {
             </Row>
             <Row gutter={16}>
               <Col xs={24} md={12}>
-                <Item
-                  name="title"
-                  label="Post title:"
-                  rules={[{ required: true, message: 'Please enter post title' }]}
-                >
+                <Item name="title" label="Post title:" rules={TITLE_RULES}>
                   <Input placeholder="Post title" />
                 </Item>
               </Col>
               <Col xs={24} md={12}>
-                <Flex gap={8} align="center" style={{ width: '100%' }}>
-                  <Item
-                    name="blogCategoryId"
-                    label="Blog Category"
-                    style={{ flex: 1, marginBottom: 0 }}
-                  >
+                <Flex gap={8} align="center" style={CATEGORY_FLEX_STYLE}>
+                  <Item name="blogCategoryId" label="Blog Category" style={CATEGORY_ITEM_STYLE}>
                     <Select allowClear placeholder="Select category" options={categoryOptions} />
                   </Item>
-                  <Button
-                    type="primary"
-                    icon={<PlusOutlined />}
-                    onClick={() => setCategoryModalOpen(true)}
-                  />
+                  <Button type="primary" icon={PLUS_ICON} onClick={handleOpenCategoryModal} />
                 </Flex>
               </Col>
             </Row>
@@ -183,11 +214,7 @@ const BlogForm = ({ params }: BlogFormProps) => {
               <CustomEditor
                 key="editor-form-blog"
                 initialData={state.editorContent}
-                onBlur={(_, editor) => {
-                  const content = editor.getData()
-                  form.setFieldsValue({ content })
-                  setState((prev) => ({ ...prev, editorContent: content }))
-                }}
+                onBlur={handleEditorBlur}
                 page="blogs"
               />
             </Item>
@@ -203,13 +230,15 @@ const BlogForm = ({ params }: BlogFormProps) => {
         </Spin>
       </div>
 
-      <BlogCategoryModal
-        open={categoryModalOpen}
-        blogCategories={blogCategories}
-        onClose={() => setCategoryModalOpen(false)}
-        onReload={loadCategories}
-        onCategoryDeleted={handleCategoryDeleted}
-      />
+      {categoryModalOpen ? (
+        <BlogCategoryModal
+          open={categoryModalOpen}
+          blogCategories={blogCategories}
+          onClose={handleCloseCategoryModal}
+          onReload={loadCategories}
+          onCategoryDeleted={handleCategoryDeleted}
+        />
+      ) : null}
     </>
   )
 }
