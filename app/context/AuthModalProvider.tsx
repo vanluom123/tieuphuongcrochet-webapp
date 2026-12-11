@@ -1,175 +1,218 @@
-'use client';
+'use client'
 
-import React, {
+import {
+  Suspense,
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  Suspense,
-} from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { getSession } from 'next-auth/react';
+  useRef,
+  useState,
+} from 'react'
+import dynamic from 'next/dynamic'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
-import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constants';
-import {
-  AuthIntent,
-  AuthView,
-  OpenAuthOptions,
-  parseAuthIntent,
-  parseAuthView,
-} from '@/app/lib/auth/types';
-import AuthModal from '@/app/components/features/auth/AuthModal';
+import { getSession } from 'next-auth/react'
 
-interface AuthModalContextValue {
-  open: boolean;
-  view: AuthView;
-  callbackUrl?: string;
-  intent?: AuthIntent;
-  prefillEmail?: string;
-  openAuth: (view: AuthView, options?: OpenAuthOptions) => void;
-  closeAuth: () => void;
-  setAuthView: (view: AuthView, options?: OpenAuthOptions) => void;
-  handleLoginSuccess: () => Promise<void>;
+import { parseAuthIntent, parseAuthView } from '@/app/lib/auth/types'
+import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constants'
+
+import type { ReactNode } from 'react'
+import type { AuthIntent, AuthView, OpenAuthOptions } from '@/app/lib/auth/types'
+
+const AuthModal = dynamic(() => import('@/app/components/features/auth/AuthModal'), {
+  ssr: false,
+})
+
+interface AuthModalStateContextValue {
+  open: boolean
+  view: AuthView
+  callbackUrl?: string
+  intent?: AuthIntent
+  prefillEmail?: string
 }
 
-const AuthModalContext = createContext<AuthModalContextValue | null>(null);
+interface AuthModalActionsContextValue {
+  openAuth: (view: AuthView, options?: OpenAuthOptions) => void
+  closeAuth: () => void
+  setAuthView: (view: AuthView, options?: OpenAuthOptions) => void
+  handleLoginSuccess: () => Promise<void>
+}
 
-function AuthModalUrlBridge({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+interface AuthModalContextValue extends AuthModalStateContextValue, AuthModalActionsContextValue {}
 
-  const parsedView = parseAuthView(searchParams.get('auth'));
-  const open = !!parsedView;
-  const view: AuthView = parsedView ?? 'login';
-  const callbackUrl = searchParams.get('callbackUrl') ?? undefined;
-  const intent = parseAuthIntent(searchParams.get('intent'));
-  const prefillEmail = searchParams.get('email') ?? undefined;
+interface AuthModalProviderProps {
+  children: ReactNode
+}
+
+const AuthModalStateContext = createContext<AuthModalStateContextValue | null>(null)
+const AuthModalActionsContext = createContext<AuthModalActionsContextValue | null>(null)
+
+export function AuthModalProvider({ children }: AuthModalProviderProps): ReactNode {
+  return (
+    <Suspense fallback={null}>
+      <AuthModalUrlBridge>{children}</AuthModalUrlBridge>
+    </Suspense>
+  )
+}
+
+export function useAuthModalActions(): AuthModalActionsContextValue {
+  const actions = useContext(AuthModalActionsContext)
+  if (!actions) {
+    throw new Error('useAuthModalActions must be used within AuthModalProvider')
+  }
+  return actions
+}
+
+export function useAuthModal(): AuthModalContextValue {
+  const state = useContext(AuthModalStateContext)
+  const actions = useContext(AuthModalActionsContext)
+  const value = useMemo(
+    () => (state && actions ? { ...state, ...actions } : null),
+    [state, actions],
+  )
+  if (!value) {
+    throw new Error('useAuthModal must be used within AuthModalProvider')
+  }
+  return value
+}
+
+function AuthModalUrlBridge({ children }: AuthModalProviderProps): ReactNode {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const parsedView = parseAuthView(searchParams.get('auth'))
+  const open = Boolean(parsedView)
+  const view: AuthView = parsedView ?? 'login'
+  const callbackUrl = searchParams.get('callbackUrl') ?? undefined
+  const intent = parseAuthIntent(searchParams.get('intent'))
+  const prefillEmail = searchParams.get('email') ?? undefined
+
+  const [hasOpened, setHasOpened] = useState(open)
+  const pathnameRef = useRef(pathname)
+  const searchParamsRef = useRef(searchParams.toString())
+
+  useEffect(() => {
+    pathnameRef.current = pathname
+    searchParamsRef.current = searchParams.toString()
+  }, [pathname, searchParams])
 
   const replaceAuthParams = useCallback(
-    (nextView: AuthView | null, options?: OpenAuthOptions) => {
-      const params = new URLSearchParams(searchParams.toString());
+    (nextView: AuthView | null, options?: OpenAuthOptions): void => {
+      const currentSearch =
+        typeof window !== 'undefined' ? window.location.search : searchParamsRef.current
+      const currentPathname =
+        typeof window !== 'undefined' ? window.location.pathname : pathnameRef.current
+      const params = new URLSearchParams(currentSearch)
 
       if (nextView) {
-        params.set('auth', nextView);
+        params.set('auth', nextView)
       } else {
-        params.delete('auth');
-        params.delete('callbackUrl');
-        params.delete('intent');
-        params.delete('email');
+        params.delete('auth')
+        params.delete('callbackUrl')
+        params.delete('intent')
+        params.delete('email')
       }
 
       if (options?.callbackUrl !== undefined) {
         if (options.callbackUrl) {
-          params.set('callbackUrl', options.callbackUrl);
+          params.set('callbackUrl', options.callbackUrl)
         } else {
-          params.delete('callbackUrl');
+          params.delete('callbackUrl')
         }
       }
 
       if (options?.intent !== undefined) {
         if (options.intent) {
-          params.set('intent', options.intent);
+          params.set('intent', options.intent)
         } else {
-          params.delete('intent');
+          params.delete('intent')
         }
       }
 
       if (options?.email !== undefined) {
         if (options.email) {
-          params.set('email', options.email);
+          params.set('email', options.email)
         } else {
-          params.delete('email');
+          params.delete('email')
         }
       } else if (nextView && nextView !== 'resend_verification') {
-        params.delete('email');
+        params.delete('email')
       }
 
-      const qs = params.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      const qs = params.toString()
+      router.replace(qs ? `${currentPathname}?${qs}` : currentPathname, { scroll: false })
     },
-    [pathname, router, searchParams]
-  );
+    [router],
+  )
 
   const openAuth = useCallback(
-    (nextView: AuthView, options?: OpenAuthOptions) => {
-      replaceAuthParams(nextView, options);
+    (nextView: AuthView, options?: OpenAuthOptions): void => {
+      setHasOpened(true)
+      replaceAuthParams(nextView, options)
     },
-    [replaceAuthParams]
-  );
+    [replaceAuthParams],
+  )
 
-  const closeAuth = useCallback(() => {
-    replaceAuthParams(null);
-  }, [replaceAuthParams]);
+  const closeAuth = useCallback((): void => {
+    replaceAuthParams(null)
+  }, [replaceAuthParams])
 
   const setAuthView = useCallback(
-    (nextView: AuthView, options?: OpenAuthOptions) => {
-      replaceAuthParams(nextView, options);
+    (nextView: AuthView, options?: OpenAuthOptions): void => {
+      replaceAuthParams(nextView, options)
     },
-    [replaceAuthParams]
-  );
+    [replaceAuthParams],
+  )
 
-  const handleLoginSuccess = useCallback(async () => {
-    const session = await getSession();
-    const targetCallback = searchParams.get('callbackUrl') ?? undefined;
-
-    closeAuth();
+  const handleLoginSuccess = useCallback(async (): Promise<void> => {
+    const currentSearch =
+      typeof window !== 'undefined' ? window.location.search : searchParamsRef.current
+    const targetCallback = new URLSearchParams(currentSearch).get('callbackUrl') ?? undefined
 
     if (targetCallback) {
-      router.push(targetCallback);
-      return;
+      closeAuth()
+      router.push(targetCallback)
+      return
     }
+
+    const session = await getSession()
+    closeAuth()
 
     if (session?.user?.role === USER_ROLES.ADMIN) {
-      router.push(ROUTE_PATH.DASHBOARD);
+      router.push(ROUTE_PATH.DASHBOARD)
     }
-  }, [closeAuth, router, searchParams]);
+  }, [closeAuth, router])
 
-  const value = useMemo(
+  const stateValue = useMemo<AuthModalStateContextValue>(
     () => ({
       open,
       view,
       callbackUrl,
       intent,
       prefillEmail,
+    }),
+    [open, view, callbackUrl, intent, prefillEmail],
+  )
+
+  const actionsValue = useMemo<AuthModalActionsContextValue>(
+    () => ({
       openAuth,
       closeAuth,
       setAuthView,
       handleLoginSuccess,
     }),
-    [
-      open,
-      view,
-      callbackUrl,
-      intent,
-      prefillEmail,
-      openAuth,
-      closeAuth,
-      setAuthView,
-      handleLoginSuccess,
-    ]
-  );
+    [openAuth, closeAuth, setAuthView, handleLoginSuccess],
+  )
 
   return (
-    <AuthModalContext.Provider value={value}>
-      {children}
-      <AuthModal />
-    </AuthModalContext.Provider>
-  );
-}
-
-export function AuthModalProvider({ children }: { children: React.ReactNode }) {
-  return (
-    <Suspense fallback={null}>
-      <AuthModalUrlBridge>{children}</AuthModalUrlBridge>
-    </Suspense>
-  );
-}
-
-export function useAuthModal(): AuthModalContextValue {
-  const ctx = useContext(AuthModalContext);
-  if (!ctx) {
-    throw new Error('useAuthModal must be used within AuthModalProvider');
-  }
-  return ctx;
+    <AuthModalActionsContext.Provider value={actionsValue}>
+      <AuthModalStateContext.Provider value={stateValue}>
+        {children}
+        {hasOpened || open ? <AuthModal /> : null}
+      </AuthModalStateContext.Provider>
+    </AuthModalActionsContext.Provider>
+  )
 }

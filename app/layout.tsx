@@ -1,15 +1,21 @@
-import type { Metadata, Viewport } from 'next'
+import dynamic from 'next/dynamic'
 import { Playfair_Display, Rubik } from 'next/font/google'
-import type { ReactNode } from 'react'
+
 import { AntdRegistry } from '@ant-design/nextjs-registry'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 
-import GoogleTag from '@/app/components/layout/analytics/GoogleTag'
 import { ThemeProvider } from '@/app/components/layout/theme-provider'
+
 import { AuthModalProvider } from './context/AuthModalProvider'
 import AuthProvider from './context/AuthProvider'
+
+import type { Metadata, Viewport } from 'next'
+import type { ReactNode } from 'react'
+
 import './globals.scss'
+
+const GoogleTag = dynamic(() => import('@/app/components/layout/analytics/GoogleTag'))
 
 const rubik = Rubik({
   subsets: ['latin', 'latin-ext'],
@@ -78,9 +84,8 @@ export default async function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode
-}>) {
-  const locale = await getLocale()
-  const messages = await getMessages()
+}>): Promise<ReactNode> {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()])
 
   return (
     <html lang={locale} className={`${rubik.variable} ${playfairDisplay.variable}`}>

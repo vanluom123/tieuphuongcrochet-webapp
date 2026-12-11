@@ -1,19 +1,23 @@
-import { Button, Result } from "antd";
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import Link from 'next/link'
 
-import { ROUTE_PATH } from "@/app/lib/constants";
+import { Button, Result } from 'antd'
+import { getTranslations } from 'next-intl/server'
 
-export const generateMetadata = async () => {
-  const t = await getTranslations('NotFound');
+import { ROUTE_PATH } from '@/app/lib/constants'
+
+import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('NotFound')
 
   return {
     title: t('title'),
   }
 }
 
-const NotFound = async () => {
-    const t = await getTranslations('NotFound');
+export default async function NotFound(): Promise<ReactNode> {
+  const t = await getTranslations('NotFound')
 
   return (
     <Result
@@ -21,12 +25,10 @@ const NotFound = async () => {
       title={t('title')}
       subTitle={t('description')}
       extra={
-        <Button className='btn-border' type="primary">
+        <Button className="btn-border" type="primary">
           <Link href={ROUTE_PATH.HOME}>{t('back_home')}</Link>
         </Button>
       }
     />
-  );
+  )
 }
-
-export default NotFound;

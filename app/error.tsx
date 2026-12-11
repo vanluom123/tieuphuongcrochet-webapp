@@ -1,15 +1,23 @@
 'use client'
-import { Button, Result } from "antd";
-import { useTranslations } from "next-intl";
 
-import { useEffect } from "react";
+import { useEffect } from 'react'
 
-const Error = ({ error, reset }: {error: Error, reset: () => void }) => {
-    const t = useTranslations('Error');
-    useEffect(() => {
-      // Log the error to an error reporting service
-      console.error(error)
-    }, [error]);
+import { Button, Result } from 'antd'
+import { useTranslations } from 'next-intl'
+
+import type { ReactNode } from 'react'
+
+interface ErrorPageProps {
+  error: Error & { digest?: string }
+  reset: () => void
+}
+
+export default function ErrorPage({ error, reset }: ErrorPageProps): ReactNode {
+  const t = useTranslations('Error')
+
+  useEffect(() => {
+    console.error(error)
+  }, [error])
 
   return (
     <Result
@@ -17,16 +25,10 @@ const Error = ({ error, reset }: {error: Error, reset: () => void }) => {
       title={t('title')}
       subTitle={t('description')}
       extra={
-          <Button className='btn-border' type="primary"
-          onClick={
-            () => reset()
-          }
-        >
+        <Button className="btn-border" type="primary" onClick={reset}>
           {t('try_again')}
         </Button>
       }
     />
-  );
+  )
 }
-
-export default Error;
