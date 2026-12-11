@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 
@@ -10,9 +11,12 @@ import { useTranslations } from 'next-intl'
 import { message } from '@/app/lib/notify'
 import share from '@/public/share.png'
 
-import SharePopupButton from './SharePopupButton'
-
 import styles from './ShareButton.module.scss'
+
+const SharePopupButton = dynamic(() => import('./SharePopupButton'), { ssr: false })
+
+const FULL_WIDTH_STYLE = { width: '100%' } as const
+const SHARE_ICON = <Image width={20} height={20} src={share} alt="Share icon" />
 
 const ShareButton = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -20,7 +24,10 @@ const ShareButton = () => {
   const pathname = usePathname()
   const url = `${process.env.NEXT_PUBLIC_URL ?? ''}${pathname}`
 
-  const handleCopyLink = async (): Promise<void> => {
+  const handleOpen = useCallback(() => setIsModalOpen(true), [])
+  const handleClose = useCallback(() => setIsModalOpen(false), [])
+
+  const handleCopyLink = useCallback(async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(url)
       message.success(t('copySuccess'))
@@ -28,35 +35,37 @@ const ShareButton = () => {
     } catch {
       message.error(t('copyError'))
     }
-  }
+  }, [url, t])
 
   return (
     <>
       <FloatButton
         shape="circle"
         className="float-share-button"
-        onClick={() => setIsModalOpen(true)}
-        icon={<Image width={20} height={20} src={share} alt="Share icon" />}
+        onClick={handleOpen}
+        icon={SHARE_ICON}
       />
-      <Modal
-        className={styles.shareModal}
-        title={t('modalTitle')}
-        open={isModalOpen}
-        width={400}
-        centered
-        footer={
-          <Space.Compact style={{ width: '100%' }}>
-            <Input readOnly value={url} style={{ width: '100%' }} />
-            <Button onClick={handleCopyLink}>{t('copyText')}</Button>
-          </Space.Compact>
-        }
-        onCancel={() => setIsModalOpen(false)}
-      >
-        <Flex align="center" justify="center">
-          <SharePopupButton platform="facebook" />
-          <SharePopupButton platform="zalo" />
-        </Flex>
-      </Modal>
+      {isModalOpen ? (
+        <Modal
+          className={styles.shareModal}
+          title={t('modalTitle')}
+          open
+          width={400}
+          centered
+          footer={
+            <Space.Compact style={FULL_WIDTH_STYLE}>
+              <Input readOnly value={url} style={FULL_WIDTH_STYLE} />
+              <Button onClick={() => void handleCopyLink()}>{t('copyText')}</Button>
+            </Space.Compact>
+          }
+          onCancel={handleClose}
+        >
+          <Flex align="center" justify="center">
+            <SharePopupButton platform="facebook" />
+            <SharePopupButton platform="zalo" />
+          </Flex>
+        </Modal>
+      ) : null}
     </>
   )
 }

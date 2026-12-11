@@ -1,5 +1,8 @@
-import { useMemo } from 'react'
+'use client'
+
+import { memo, useMemo } from 'react'
 import Link from 'next/link'
+
 import { Menu } from 'antd'
 import { useTranslations } from 'next-intl'
 
@@ -33,15 +36,17 @@ const MenuNav = ({ mode, onClickNav, currentNav }: MenuNavProps) => {
     [t],
   )
 
+  const selectedKeys = useMemo(() => [currentNav], [currentNav])
+
   return (
     <Menu
       className={styles.headerSidebar}
       mode={mode}
       onClick={onClickNav}
-      selectedKeys={[currentNav]}
+      selectedKeys={selectedKeys}
       items={menuItems}
     />
   )
 }
 
-export default MenuNav
+export default memo(MenuNav)

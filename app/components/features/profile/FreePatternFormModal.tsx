@@ -17,14 +17,25 @@ import {
 } from '@/app/lib/services/freePatternService'
 import { uploadMultipleImagesToServer } from '@/app/lib/utils'
 
-import type { Category, FileUpload, Pattern } from '@/app/lib/types'
+import type { Category, FileUpload, Pattern, TranslationStatus } from '@/app/lib/types'
 import type { UploadFile } from 'antd/es/upload'
 import type { DataNode } from 'rc-tree-select/lib/interface'
+
+const { TextArea } = Input
+const { Item } = Form
 
 const CustomEditor = dynamic(() => import('@/app/components/ui/rich-text-editor'), {
   ssr: false,
   loading: () => <div>Loading editor...</div>,
 })
+
+const STATUS_OPTIONS: TranslationStatus[] = [
+  { label: 'NONE', value: 'NONE' },
+  { label: 'PENDING', value: 'PENDING' },
+  { label: 'SUCCESS', value: 'SUCCESS' },
+]
+
+const EMPTY_FILES: FileUpload[] = []
 
 interface FreePatternFormProps {
   modalData: {
@@ -42,8 +53,6 @@ const initialPatternState: { pattern: Pattern; editorContent: string } = {
 
 const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePatternFormProps) => {
   const [form] = Form.useForm()
-  const { TextArea } = Input
-  const { Item } = Form
   const t = useTranslations('FreePattern')
 
   const [categories, setCategories] = useState<Category[]>([])
@@ -56,6 +65,8 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
   const loading = isSubmitting || isFetching
 
   useEffect(() => {
+    if (!modalData.open || categories.length > 0) return
+
     let cancelled = false
     fetchCategories().then((data) => {
       if (!cancelled) {
@@ -65,7 +76,7 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [modalData.open, categories.length])
 
   useEffect(() => {
     if (!fetchId) return
@@ -144,7 +155,7 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
       } else {
         notification.error({
           message: 'Failed',
-          description: res.message || 'An unexpected error occurred)',
+          description: res.message || 'An unexpected error occurred',
         })
       }
     } catch (error: unknown) {
@@ -168,7 +179,7 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
       onOk={onHandleOk}
       onCancel={onHandleCancel}
       afterClose={resetModalState}
-      destroyOnHidden={true}
+      destroyOnHidden
       confirmLoading={loading}
     >
       <Spin spinning={loading} tip={t('loading')}>
@@ -189,7 +200,7 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
               rules={[{ required: true, message: t('Fields.error_msg_required_images') }]}
             >
               <UploadFiles
-                files={patternState.pattern.images || []}
+                files={patternState.pattern.images || EMPTY_FILES}
                 onChangeFile={(files: UploadFile[]) => {
                   form.setFieldsValue({ images: files })
                 }}
@@ -231,23 +242,7 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
             <Row gutter={48}>
               <Col xs={24} lg={12}>
                 <Item name="status" label={t('Fields.status')}>
-                  <FreePatternStatus
-                    value={patternState.pattern.status}
-                    options={[
-                      {
-                        label: 'NONE',
-                        value: 'NONE',
-                      },
-                      {
-                        label: 'PENDING',
-                        value: 'PENDING',
-                      },
-                      {
-                        label: 'SUCCESS',
-                        value: 'SUCCESS',
-                      },
-                    ]}
-                  />
+                  <FreePatternStatus value={patternState.pattern.status} options={STATUS_OPTIONS} />
                 </Item>
               </Col>
             </Row>
@@ -257,24 +252,26 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
             </Item>
             <Item name="files" label={t('Fields.files')}>
               <UploadFiles
-                files={patternState.pattern.files || []}
+                files={patternState.pattern.files || EMPTY_FILES}
                 onChangeFile={(files: FileUpload[]) => {
-                  form.setFieldsValue({ files: files })
+                  form.setFieldsValue({ files })
                 }}
                 defaultImageMode="normal"
               />
             </Item>
             <Item name="content" label={t('Fields.content')}>
-              <CustomEditor
-                key="ckeditor-freepattern-form-use"
-                initialData={patternState.editorContent}
-                onBlur={(_, editor) => {
-                  const content = editor.getData()
-                  form.setFieldsValue({ content })
-                  setPatternState((prevState) => ({ ...prevState, editorContent: content }))
-                }}
-                page="free-pattern"
-              />
+              {modalData.open ? (
+                <CustomEditor
+                  key="ckeditor-freepattern-form-use"
+                  initialData={patternState.editorContent}
+                  onBlur={(_, editor) => {
+                    const content = editor.getData()
+                    form.setFieldsValue({ content })
+                    setPatternState((prevState) => ({ ...prevState, editorContent: content }))
+                  }}
+                  page="free-pattern"
+                />
+              ) : null}
             </Item>
           </Form>
         </div>

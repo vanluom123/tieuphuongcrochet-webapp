@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
+import dynamic from 'next/dynamic'
 
 import { Button, Form, Input, Spin } from 'antd'
 import { useTranslations } from 'next-intl'
@@ -9,12 +10,15 @@ import { REGEX } from '@/app/lib/constants'
 import { notification } from '@/app/lib/notify'
 import { registerService } from '@/app/lib/services/registerService'
 
-import ActiveAccountModal from '../ActiveAccountModal'
 import AuthTextLink from '../primitives/AuthTextLink'
 
 import type { User } from '@/app/lib/types'
 
 import styles from './AuthForm.module.scss'
+
+const ActiveAccountModal = dynamic(() => import('../ActiveAccountModal'), { ssr: false })
+
+const REQUIRED_MARK_STYLE = { color: '#ff4d4f' } as const
 
 interface RegisterFormProps {
   onNavigateLogin: () => void
@@ -42,7 +46,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
         isDisable: false,
       }))
     } else {
-      const hasStatusCodeKey = res?.statusCode && (res.statusCode === 400 || res.statusCode === 500)
+      const hasStatusCodeKey = res?.statusCode === 400 || res?.statusCode === 500
       const description =
         res?.data?.message ||
         (hasStatusCodeKey ? t(`error_register_${res.statusCode}`) : t('error_register_default'))
@@ -54,11 +58,15 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
     }
   }
 
-  const onSignIn = () => {
+  const handleCloseActiveModal = useCallback(() => {
+    setFormState((prev) => ({ ...prev, isModalVisible: false }))
+  }, [])
+
+  const onSignIn = useCallback(() => {
     setFormState((prev) => ({ ...prev, isModalVisible: false }))
     form.resetFields()
     onNavigateLogin()
-  }
+  }, [form, onNavigateLogin])
 
   return (
     <>
@@ -88,7 +96,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
               rules={[
                 { required: true, message: t('error_msg_required_email') },
                 {
-                  pattern: new RegExp(REGEX.EMAIL),
+                  pattern: REGEX.EMAIL,
                   message: t('error_msg_incorrect_email'),
                 },
               ]}
@@ -101,7 +109,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
               rules={[
                 { required: true, message: t('error_msg_required_password') },
                 {
-                  pattern: new RegExp(REGEX.PASSWORD),
+                  pattern: REGEX.PASSWORD,
                   message: t('error_msg_incorrect_password'),
                 },
               ]}
@@ -131,7 +139,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
               </p>
               <div>
                 <p>
-                  - <span style={{ color: '#ff4d4f' }}>(*)</span>: {t('note_content_1')}
+                  - <span style={REQUIRED_MARK_STYLE}>(*)</span>: {t('note_content_1')}
                 </p>
                 <p>- {t('note_content_2')}</p>
               </div>
@@ -148,13 +156,15 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onNavigateLogin }) => {
           </Form>
         </div>
       </Spin>
-      <ActiveAccountModal
-        isOpen={formState.isModalVisible}
-        email={registeredEmail}
-        onClick={onSignIn}
-        onCancel={() => setFormState((prev) => ({ ...prev, isModalVisible: false }))}
-        onEditEmail={() => setFormState((prev) => ({ ...prev, isModalVisible: false }))}
-      />
+      {formState.isModalVisible ? (
+        <ActiveAccountModal
+          isOpen={formState.isModalVisible}
+          email={registeredEmail}
+          onClick={onSignIn}
+          onCancel={handleCloseActiveModal}
+          onEditEmail={handleCloseActiveModal}
+        />
+      ) : null}
     </>
   )
 }

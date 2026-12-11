@@ -15,6 +15,15 @@ import type { TablePaginationConfig, TableProps } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { DataType } from '@/app/lib/types'
 
+const PAGE_SIZE_OPTIONS = [10, 20, 50]
+const EDIT_BUTTON_STYLE = { marginRight: '10px' } as const
+const FULL_WIDTH_STYLE = { width: '100%' } as const
+const EDIT_ICON = <EditOutlined />
+const DELETE_ICON = <DeleteOutlined />
+
+const showTotalItems = (total: number, range: [number, number]): string =>
+  `${range[0]}-${range[1]} of ${total} items`
+
 export interface AdminTableRecord {
   key?: string | number
   id?: string | number
@@ -110,14 +119,14 @@ const DataTable = <TRecord extends AdminTableRecord = DataType>({
         return hasRows ? (
           <>
             <Button
-              style={{ marginRight: '10px' }}
+              style={EDIT_BUTTON_STYLE}
               shape="circle"
-              icon={<EditOutlined />}
+              icon={EDIT_ICON}
               onClick={() => onEditRecord(recordKey, record)}
             />
             <Button
               shape="circle"
-              icon={<DeleteOutlined />}
+              icon={DELETE_ICON}
               onClick={() => showConfirmDelete(recordKey, onDeleteRecord)}
             />
           </>
@@ -158,15 +167,15 @@ const DataTable = <TRecord extends AdminTableRecord = DataType>({
           render: (_value, record) => {
             const recordKey = record.key ?? record.id ?? ''
             return hasRows ? (
-              <Space className="justify-center" size="small" wrap style={{ width: '100%' }}>
+              <Space className="justify-center" size="small" wrap style={FULL_WIDTH_STYLE}>
                 <Button
                   shape="circle"
-                  icon={<EditOutlined />}
+                  icon={EDIT_ICON}
                   onClick={() => onEditRecord(recordKey, record)}
                 />
                 <Button
                   shape="circle"
-                  icon={<DeleteOutlined />}
+                  icon={DELETE_ICON}
                   onClick={() => showConfirmDelete(recordKey, onDeleteRecord)}
                 />
               </Space>
@@ -178,7 +187,7 @@ const DataTable = <TRecord extends AdminTableRecord = DataType>({
 
   const paginationProps: false | TablePaginationConfig = visiblePagination
     ? {
-        pageSizeOptions: [10, 20, 50],
+        pageSizeOptions: PAGE_SIZE_OPTIONS,
         showSizeChanger: true,
         showQuickJumper: true,
         pageSize,
@@ -186,7 +195,7 @@ const DataTable = <TRecord extends AdminTableRecord = DataType>({
         ...(totalPageSize !== -1 ? { total: totalPageSize } : {}),
         ...(onPageChange ? { onChange: onPageChange } : {}),
         ...(onShowSizeChange ? { onShowSizeChange } : {}),
-        showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
+        showTotal: showTotalItems,
       }
     : false
 

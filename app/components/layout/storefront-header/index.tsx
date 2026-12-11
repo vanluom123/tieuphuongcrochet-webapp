@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Layout } from 'antd'
+
 import { MenuOutlined } from '@ant-design/icons'
+import { Layout } from 'antd'
 
 import NotificationBell from '@/app/components/features/notifications/NotificationBell'
 import { ROUTE_PATH } from '@/app/lib/constants'
@@ -18,6 +19,8 @@ import UserAccount from './UserAccount'
 
 import styles from './StorefrontHeader.module.scss'
 
+const { Header } = Layout
+
 interface NavigationProps {
   currentNav: string
   setCurrentNav: (nav: string) => void
@@ -25,8 +28,6 @@ interface NavigationProps {
 
 const Navigation = ({ currentNav, setCurrentNav }: NavigationProps) => {
   const [isOpenSidebar, setIsOpenSidebar] = useState(false)
-
-  const { Header } = Layout
   const pathname = usePathname()
 
   useEffect(() => {
@@ -34,26 +35,31 @@ const Navigation = ({ currentNav, setCurrentNav }: NavigationProps) => {
     setCurrentNav(`/${nav}`)
   }, [pathname, setCurrentNav])
 
-  const onClickNav = (e: { key: string }) => {
-    const key = e.key
-    if (key) {
-      setCurrentNav(key)
-      if (isOpenSidebar) {
+  const onClickNav = useCallback(
+    (e: { key: string }) => {
+      const key = e.key
+      if (key) {
+        setCurrentNav(key)
         setIsOpenSidebar(false)
       }
-    }
-  }
+    },
+    [setCurrentNav],
+  )
 
-  const onHome = () => {
+  const onHome = useCallback(() => {
     setCurrentNav(ROUTE_PATH.HOME)
-  }
+  }, [setCurrentNav])
+
+  const handleOpenSidebar = useCallback(() => {
+    setIsOpenSidebar(true)
+  }, [])
 
   return (
     <>
       <Header className={`${styles.headerWrap} header-wrap`}>
         <div className={`${styles.headerUser} header-user`}>
           <div className={styles.sidebarMenuIcon}>
-            <MenuOutlined onClick={() => setIsOpenSidebar(true)} />
+            <MenuOutlined onClick={handleOpenSidebar} />
           </div>
           <div className={styles.headerLogo}>
             <Link href={ROUTE_PATH.HOME} onClick={onHome}>

@@ -14,6 +14,10 @@ import AuthTextLink from '../primitives/AuthTextLink'
 
 import styles from './AuthForm.module.scss'
 
+const MAIL_ICON = <MailOutlined className="site-form-item-icon" />
+const LEFT_ICON = <LeftOutlined style={{ fontSize: 12 }} />
+const BACK_ROW_STYLE = { width: '100%', marginTop: 16 } as const
+
 interface ResendVerificationFormProps {
   initialEmail?: string
   onBackToLogin: () => void
@@ -81,7 +85,7 @@ const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
             rules={[
               { required: true, message: t('error_msg_required_email') },
               {
-                pattern: new RegExp(REGEX.EMAIL),
+                pattern: REGEX.EMAIL,
                 message: t('error_msg_incorrect_email'),
               },
             ]}
@@ -89,7 +93,7 @@ const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
             <Input
               maxLength={100}
               placeholder={t('input_email')}
-              prefix={<MailOutlined className="site-form-item-icon" />}
+              prefix={MAIL_ICON}
               autoComplete="email"
             />
           </Form.Item>
@@ -108,11 +112,11 @@ const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
             <Flex
               justify="space-between"
               align="center"
-              style={{ width: '100%', marginTop: 16 }}
+              style={BACK_ROW_STYLE}
               className="auth-form-back-row"
             >
               <AuthTextLink onClick={onBackToLogin}>
-                <LeftOutlined style={{ fontSize: 12 }} /> {t('back_to_login')}
+                {LEFT_ICON} {t('back_to_login')}
               </AuthTextLink>
               <AuthTextLink onClick={onNavigateRegister}>{t('back_to_register')}</AuthTextLink>
             </Flex>

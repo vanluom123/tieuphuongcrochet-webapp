@@ -20,6 +20,13 @@ import type { Pattern, Product } from '@/app/lib/types'
 
 import styles from './DetailIntroCard.module.scss'
 
+const ROW_GUTTER: [number, number] = [20, 20]
+const USER_ICON = <UserOutlined />
+const HEADER_EYE_ICON = <EyeOutlined className={styles.statIconHeader} />
+const HEADER_HEART_ICON = <HeartOutlined className={styles.statIconHeader} />
+const META_EYE_ICON = <EyeOutlined className={styles.statIconMeta} />
+const META_HEART_ICON = <HeartOutlined className={styles.statIconMeta} />
+
 interface IntroductionCardProps {
   data: Pattern | Product
   isShowThumbnail?: boolean
@@ -62,39 +69,39 @@ const IntroductionCard = ({
 
   return (
     <div className={styles.introductionCard}>
-      {username && (
+      {username ? (
         <Affix offsetTop={0}>
           <Flex align="center" justify="space-between" className={styles.creatorBar}>
             <div className={styles.creator}>
-              {userAvatar ? <Avatar size="default" src={userAvatar} /> : <UserOutlined />}
+              {userAvatar ? <Avatar size="default" src={userAvatar} /> : USER_ICON}
               <Link href={`${ROUTE_PATH.PROFILE}/${userId}`} className={styles.creatorLink}>
                 {username}
               </Link>
             </div>
             <Flex align="center" gap={12}>
-              {typeof currentViewCount === 'number' && (
+              {typeof currentViewCount === 'number' ? (
                 <Flex align="center" gap={4} className={styles.statItem}>
-                  <EyeOutlined className={styles.statIconHeader} />
+                  {HEADER_EYE_ICON}
                   <span>{currentViewCount}</span>
                 </Flex>
-              )}
-              {typeof currentLikeCount === 'number' && (
+              ) : null}
+              {typeof currentLikeCount === 'number' ? (
                 <Flex align="center" gap={4} className={styles.statItem}>
-                  <HeartOutlined className={styles.statIconHeader} />
+                  {HEADER_HEART_ICON}
                   <span>{currentLikeCount}</span>
                 </Flex>
-              )}
+              ) : null}
             </Flex>
           </Flex>
         </Affix>
-      )}
+      ) : null}
 
-      <Row gutter={[20, 20]}>
+      <Row gutter={ROW_GUTTER}>
         <Col span={24} />
 
         <Col xs={24} md={12}>
           <DownloadImage width="100%" src={activeThumbnail.src} preview={isPreviewAvatar} />
-          {images && images.length > 1 && isShowThumbnail && (
+          {images && images.length > 1 && isShowThumbnail ? (
             <DetailThumbnailSlider
               images={images}
               activeIndex={activeThumbnail.index}
@@ -106,42 +113,42 @@ const IntroductionCard = ({
               onClickPrev={onClickPrev}
               onClickNext={onClickNext}
             />
-          )}
+          ) : null}
         </Col>
         <Col xs={24} md={12}>
           <div className="text-box">
             <h1 className={`${styles.cardTitle} mt-0`}>{name}</h1>
             <Flex align="center" gap={12} wrap="wrap" className={styles.metaRow}>
-              {status && status !== TRANSLATION_STATUS.NONE && (
+              {status && status !== TRANSLATION_STATUS.NONE ? (
                 <div>
                   <Tag className="status-tag" color={getStatusColor(status || 'NONE')}>
                     {t(`status.${status}`)}
                   </Tag>
                 </div>
-              )}
-              {typeof currentViewCount === 'number' && (
+              ) : null}
+              {typeof currentViewCount === 'number' ? (
                 <Flex align="center" gap={4} className={styles.statItem}>
-                  <EyeOutlined className={styles.statIconMeta} />
+                  {META_EYE_ICON}
                   <span>
                     {currentViewCount} {t('views')}
                   </span>
                 </Flex>
-              )}
-              {typeof currentLikeCount === 'number' && (
+              ) : null}
+              {typeof currentLikeCount === 'number' ? (
                 <Flex align="center" gap={4} className={styles.statItem}>
-                  <HeartOutlined className={styles.statIconMeta} />
+                  {META_HEART_ICON}
                   <span>{currentLikeCount}</span>
                 </Flex>
-              )}
+              ) : null}
             </Flex>
 
-            {author && (
+            {author ? (
               <span className={`${styles.author} author`}>
                 {t('author')}:&nbsp;<i>{author}</i>
               </span>
-            )}
-            {description && <p className="description">{description}</p>}
-            {price && (
+            ) : null}
+            {description ? <p className="description">{description}</p> : null}
+            {price ? (
               <>
                 <Divider />
                 <Space direction="vertical" size="middle">
@@ -153,7 +160,7 @@ const IntroductionCard = ({
                   </Link>
                 </Space>
               </>
-            )}
+            ) : null}
           </div>
         </Col>
       </Row>

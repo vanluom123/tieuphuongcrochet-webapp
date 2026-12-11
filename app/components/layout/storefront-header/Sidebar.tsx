@@ -1,6 +1,9 @@
-import { memo } from 'react'
+'use client'
+
+import { memo, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+
 import { Drawer } from 'antd'
 import { useTranslations } from 'next-intl'
 
@@ -19,7 +22,7 @@ interface SidebarNavProps {
 
 const SidebarNav = memo(({ isOpenSidebar, setIsOpenSidebar, children }: SidebarNavProps) => {
   const t = useTranslations('App')
-  const handleClose = () => setIsOpenSidebar(false)
+  const handleClose = useCallback(() => setIsOpenSidebar(false), [setIsOpenSidebar])
 
   return (
     <Drawer
@@ -30,7 +33,7 @@ const SidebarNav = memo(({ isOpenSidebar, setIsOpenSidebar, children }: SidebarN
       onClose={handleClose}
       extra={
         <Link href={ROUTE_PATH.HOME} className={styles.drawerMenuHeaderLogo}>
-          <Image width={50} height={50} src={logo} alt="Tiểu Phương crochet" priority />
+          <Image width={50} height={50} src={logo} alt="Tiểu Phương crochet" />
           <span className={styles.logoText}>{t('title_mobile')}</span>
         </Link>
       }

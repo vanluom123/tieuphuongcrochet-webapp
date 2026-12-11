@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo } from 'react'
 import Link from 'next/link'
 
 import { Card } from 'antd'
@@ -13,19 +13,23 @@ import type { Post } from '@/app/lib/types'
 
 import styles from './BlogCard.module.scss'
 
+const { Meta } = Card
+
+const MONTH_FORMATTER = new Intl.DateTimeFormat('en', { month: 'short' })
+const DAY_FORMATTER = new Intl.DateTimeFormat('en', { day: '2-digit' })
+
 interface BlogCardProps {
   item: Post
   onReadDetail?: () => void
 }
 
 const BlogCard = ({ item, onReadDetail }: BlogCardProps) => {
-  const { Meta } = Card
   const { createdDate, title, src, id } = item
   const detailPath = `${ROUTE_PATH.BLOG}/${id}`
 
   const date = new Date(createdDate)
-  const month = new Intl.DateTimeFormat('en', { month: 'short' }).format(date)
-  const day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date)
+  const month = MONTH_FORMATTER.format(date)
+  const day = DAY_FORMATTER.format(date)
 
   return (
     <Card
@@ -57,4 +61,4 @@ const BlogCard = ({ item, onReadDetail }: BlogCardProps) => {
   )
 }
 
-export default BlogCard
+export default memo(BlogCard)

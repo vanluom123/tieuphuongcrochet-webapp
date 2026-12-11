@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo, useCallback } from 'react'
 import Link from 'next/link'
 
 import { UserOutlined } from '@ant-design/icons'
@@ -14,6 +14,9 @@ import type { DataType } from '@/app/lib/types'
 
 import styles from './CatalogListItem.module.scss'
 
+const ROW_GUTTER = { sm: 8, md: 24, lg: 48 }
+const USER_ICON = <UserOutlined />
+
 interface ListViewItemProps {
   data: DataType
   onPreview?: () => void
@@ -25,14 +28,14 @@ const ListViewItem = ({ data, onPreview, onReadDetail, onShopping }: ListViewIte
   const { price, name, src, author, link, description, currency_code, imagesPreview } = data
   const t = useTranslations('ListViewItem')
 
-  const handleClick = () => {
+  const handleClick = useCallback(() => {
     onReadDetail?.()
     onPreview?.()
     onShopping?.()
-  }
+  }, [onReadDetail, onPreview, onShopping])
 
   return (
-    <Row gutter={{ sm: 8, md: 24, lg: 48 }} className={styles.listCardItem}>
+    <Row gutter={ROW_GUTTER} className={styles.listCardItem}>
       <Col xs={24} sm={8} lg={7}>
         <Image.PreviewGroup items={imagesPreview}>
           <Image alt={name} src={src} fallback={IMAGE_FALLBACK} />
@@ -45,16 +48,16 @@ const ListViewItem = ({ data, onPreview, onReadDetail, onShopping }: ListViewIte
             <Button className={styles.title} type="link" onClick={handleClick}>
               {name}
             </Button>
-            {author && (
+            {author ? (
               <p className="author">
-                <UserOutlined />
+                {USER_ICON}
                 &nbsp;{t('intro_author')}&nbsp;{author}
               </p>
-            )}
+            ) : null}
             <p>{description}</p>
           </div>
 
-          {price && (
+          {price ? (
             <>
               <Divider />
               <Flex align="center" justify="space-between">
@@ -66,11 +69,11 @@ const ListViewItem = ({ data, onPreview, onReadDetail, onShopping }: ListViewIte
                 </div>
               </Flex>
             </>
-          )}
+          ) : null}
         </div>
       </Col>
     </Row>
   )
 }
 
-export default ListViewItem
+export default memo(ListViewItem)

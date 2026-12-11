@@ -1,5 +1,8 @@
-import { useCallback, useMemo } from 'react'
+'use client'
+
+import { memo, useCallback, useMemo } from 'react'
 import Link from 'next/link'
+
 import { Breadcrumb } from 'antd'
 import { useTranslations } from 'next-intl'
 
@@ -8,22 +11,29 @@ import { getBannersByType } from '@/app/lib/utils'
 import breadcrumb_background from '@/public/breadcrumb.jpg'
 
 import type { BreadcrumbProps } from 'antd'
-import type { Banner, BreadCrumbItem, TBannerType } from '@/app/lib/types'
+import type { Banner, TBannerType } from '@/app/lib/types'
 
 import styles from './BreadCrumbs.module.scss'
+
+const EMPTY_BANNERS: Banner[] = []
+
+type BreadcrumbRouteItem = {
+  path: string
+  title: string
+}
 
 interface BreadCrumbsProps {
   pathname: string
   banners?: Banner[]
 }
 
-const BreadCrumbs = ({ pathname = '', banners = [] }: BreadCrumbsProps) => {
+const BreadCrumbs = ({ pathname = '', banners = EMPTY_BANNERS }: BreadCrumbsProps) => {
   const t = useTranslations('MenuNav')
 
   const { crumbs, titlePage, bannerType } = useMemo(() => {
     const pathSegments = pathname.split('/')
 
-    const crumbs = pathSegments.reduce<BreadCrumbItem[]>((acc, crumb) => {
+    const crumbs = pathSegments.reduce<BreadcrumbRouteItem[]>((acc, crumb) => {
       if (crumb === '') {
         acc.push({ path: ROUTE_PATH.HOME, title: 'home' })
       } else {
@@ -62,14 +72,11 @@ const BreadCrumbs = ({ pathname = '', banners = [] }: BreadCrumbsProps) => {
       <div className="container">
         <div className={styles.breadCrumbsTitle}>
           <h3 className={styles.titlePage}>{t(titlePage)}</h3>
-          <Breadcrumb
-            items={crumbs.map(({ path, title }) => ({ path, title }))}
-            itemRender={itemRender}
-          />
+          <Breadcrumb items={crumbs} itemRender={itemRender} />
         </div>
       </div>
     </div>
   )
 }
 
-export default BreadCrumbs
+export default memo(BreadCrumbs)

@@ -2,17 +2,26 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Modal } from 'antd'
+
 import { ExportOutlined, FieldTimeOutlined, LinkOutlined } from '@ant-design/icons'
+import { Button, Modal } from 'antd'
 import { useTranslations } from 'next-intl'
-import { VideoPopup } from '@/app/lib/types'
+
 import {
   formatCtaLink,
   isSafeCtaUrl,
   resolveVideoEmbedUrl,
   VIDEO_POPUP_CLOSE_COUNTDOWN_SEC,
 } from './videoPopup.utils'
+
+import type { VideoPopup } from '@/app/lib/types'
+
 import styles from './VideoPopupModal.module.scss'
+
+const EMPTY_CLIPS: NonNullable<VideoPopup['clips']> = []
+const LINK_ICON = <LinkOutlined aria-hidden="true" />
+const EXPORT_ICON = <ExportOutlined aria-hidden="true" />
+const TIME_ICON = <FieldTimeOutlined aria-hidden="true" />
 
 interface VideoPopupModalProps {
   popup: VideoPopup
@@ -28,7 +37,7 @@ export default function VideoPopupModal({ popup, onCompleted }: VideoPopupModalP
     () => typeof document === 'undefined' || document.visibilityState === 'visible',
   )
 
-  const clips = popup.clips ?? []
+  const clips = popup.clips ?? EMPTY_CLIPS
   const clip = clips[clipIndex]
   const embedUrl = clip ? resolveVideoEmbedUrl(clip.videoUrl, { autoplay: true }) : null
   const ctaUrl = formatCtaLink(clip?.ctaUrl ?? '')
@@ -62,15 +71,14 @@ export default function VideoPopupModal({ popup, onCompleted }: VideoPopupModalP
   const ctaLabel = clip?.label || t('cta_fallback')
   const ctaContent = (
     <>
-      <LinkOutlined aria-hidden="true" />
+      {LINK_ICON}
       <span>{ctaLabel}</span>
-      {!isInternalCta ? <ExportOutlined aria-hidden="true" /> : null}
+      {!isInternalCta ? EXPORT_ICON : null}
     </>
   )
 
-  const ctaButton =
-    showCta &&
-    (isInternalCta ? (
+  const ctaButton = showCta ? (
+    isInternalCta ? (
       <Button
         type="primary"
         className={styles.cta}
@@ -92,7 +100,8 @@ export default function VideoPopupModal({ popup, onCompleted }: VideoPopupModalP
       >
         {ctaContent}
       </Button>
-    ))
+    )
+  ) : null
 
   return (
     <Modal
@@ -110,7 +119,7 @@ export default function VideoPopupModal({ popup, onCompleted }: VideoPopupModalP
           <span>{t('clip_progress', { current: clipIndex + 1, total: clips.length })}</span>
           {!canClose ? (
             <span className={styles.countdown} aria-live="polite">
-              <FieldTimeOutlined aria-hidden="true" />
+              {TIME_ICON}
               <span>{t('close_in', { seconds: secondsLeft })}</span>
             </span>
           ) : null}

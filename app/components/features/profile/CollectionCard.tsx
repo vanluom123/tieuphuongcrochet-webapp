@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo, useCallback } from 'react'
 
 import { DeleteOutlined, EditOutlined, FolderOutlined } from '@ant-design/icons'
 import { Card, Flex, Tooltip, Typography } from 'antd'
@@ -13,6 +13,17 @@ import type { Collection } from '@/app/lib/types'
 import styles from './CollectionCard.module.scss'
 
 const { Title, Text } = Typography
+
+const EMPTY_ACTIONS: React.ReactNode[] = []
+const PLACEHOLDER_COVER = (
+  <div className={styles.collectionPlaceholder}>
+    <FolderOutlined />
+  </div>
+)
+const EDIT_ICON = <EditOutlined style={{ fontSize: 18 }} />
+const DELETE_ICON = <DeleteOutlined style={{ fontSize: 18 }} />
+const TITLE_ELLIPSIS = { rows: 1 } as const
+const DESCRIPTION_ELLIPSIS = { tooltip: true } as const
 
 interface CollectionCardProps {
   collection: Collection
@@ -32,19 +43,21 @@ const CollectionCard = ({
   const t = useTranslations('Profile')
   const { name, description, totalPatterns, avatar } = collection
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (onEdit) {
-      onEdit()
-    }
-  }
+  const handleEdit = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation()
+      onEdit?.()
+    },
+    [onEdit],
+  )
 
-  const handleDelete = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (onDelete) {
-      onDelete()
-    }
-  }
+  const handleDelete = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation()
+      onDelete?.()
+    },
+    [onDelete],
+  )
 
   return (
     <Card
@@ -55,9 +68,7 @@ const CollectionCard = ({
         avatar ? (
           <CustomNextImage src={avatar} alt={name} className={styles.collectionThumbnail} />
         ) : (
-          <div className={styles.collectionPlaceholder}>
-            <FolderOutlined />
-          </div>
+          PLACEHOLDER_COVER
         )
       }
       actions={
@@ -65,32 +76,32 @@ const CollectionCard = ({
           ? [
               <Tooltip key="edit-tooltip" color="#fc8282" title="edit">
                 <span key="edit" onClick={handleEdit}>
-                  <EditOutlined style={{ fontSize: 18 }} />
+                  {EDIT_ICON}
                 </span>
               </Tooltip>,
               <Tooltip key="delete-tooltip" color="#fc8282" title="delete">
                 <span key="delete" onClick={handleDelete}>
-                  <DeleteOutlined style={{ fontSize: 18 }} />
+                  {DELETE_ICON}
                 </span>
               </Tooltip>,
             ]
-          : []
+          : EMPTY_ACTIONS
       }
     >
       <Flex vertical gap={8}>
-        <Title level={5} ellipsis={{ rows: 1 }} className={styles.collectionName}>
+        <Title level={5} ellipsis={TITLE_ELLIPSIS} className={styles.collectionName}>
           {name}
         </Title>
 
-        {description && (
+        {description ? (
           <Text
             type="secondary"
-            ellipsis={{ tooltip: true }}
+            ellipsis={DESCRIPTION_ELLIPSIS}
             className={styles.collectionDescription}
           >
             {description}
           </Text>
-        )}
+        ) : null}
 
         <Text className={styles.collectionCount}>
           {t('collections.itemCount')} ({totalPatterns})
@@ -100,4 +111,4 @@ const CollectionCard = ({
   )
 }
 
-export default CollectionCard
+export default memo(CollectionCard)

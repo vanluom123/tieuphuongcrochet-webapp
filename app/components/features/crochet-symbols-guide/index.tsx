@@ -1,12 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import {
-  BookOutlined,
-  DownOutlined,
-  ExportOutlined,
-  ShoppingOutlined,
-} from '@ant-design/icons'
+import { memo, useState } from 'react'
+
+import { BookOutlined, DownOutlined, ExportOutlined, ShoppingOutlined } from '@ant-design/icons'
+
 import styles from './crochetSymbolsGuide.module.scss'
 
 type SymbolCategory = 'basic' | 'shaping' | 'notation'
@@ -21,105 +18,57 @@ interface CrochetSymbolItem {
 
 const SUPPLIES_URL = 'https://mycollection.shop/tiemlentieuconuong'
 
-const CROCHET_SYMBOLS: CrochetSymbolItem[] = [
-  {
-    code: 'MR',
-    vi: 'Vòng tròn ma thuật',
-    en: 'Magic Ring',
-    category: 'basic',
-  },
-  {
-    code: 'X / sc',
-    vi: 'Mũi đơn',
-    en: 'Single crochet',
-    category: 'basic',
-  },
-  {
-    code: 'V / inc',
-    vi: '2 mũi đơn chung chân',
-    en: 'Increase',
-    category: 'shaping',
-  },
-  {
-    code: 'W',
-    vi: '3 mũi đơn chung chân',
-    en: 'Triple increase',
-    category: 'shaping',
-  },
-  {
-    code: 'A / dec',
-    vi: 'Giảm mũi (2 mũi đơn chụm đầu)',
-    en: 'Decrease',
-    category: 'shaping',
-  },
-  {
-    code: 'Ch',
-    vi: 'Mũi bính',
-    en: 'Chain stitch',
-    category: 'basic',
-  },
-  {
-    code: 'S / sl / slst',
-    vi: 'Mũi trượt',
-    en: 'Slip stitch',
-    category: 'basic',
-  },
-  {
-    code: 'T / hdc',
-    vi: 'Mũi nửa kép',
-    en: 'Half double crochet',
-    category: 'basic',
-  },
-  {
-    code: 'F / dc',
-    vi: 'Mũi kép đơn',
-    en: 'Double crochet',
-    category: 'basic',
-  },
-  {
-    code: 'E / tr',
-    vi: 'Mũi kép đôi',
-    en: 'Treble crochet',
-    category: 'basic',
-  },
-  {
-    code: 'FLO',
-    vi: 'Móc vào cạnh trước của mũi',
-    en: 'Front loop only',
-    category: 'shaping',
-  },
-  {
-    code: 'BLO',
-    vi: 'Móc vào cạnh sau của mũi',
-    en: 'Back loop only',
-    category: 'shaping',
-  },
-  {
-    code: 'K',
-    vi: 'Bỏ qua 1 mũi',
-    en: 'Skip stitch',
-    category: 'shaping',
-  },
+const CROCHET_SYMBOLS: readonly CrochetSymbolItem[] = [
+  { code: 'MR', vi: 'Vòng tròn ma thuật', en: 'Magic Ring', category: 'basic' },
+  { code: 'X / sc', vi: 'Mũi đơn', en: 'Single crochet', category: 'basic' },
+  { code: 'V / inc', vi: '2 mũi đơn chung chân', en: 'Increase', category: 'shaping' },
+  { code: 'W', vi: '3 mũi đơn chung chân', en: 'Triple increase', category: 'shaping' },
+  { code: 'A / dec', vi: 'Giảm mũi (2 mũi đơn chụm đầu)', en: 'Decrease', category: 'shaping' },
+  { code: 'Ch', vi: 'Mũi bính', en: 'Chain stitch', category: 'basic' },
+  { code: 'S / sl / slst', vi: 'Mũi trượt', en: 'Slip stitch', category: 'basic' },
+  { code: 'T / hdc', vi: 'Mũi nửa kép', en: 'Half double crochet', category: 'basic' },
+  { code: 'F / dc', vi: 'Mũi kép đơn', en: 'Double crochet', category: 'basic' },
+  { code: 'E / tr', vi: 'Mũi kép đôi', en: 'Treble crochet', category: 'basic' },
+  { code: 'FLO', vi: 'Móc vào cạnh trước của mũi', en: 'Front loop only', category: 'shaping' },
+  { code: 'BLO', vi: 'Móc vào cạnh sau của mũi', en: 'Back loop only', category: 'shaping' },
+  { code: 'K', vi: 'Bỏ qua 1 mũi', en: 'Skip stitch', category: 'shaping' },
   {
     code: '[...]',
     vi: 'Số mũi trong 1 vòng',
     en: 'Number of stitches in one round',
     category: 'notation',
   },
-  {
-    code: 'R',
-    vi: 'Vòng',
-    en: 'Round',
-    category: 'notation',
-  },
+  { code: 'R', vi: 'Vòng', en: 'Round', category: 'notation' },
 ]
 
-const FILTER_OPTIONS: Array<{ key: FilterKey; label: string }> = [
+const FILTER_OPTIONS: ReadonlyArray<{ key: FilterKey; label: string }> = [
   { key: 'all', label: 'Tất cả' },
   { key: 'basic', label: 'Mũi cơ bản' },
   { key: 'shaping', label: 'Tăng, giảm & biến thể' },
   { key: 'notation', label: 'Đọc chart' },
 ]
+
+const SYMBOLS_BY_FILTER: Record<FilterKey, readonly CrochetSymbolItem[]> = (() => {
+  const basic: CrochetSymbolItem[] = []
+  const shaping: CrochetSymbolItem[] = []
+  const notation: CrochetSymbolItem[] = []
+  for (const item of CROCHET_SYMBOLS) {
+    if (item.category === 'basic') basic.push(item)
+    else if (item.category === 'shaping') shaping.push(item)
+    else notation.push(item)
+  }
+  return {
+    all: CROCHET_SYMBOLS,
+    basic,
+    shaping,
+    notation,
+  }
+})()
+
+const BOOK_ICON = <BookOutlined />
+const DOWN_ICON = <DownOutlined />
+const SHOPPING_ICON = <ShoppingOutlined />
+const EXPORT_ICON = <ExportOutlined className={styles.externalIcon} />
 
 interface CrochetSymbolsGuideProps {
   defaultOpen?: boolean
@@ -129,31 +78,10 @@ const CrochetSymbolsGuide = ({ defaultOpen = true }: CrochetSymbolsGuideProps) =
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all')
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<FilterKey, number> = {
-      all: CROCHET_SYMBOLS.length,
-      basic: 0,
-      shaping: 0,
-      notation: 0,
-    }
-    for (const item of CROCHET_SYMBOLS) {
-      counts[item.category] += 1
-    }
-    return counts
-  }, [])
-
-  const filteredSymbols = useMemo(() => {
-    if (activeFilter === 'all') {
-      return CROCHET_SYMBOLS
-    }
-    return CROCHET_SYMBOLS.filter((item) => item.category === activeFilter)
-  }, [activeFilter])
+  const filteredSymbols = SYMBOLS_BY_FILTER[activeFilter]
 
   return (
-    <section
-      aria-label="Ký hiệu móc len và nguyên liệu"
-      className={styles.wrapper}
-    >
+    <section aria-label="Ký hiệu móc len và nguyên liệu" className={styles.wrapper}>
       <div className={styles.header}>
         <button
           type="button"
@@ -164,20 +92,16 @@ const CrochetSymbolsGuide = ({ defaultOpen = true }: CrochetSymbolsGuideProps) =
         >
           <span className={styles.headerMain}>
             <span className={styles.iconBadge} aria-hidden="true">
-              <BookOutlined />
+              {BOOK_ICON}
             </span>
-            <span className={styles.title}>
-              Ký hiệu móc len / Crochet symbols
-            </span>
-            <span className={styles.countPill}>
-              {CROCHET_SYMBOLS.length} ký hiệu
-            </span>
+            <span className={styles.title}>Ký hiệu móc len / Crochet symbols</span>
+            <span className={styles.countPill}>{CROCHET_SYMBOLS.length} ký hiệu</span>
           </span>
           <span
             className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}
             aria-hidden="true"
           >
-            <DownOutlined />
+            {DOWN_ICON}
           </span>
         </button>
 
@@ -187,18 +111,14 @@ const CrochetSymbolsGuide = ({ defaultOpen = true }: CrochetSymbolsGuideProps) =
           target="_blank"
           rel="noopener noreferrer"
         >
-          <ShoppingOutlined />
+          {SHOPPING_ICON}
           <span>Len &amp; phụ kiện</span>
         </a>
       </div>
 
-      {isOpen && (
+      {isOpen ? (
         <div id="crochet-symbols-panel" className={styles.body}>
-          <div
-            className={styles.filterBar}
-            role="group"
-            aria-label="Lọc theo nhóm ký hiệu"
-          >
+          <div className={styles.filterBar} role="group" aria-label="Lọc theo nhóm ký hiệu">
             {FILTER_OPTIONS.map((option) => {
               const isActive = activeFilter === option.key
               return (
@@ -206,15 +126,11 @@ const CrochetSymbolsGuide = ({ defaultOpen = true }: CrochetSymbolsGuideProps) =
                   key={option.key}
                   type="button"
                   aria-pressed={isActive}
-                  className={`${styles.filterPill} ${
-                    isActive ? styles.filterPillActive : ''
-                  }`}
+                  className={`${styles.filterPill} ${isActive ? styles.filterPillActive : ''}`}
                   onClick={() => setActiveFilter(option.key)}
                 >
                   <span>{option.label}</span>
-                  <span className={styles.filterCount}>
-                    {categoryCounts[option.key]}
-                  </span>
+                  <span className={styles.filterCount}>{SYMBOLS_BY_FILTER[option.key].length}</span>
                 </button>
               )
             })}
@@ -239,15 +155,12 @@ const CrochetSymbolsGuide = ({ defaultOpen = true }: CrochetSymbolsGuideProps) =
                 <code className={styles.exampleCode}>R1: 6x</code>
                 <span className={styles.exampleEn}>6 sc in a magic ring</span>
               </div>
-              <p className={styles.exampleVi}>
-                Vòng 1: Móc 6 mũi đơn vào vòng tròn ma thuật.
-              </p>
+              <p className={styles.exampleVi}>Vòng 1: Móc 6 mũi đơn vào vòng tròn ma thuật.</p>
             </div>
 
             <div className={styles.suppliesBox}>
               <p className={styles.suppliesCopy}>
-                Một số shop len, phụ kiện móc len, trang trí, chụp hình mình đã
-                mua:
+                Một số shop len, phụ kiện móc len, trang trí, chụp hình mình đã mua:
               </p>
               <a
                 className={styles.suppliesButton}
@@ -255,16 +168,16 @@ const CrochetSymbolsGuide = ({ defaultOpen = true }: CrochetSymbolsGuideProps) =
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <ShoppingOutlined />
+                {SHOPPING_ICON}
                 <span>Len và phụ kiện</span>
-                <ExportOutlined className={styles.externalIcon} />
+                {EXPORT_ICON}
               </a>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </section>
   )
 }
 
-export default CrochetSymbolsGuide
+export default memo(CrochetSymbolsGuide)

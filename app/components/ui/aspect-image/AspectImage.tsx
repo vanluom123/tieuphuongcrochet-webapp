@@ -1,5 +1,6 @@
 'use client'
 
+import { memo } from 'react'
 import Image from 'next/image'
 
 import { IMAGE_FALLBACK } from '@/app/lib/constants'
@@ -52,4 +53,4 @@ const CustomNextImage = ({
   )
 }
 
-export default CustomNextImage
+export default memo(CustomNextImage)

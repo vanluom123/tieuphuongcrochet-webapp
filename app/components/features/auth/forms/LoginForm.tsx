@@ -19,6 +19,47 @@ import type { User } from '@/app/lib/types'
 import styles from './AuthForm.module.scss'
 
 const SAVED_EMAIL_KEY = 'saved_login_email'
+const MAIL_ICON = <MailOutlined className="site-form-item-icon" />
+const LOCK_ICON = <LockOutlined className="site-form-item-icon" />
+const GOOGLE_ICON = <GoogleOutlined />
+const ALERT_STYLE = { marginBottom: 20 } as const
+const ALERT_BODY_STYLE = { marginTop: 8 } as const
+const ALERT_DESC_STYLE = { margin: '0 0 10px 0' } as const
+const FULL_WIDTH_STYLE = { width: '100%' } as const
+
+let cachedSavedEmail: string | null | undefined = undefined
+
+function readSavedEmail(): string | null {
+  if (typeof window === 'undefined') return null
+  if (cachedSavedEmail !== undefined) return cachedSavedEmail
+  try {
+    cachedSavedEmail = window.localStorage.getItem(SAVED_EMAIL_KEY)
+    return cachedSavedEmail
+  } catch {
+    cachedSavedEmail = null
+    return null
+  }
+}
+
+function writeSavedEmail(email: string): void {
+  cachedSavedEmail = email
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(SAVED_EMAIL_KEY, email)
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+}
+
+function clearSavedEmail(): void {
+  cachedSavedEmail = null
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.removeItem(SAVED_EMAIL_KEY)
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+}
 
 interface LoginFormProps {
   onNavigate: (view: 'register' | 'forgot') => void
@@ -33,9 +74,8 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
   const [unverifiedEmail, setUnverifiedEmail] = useState('')
   const [isResending, setIsResending] = useState(false)
 
-  // Pre-fill saved email on mount
   useEffect(() => {
-    const savedEmail = localStorage.getItem(SAVED_EMAIL_KEY)
+    const savedEmail = readSavedEmail()
     if (savedEmail) {
       form.setFieldsValue({ email: savedEmail, rememberMe: true })
     }
@@ -44,7 +84,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
   const onFinish = async (values: User & { rememberMe?: boolean }) => {
     setIsLoading(true)
     try {
-      const rememberMe = !!values.rememberMe
+      const rememberMe = Boolean(values.rememberMe)
       const result = await signIn('credentials', {
         email: values.email,
         password: values.password,
@@ -62,11 +102,10 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
         const description = result.status === 401 ? t('error_login_401_description') : result.error
         notification.error({ message: t('error_login_title'), description })
       } else if (result?.ok) {
-        // Persist or clear saved email based on rememberMe
         if (rememberMe) {
-          localStorage.setItem(SAVED_EMAIL_KEY, values.email)
+          writeSavedEmail(values.email)
         } else {
-          localStorage.removeItem(SAVED_EMAIL_KEY)
+          clearSavedEmail()
         }
         await onLoginSuccess()
       }
@@ -117,7 +156,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
   return (
     <Spin spinning={isLoading} tip="Loading...">
       <div className={styles.authForm}>
-        {unverifiedEmail && (
+        {unverifiedEmail ? (
           <Alert
             type="warning"
             showIcon
@@ -125,8 +164,8 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
             onClose={() => setUnverifiedEmail('')}
             message={t('unverified_account_alert')}
             description={
-              <div style={{ marginTop: 8 }}>
-                <p style={{ margin: '0 0 10px 0' }}>{t('unverified_account_desc')}</p>
+              <div style={ALERT_BODY_STYLE}>
+                <p style={ALERT_DESC_STYLE}>{t('unverified_account_desc')}</p>
                 <Button
                   size="small"
                   type="primary"
@@ -140,9 +179,9 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
                 </Button>
               </div>
             }
-            style={{ marginBottom: 20 }}
+            style={ALERT_STYLE}
           />
-        )}
+        ) : null}
         <Form
           form={form}
           name="normal_login"
@@ -155,7 +194,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
             rules={[
               { required: true, message: t('error_msg_required_email') },
               {
-                pattern: new RegExp(REGEX.EMAIL),
+                pattern: REGEX.EMAIL,
                 message: t('error_msg_incorrect_email'),
               },
             ]}
@@ -164,7 +203,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
               maxLength={100}
               placeholder={t('input_email')}
               autoComplete="email"
-              prefix={<MailOutlined className="site-form-item-icon" />}
+              prefix={MAIL_ICON}
             />
           </Form.Item>
           <Form.Item
@@ -172,19 +211,19 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
             rules={[
               { required: true, message: t('error_msg_required_password') },
               {
-                pattern: new RegExp(REGEX.PASSWORD),
+                pattern: REGEX.PASSWORD,
                 message: t('error_msg_incorrect_password'),
               },
             ]}
           >
             <Input.Password
               autoComplete="current-password"
-              prefix={<LockOutlined className="site-form-item-icon" />}
+              prefix={LOCK_ICON}
               placeholder={t('input_password')}
             />
           </Form.Item>
           <Form.Item>
-            <Flex justify="space-between" align="center" style={{ width: '100%' }}>
+            <Flex justify="space-between" align="center" style={FULL_WIDTH_STYLE}>
               <Form.Item name="rememberMe" valuePropName="checked" noStyle>
                 <Checkbox>{t('remember_me')}</Checkbox>
               </Form.Item>
@@ -220,7 +259,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onNavigate, onLoginSuccess }) => 
         >
           <Button
             block
-            icon={<GoogleOutlined />}
+            icon={GOOGLE_ICON}
             size="large"
             className="btn-border"
             variant="outlined"

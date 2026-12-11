@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo } from 'react'
 
 import {
   BellOutlined,
@@ -21,12 +21,8 @@ import styles from './NotificationCard.module.scss'
 
 const { Title, Text } = Typography
 
-interface NotificationCardProps {
-  notification: Notification
-  onDelete: (id: string) => void
-  onMarkAsRead: (id: string) => void
-  onNotificationClick: (notification: Notification) => void
-}
+const DEFAULT_BELL_ICON = <BellOutlined />
+const DELETE_ICON = <DeleteOutlined />
 
 const NOTIFICATION_TYPE_CONFIG = {
   COMMENT: {
@@ -35,7 +31,7 @@ const NOTIFICATION_TYPE_CONFIG = {
     className: styles.typeComment,
   },
   SYSTEM: {
-    icon: <BellOutlined />,
+    icon: DEFAULT_BELL_ICON,
     labelKey: 'type.SYSTEM',
     className: styles.typeSystem,
   },
@@ -62,6 +58,13 @@ function isKnownNotificationType(type: string): type is KnownNotificationType {
   return type in NOTIFICATION_TYPE_CONFIG
 }
 
+interface NotificationCardProps {
+  notification: Notification
+  onDelete: (id: string) => void
+  onMarkAsRead: (id: string) => void
+  onNotificationClick: (notification: Notification) => void
+}
+
 const NotificationCard = ({
   notification,
   onDelete,
@@ -83,7 +86,7 @@ const NotificationCard = ({
             <Avatar size={40} src={notification.senderImageUrl} className={styles.userAvatar}>
               {notification.senderName ? notification.senderName.charAt(0).toUpperCase() : '?'}
             </Avatar>
-            <div className={styles.notificationBadge}>{typeConfig?.icon ?? <BellOutlined />}</div>
+            <div className={styles.notificationBadge}>{typeConfig?.icon ?? DEFAULT_BELL_ICON}</div>
           </div>
           <Tag className={`${styles.notificationType} ${typeConfig?.className ?? ''}`.trim()}>
             {t(typeConfig?.labelKey ?? 'type.OTHER')}
@@ -99,7 +102,7 @@ const NotificationCard = ({
             size="small"
             type="text"
             danger
-            icon={<DeleteOutlined />}
+            icon={DELETE_ICON}
             onClick={(e) => e.stopPropagation()}
           />
         </Popconfirm>
@@ -112,7 +115,7 @@ const NotificationCard = ({
 
       <div className={styles.notificationFooter}>
         <Text type="secondary">{timeUtils.timeAgo(notification.createdAt, locale)}</Text>
-        {!notification.read && (
+        {!notification.read ? (
           <Button
             type="link"
             size="small"
@@ -123,10 +126,10 @@ const NotificationCard = ({
           >
             {t('mark_as_read')}
           </Button>
-        )}
+        ) : null}
       </div>
     </div>
   )
 }
 
-export default NotificationCard
+export default memo(NotificationCard)

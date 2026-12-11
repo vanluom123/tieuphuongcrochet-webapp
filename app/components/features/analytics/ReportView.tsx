@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 interface ReportViewProps {
   id: string
@@ -14,8 +14,13 @@ interface ReportViewProps {
 const reportedViews = new Set<string>()
 
 export const ReportView = ({ id, type = 'FREE_PATTERN', onViewCounted }: ReportViewProps) => {
+  const onViewCountedRef = useRef(onViewCounted)
+
   useEffect(() => {
-    // Don't track if not in browser or document is hidden
+    onViewCountedRef.current = onViewCounted
+  }, [onViewCounted])
+
+  useEffect(() => {
     if (typeof window === 'undefined' || document.visibilityState === 'hidden') {
       return
     }
@@ -27,10 +32,7 @@ export const ReportView = ({ id, type = 'FREE_PATTERN', onViewCounted }: ReportV
     reportedViews.add(key)
 
     // Fire-and-forget request: `keepalive` lets it finish even if the user
-    // navigates away, so we intentionally do NOT abort it on cleanup. Aborting
-    // caused a request storm where the request whose response was read always
-    // hit the server-side dedup, so onViewCounted never fired and the count
-    // stayed stale.
+    // navigates away, so we intentionally do NOT abort it on cleanup.
     fetch('/api/views', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -43,13 +45,13 @@ export const ReportView = ({ id, type = 'FREE_PATTERN', onViewCounted }: ReportV
       })
       .then((data) => {
         if (data?.success && !data?.dedup && !data?.bot) {
-          onViewCounted?.()
+          onViewCountedRef.current?.()
         }
       })
       .catch(() => {
         // Silent fail - don't affect UX
       })
-  }, [id, type, onViewCounted])
+  }, [id, type])
 
   return null
 }

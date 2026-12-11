@@ -16,10 +16,25 @@ import { mapTabsData } from '@/app/lib/utils'
 import CategoryMenu from './CategoryFilterMenu'
 import DirectionGroup from './DirectionGroup'
 
+import type { RowProps } from 'antd'
 import type { SegmentedValue } from 'antd/es/segmented'
 import type { DataType, Pattern, Post, Product, TDirection } from '@/app/lib/types'
 
 import styles from './CatalogGrid.module.scss'
+
+const { Search } = Input
+
+const DEBOUNCE_MS = 500
+const EMPTY_TABS: DataType[] = []
+const SEARCH_INPUT_STYLE = { width: 304 } as const
+const GRID_GUTTER: RowProps['gutter'] = [
+  { xs: 8, sm: 16, xl: 24 },
+  { xs: 12, sm: 16, xl: 24 },
+]
+const EMPTY_NODE = <Empty styles={{ image: { height: 80 } }} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+
+const showTotalItems = (totalItems: number, range: [number, number]): string =>
+  `${range[0]}-${range[1]} of ${totalItems} items`
 
 export interface ViewTableProps {
   dataSource: DataType[]
@@ -38,8 +53,6 @@ export interface ViewTableProps {
   isShowStatusFilter?: boolean
 }
 
-const DEBOUNCE_MS = 500
-
 const ViewTable = ({
   dataSource,
   total = 0,
@@ -47,7 +60,7 @@ const ViewTable = ({
   onPageChange,
   onSearch,
   pageIndex = 0,
-  itemsTabs = [],
+  itemsTabs = EMPTY_TABS,
   isShowTabs,
   mode,
   loading,
@@ -57,7 +70,6 @@ const ViewTable = ({
   onStatusFilter,
 }: ViewTableProps) => {
   const [direction, setDirection] = useState<TDirection>('horizontal')
-  const { Search } = Input
   const containerRef = useRef<HTMLDivElement>(null)
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -103,14 +115,20 @@ const ViewTable = ({
     [onStatusFilter],
   )
 
-  const handlePageChange = (page: number, nextPageSize: number): void => {
-    onPageChange(page, nextPageSize)
-    scrollToTop()
-  }
+  const handlePageChange = useCallback(
+    (page: number, nextPageSize: number): void => {
+      onPageChange(page, nextPageSize)
+      scrollToTop()
+    },
+    [onPageChange, scrollToTop],
+  )
 
-  const handleClickMenu = (key: string | number): void => {
-    onTabChange?.(key)
-  }
+  const handleClickMenu = useCallback(
+    (key: string | number): void => {
+      onTabChange?.(key)
+    },
+    [onTabChange],
+  )
 
   const items = useMemo(
     () => [
@@ -118,7 +136,7 @@ const ViewTable = ({
         label: ALL_ITEM.key,
         key: ALL_ITEM.key,
       },
-      ...mapTabsData(itemsTabs || []),
+      ...mapTabsData(itemsTabs || EMPTY_TABS),
     ],
     [itemsTabs],
   )
@@ -157,58 +175,57 @@ const ViewTable = ({
             <Search
               allowClear
               placeholder={tViewTable('search_placeholder')}
-              style={{ width: 304 }}
+              style={SEARCH_INPUT_STYLE}
               onSearch={handleSearchBtn}
             />
 
-            {isShowStatusFilter && (
+            {isShowStatusFilter ? (
               <FreePatternStatus
                 className={styles.largeScreen}
                 defaultValue={TRANSLATION_STATUS.ALL}
                 onChange={handleChangeStatus}
                 options={TRANSLATION_OPTIONS}
               />
-            )}
+            ) : null}
 
             <DirectionGroup direction={direction} setDirection={setDirection} />
           </Flex>
 
-          {isShowStatusFilter && (
+          {isShowStatusFilter ? (
             <FreePatternStatus
               className={styles.smallScreen}
               defaultValue={TRANSLATION_STATUS.ALL}
               onChange={handleChangeStatus}
               options={TRANSLATION_OPTIONS}
             />
-          )}
+          ) : null}
 
-          {isShowTabs && items && <CategoryMenu items={items} onClickMenu={handleClickMenu} />}
+          {isShowTabs && items ? (
+            <CategoryMenu items={items} onClickMenu={handleClickMenu} />
+          ) : null}
         </div>
       </Affix>
 
       <Spin spinning={loading} tip={t('loading')}>
         {direction === 'vertical' ? (
           <Flex vertical className="list-view">
-            {dataSource &&
-              dataSource.map((item, index) => (
-                <div className="list-view-item" key={`list-view-item-${index}`}>
-                  <ListViewItem data={item} onReadDetail={() => onReadDetail(item.key)} />
-                </div>
-              ))}
+            {dataSource
+              ? dataSource.map((item, index) => (
+                  <div className="list-view-item" key={`list-view-item-${index}`}>
+                    <ListViewItem data={item} onReadDetail={() => onReadDetail(item.key)} />
+                  </div>
+                ))
+              : null}
           </Flex>
         ) : (
-          <Row
-            gutter={[
-              { xs: 8, sm: 16, xl: 24 },
-              { xs: 12, sm: 16, xl: 24 },
-            ]}
-          >
-            {dataSource &&
-              dataSource.map((item, index) => (
-                <Col className="col-data" key={`freepattern_${index}`} xs={12} sm={8} lg={6}>
-                  {renderCardItem(item)}
-                </Col>
-              ))}
+          <Row gutter={GRID_GUTTER}>
+            {dataSource
+              ? dataSource.map((item, index) => (
+                  <Col className="col-data" key={`freepattern_${index}`} xs={12} sm={8} lg={6}>
+                    {renderCardItem(item)}
+                  </Col>
+                ))
+              : null}
           </Row>
         )}
 
@@ -221,11 +238,11 @@ const ViewTable = ({
             pageSize={pageSize}
             showSizeChanger
             showQuickJumper
-            showTotal={(totalItems, range) => `${range[0]}-${range[1]} of ${totalItems} items`}
+            showTotal={showTotalItems}
             onChange={handlePageChange}
           />
         ) : (
-          <Empty styles={{ image: { height: 80 } }} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          EMPTY_NODE
         )}
       </Spin>
     </div>

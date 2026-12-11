@@ -1,6 +1,7 @@
 'use client'
 
-import React, { memo, useEffect, useState } from 'react'
+import React, { memo, useCallback, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 
 import { ExclamationCircleFilled, PlusOutlined } from '@ant-design/icons'
@@ -13,11 +14,22 @@ import { modal, notification } from '@/app/lib/notify'
 import { deleteUserPattern, fetchUserPatterns } from '@/app/lib/services/profileService'
 import { initialListParams } from '@/app/lib/types'
 
-import FreePatternFormModal from './FreePatternFormModal'
-
+import type { RowProps } from 'antd'
 import type { IResponseList, Pattern } from '@/app/lib/types'
 
 import styles from './ProfileShared.module.scss'
+
+const FreePatternFormModal = dynamic(() => import('./FreePatternFormModal'), { ssr: false })
+
+const GRID_GUTTER: RowProps['gutter'] = [
+  { xs: 8, sm: 16, xl: 24 },
+  { xs: 12, sm: 16, xl: 24 },
+]
+const EMPTY_NODE = <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+const PLUS_ICON = <PlusOutlined />
+
+const showTotalItems = (total: number, range: [number, number]): string =>
+  `${range[0]}-${range[1]} of ${total} items`
 
 interface FreePatternsProps {
   isCreator: boolean
@@ -72,71 +84,75 @@ const FreePatterns = ({ isCreator, userId }: FreePatternsProps) => {
     }
   }, [userId, params, queryKey, t])
 
-  const onRefreshData = () => {
+  const onRefreshData = useCallback(() => {
     setRefreshTick((prev) => prev + 1)
-  }
+  }, [])
 
-  const onViewPattern = (id: string | number) => {
-    router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)
-  }
+  const onViewPattern = useCallback(
+    (id: string | number) => {
+      router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)
+    },
+    [router],
+  )
 
-  const onDeletePattern = (id: string | number) => {
-    deleteUserPattern(id.toString())
-      .then(() => {
-        notification.success({
-          message: t('patterns.delete_success'),
+  const onDeletePattern = useCallback(
+    (id: string | number) => {
+      deleteUserPattern(id.toString())
+        .then(() => {
+          notification.success({
+            message: t('patterns.delete_success'),
+          })
+          onRefreshData()
         })
-        onRefreshData()
-      })
-      .catch((error: unknown) => {
-        notification.error({
-          message: t('patterns.delete_error'),
-          description: error instanceof Error ? error.message : undefined,
+        .catch((error: unknown) => {
+          notification.error({
+            message: t('patterns.delete_error'),
+            description: error instanceof Error ? error.message : undefined,
+          })
         })
+    },
+    [t, onRefreshData],
+  )
+
+  const showDeleteConfirm = useCallback(
+    (id: string | number) => {
+      modal.confirm({
+        title: t('patterns.delete_confirm_title'),
+        icon: <ExclamationCircleFilled />,
+        content: t('patterns.delete_confirm_content'),
+        okText: t('patterns.yes'),
+        okType: 'danger',
+        cancelText: t('patterns.no'),
+        onOk() {
+          onDeletePattern(id)
+        },
       })
-  }
+    },
+    [t, onDeletePattern],
+  )
 
-  const showDeleteConfirm = (id: string | number) => {
-    modal.confirm({
-      title: t('patterns.delete_confirm_title'),
-      icon: <ExclamationCircleFilled />,
-      content: t('patterns.delete_confirm_content'),
-      okText: t('patterns.yes'),
-      okType: 'danger',
-      cancelText: t('patterns.no'),
-      onOk() {
-        onDeletePattern(id)
-      },
-    })
-  }
-
-  const onAddPattern = () => {
+  const onAddPattern = useCallback(() => {
     setModalData({ open: true, id: '' })
-  }
+  }, [])
 
-  const onEditPattern = (id: string | number) => {
+  const onEditPattern = useCallback((id: string | number) => {
     setModalData({ open: true, id: `${id}` })
-  }
+  }, [])
 
-  const onChange = (page: number, pageSize: number) => {
+  const onChange = useCallback((page: number, pageSize: number) => {
     setParams((prevParams) => ({
       ...prevParams,
       pageNo: page - 1,
       pageSize,
     }))
-  }
+  }, [])
 
   return (
     <Spin spinning={loading} size="large">
       <div className={styles.patternsTab}>
         {patterns.totalRecords > 0 ? (
           <div>
-            <Row
-              gutter={[
-                { xs: 8, sm: 16, xl: 24 },
-                { xs: 12, sm: 16, xl: 24 },
-              ]}
-            >
+            <Row gutter={GRID_GUTTER}>
               {patterns.data.map((pattern, index) => (
                 <Col xs={12} sm={8} lg={6} key={pattern.id ?? index}>
                   <FreePatternCard
@@ -157,28 +173,30 @@ const FreePatterns = ({ isCreator, userId }: FreePatternsProps) => {
               pageSize={params.pageSize}
               showSizeChanger
               showQuickJumper
-              showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              showTotal={showTotalItems}
               onChange={onChange}
             />
           </div>
         ) : (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          EMPTY_NODE
         )}
       </div>
-      {isCreator && (
+      {isCreator ? (
         <FloatButton
           type="primary"
           className="float-btn-center-bottom"
           tooltip={<div>{t('patterns.add')}</div>}
-          icon={<PlusOutlined />}
+          icon={PLUS_ICON}
           onClick={onAddPattern}
         />
-      )}
-      <FreePatternFormModal
-        modalData={modalData}
-        setModalData={setModalData}
-        onRefreshData={onRefreshData}
-      />
+      ) : null}
+      {modalData.open ? (
+        <FreePatternFormModal
+          modalData={modalData}
+          setModalData={setModalData}
+          onRefreshData={onRefreshData}
+        />
+      ) : null}
     </Spin>
   )
 }

@@ -13,7 +13,38 @@ import type { RadioChangeEvent } from 'antd'
 import type { SearchProps } from 'antd/es/input'
 import type { SegmentedValue } from 'antd/es/segmented'
 import type { DataNode } from 'rc-tree-select/lib/interface'
-import type { SearchParams } from '@/app/lib/types'
+import type { SearchParams, TranslationStatus } from '@/app/lib/types'
+
+const { Search } = Input
+
+const DEBOUNCE_MS = 500
+const DEFAULT_SEARCH_FIELDS = ['name']
+
+const INITIAL_FILTERS: FilterState = {
+  status: '',
+  search: '',
+  categoryId: '',
+  isHome: ALL_ITEM.key,
+}
+
+const INITIAL_FORM_VALUES = {
+  isHome: ALL_ITEM.key,
+  status: TRANSLATION_STATUS.ALL,
+} as const
+
+const STATUS_FILTER_OPTIONS: TranslationStatus[] = [
+  ...TRANSLATION_OPTIONS,
+  {
+    label: TRANSLATION_STATUS.NONE,
+    value: 'NONE',
+  },
+]
+
+const FORM_STYLE = { flex: 'min-content' } as const
+const FULL_WIDTH_STYLE = { width: '100%' } as const
+const RESET_BUTTON_STYLE = { textAlign: 'center', width: '120px' } as const
+const RELOAD_ICON = <ReloadOutlined />
+const PLUS_ICON = <PlusOutlined />
 
 interface SearchTableProps {
   onAddNew: () => void
@@ -36,15 +67,6 @@ interface FilterState {
   isHome: string
 }
 
-const DEBOUNCE_MS = 500
-
-const INITIAL_FILTERS: FilterState = {
-  status: '',
-  search: '',
-  categoryId: '',
-  isHome: ALL_ITEM.key,
-}
-
 const SearchTable = ({
   onAddNew,
   onSearch,
@@ -54,11 +76,10 @@ const SearchTable = ({
   isShowFilter,
   isShowSearch = true,
   isShowAddNew = true,
-  searchFields = ['name'],
+  searchFields = DEFAULT_SEARCH_FIELDS,
   isShowStatusFilter,
   categories,
 }: SearchTableProps) => {
-  const { Search } = Input
   const [form] = Form.useForm()
   const filtersRef = useRef<FilterState>({ ...INITIAL_FILTERS })
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -157,25 +178,28 @@ const SearchTable = ({
     [searchFields, emitSearchChange],
   )
 
-  const handleChangeRadio = (e: RadioChangeEvent): void => {
-    const rawValue: unknown = e.target.value
-    const isHome = rawValue === ALL_ITEM.key ? ALL_ITEM.key : String(Boolean(rawValue))
-    const nextFilters: FilterState = {
-      ...filtersRef.current,
-      isHome,
-    }
-    filtersRef.current = nextFilters
-    const combined = combineFilters({
-      ...nextFilters,
-      searchFields,
-    })
-    emitSearchChange({
-      categoryId: nextFilters.categoryId,
-      filter: combined,
-    })
-  }
+  const handleChangeRadio = useCallback(
+    (e: RadioChangeEvent): void => {
+      const rawValue: unknown = e.target.value
+      const isHome = rawValue === ALL_ITEM.key ? ALL_ITEM.key : String(Boolean(rawValue))
+      const nextFilters: FilterState = {
+        ...filtersRef.current,
+        isHome,
+      }
+      filtersRef.current = nextFilters
+      const combined = combineFilters({
+        ...nextFilters,
+        searchFields,
+      })
+      emitSearchChange({
+        categoryId: nextFilters.categoryId,
+        filter: combined,
+      })
+    },
+    [searchFields, emitSearchChange],
+  )
 
-  const handleReset = (): void => {
+  const handleReset = useCallback((): void => {
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
     if (categoryTimerRef.current) clearTimeout(categoryTimerRef.current)
     if (statusTimerRef.current) clearTimeout(statusTimerRef.current)
@@ -186,23 +210,20 @@ const SearchTable = ({
       categoryId: '',
       filter: '',
     })
-  }
+  }, [form, emitSearchChange])
 
   return (
     <Flex gap="small" wrap="wrap" className="search-table" justify="space-between">
-      {isShowSearch && (
+      {isShowSearch ? (
         <Form
           name="search-form"
           layout="vertical"
           labelWrap
           form={form}
-          initialValues={{
-            isHome: ALL_ITEM.key,
-            status: TRANSLATION_STATUS.ALL,
-          }}
-          style={{ flex: 'min-content' }}
+          initialValues={INITIAL_FORM_VALUES}
+          style={FORM_STYLE}
         >
-          <Row style={{ width: '100%' }} gutter={12} className="search">
+          <Row style={FULL_WIDTH_STYLE} gutter={12} className="search">
             <Col xs={24} md={12} xl={12} xxl={6}>
               <Form.Item name="searchText">
                 <Search
@@ -216,7 +237,7 @@ const SearchTable = ({
                 />
               </Form.Item>
             </Col>
-            {isShowFilter && (
+            {isShowFilter ? (
               <>
                 <Col xs={24} md={12} xl={12} xxl={4}>
                   <Form.Item name="categoryId">
@@ -228,23 +249,17 @@ const SearchTable = ({
                     />
                   </Form.Item>
                 </Col>
-                {isShowStatusFilter && (
+                {isShowStatusFilter ? (
                   <Col xs={24} lg={17} xl={13} xxl={9}>
                     <Form.Item name="status">
                       <FreePatternStatus
                         className="large-screen"
-                        options={[
-                          ...TRANSLATION_OPTIONS,
-                          {
-                            label: TRANSLATION_STATUS.NONE,
-                            value: 'NONE',
-                          },
-                        ]}
+                        options={STATUS_FILTER_OPTIONS}
                         onChange={handleChangeStatus}
                       />
                     </Form.Item>
                   </Col>
-                )}
+                ) : null}
                 <Col xs={24} lg={7} xl={7} xxl={2}>
                   <Form.Item name="isHome" label="Show on home:">
                     <Radio.Group onChange={handleChangeRadio}>
@@ -257,10 +272,10 @@ const SearchTable = ({
                 <Col xs={24} xl={4} xxl={3}>
                   <span>
                     <Button
-                      style={{ textAlign: 'center', width: '120px' }}
+                      style={RESET_BUTTON_STYLE}
                       danger
                       shape="default"
-                      icon={<ReloadOutlined />}
+                      icon={RELOAD_ICON}
                       htmlType="reset"
                       onClick={handleReset}
                     >
@@ -269,15 +284,15 @@ const SearchTable = ({
                   </span>
                 </Col>
               </>
-            )}
+            ) : null}
           </Row>
         </Form>
-      )}
-      {isShowAddNew && (
-        <Button type="primary" onClick={onAddNew} icon={<PlusOutlined />}>
+      ) : null}
+      {isShowAddNew ? (
+        <Button type="primary" onClick={onAddNew} icon={PLUS_ICON}>
           {textAddNew || 'Add new'}
         </Button>
-      )}
+      ) : null}
     </Flex>
   )
 }

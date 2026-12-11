@@ -1,7 +1,6 @@
-import React from 'react'
+import React, { memo } from 'react'
 
 import { Card, Image } from 'antd'
-import Meta from 'antd/es/card/Meta'
 
 import { SOCIAL_LINKS } from '@/app/lib/constants'
 import logo from '@/public/logo.png'
@@ -9,6 +8,8 @@ import logo from '@/public/logo.png'
 import type { StaticImageData } from 'next/image'
 
 import styles from './SocialLinksBox.module.scss'
+
+const { Meta } = Card
 
 interface SocialBoxProps {
   textColor?: string
@@ -47,4 +48,4 @@ const SocialBox = ({ textColor, src, social, url, description }: SocialBoxProps)
   )
 }
 
-export default SocialBox
+export default memo(SocialBox)

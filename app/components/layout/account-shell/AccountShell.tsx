@@ -1,10 +1,17 @@
 'use client'
 
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useState } from 'react'
+import dynamic from 'next/dynamic'
+
 import { GiftOutlined } from '@ant-design/icons'
 import { FloatButton, Layout, Tooltip } from 'antd'
 
-import DonateModal from '@/app/components/features/donate'
+import type { ReactNode } from 'react'
+
+const DonateModal = dynamic(() => import('@/app/components/features/donate'), { ssr: false })
+
+const DONATE_BUTTON_STYLE = { backgroundColor: '#ff4d4f' } as const
+const GIFT_ICON = <GiftOutlined />
 
 interface AccountShellProps {
   children: ReactNode
@@ -22,14 +29,14 @@ export default function AccountShell({ children }: AccountShellProps) {
       {children}
       <Tooltip title="Ủng hộ website" placement="left">
         <FloatButton
-          icon={<GiftOutlined />}
+          icon={GIFT_ICON}
           type="primary"
-          style={{ backgroundColor: '#ff4d4f' }}
+          style={DONATE_BUTTON_STYLE}
           onClick={toggleDonateModal}
           className="float-btn-donate"
         />
       </Tooltip>
-      <DonateModal isOpen={isDonateModalOpen} onClose={toggleDonateModal} />
+      {isDonateModalOpen ? <DonateModal isOpen onClose={toggleDonateModal} /> : null}
     </Layout>
   )
 }

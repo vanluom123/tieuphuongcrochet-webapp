@@ -1,5 +1,7 @@
 'use client'
 
+import { memo, useCallback, useMemo } from 'react'
+
 import {
   DownloadOutlined,
   RotateLeftOutlined,
@@ -34,8 +36,8 @@ interface PreviewToolbarInfo {
   }
 }
 
-const DownloadImage = ({ src, width, alt, ...restProps }: DownloadImageProps) => {
-  const handleDownload = async (): Promise<void> => {
+const DownloadImage = ({ src, width, alt, preview, ...restProps }: DownloadImageProps) => {
+  const handleDownload = useCallback(async (): Promise<void> => {
     if (!src) {
       return
     }
@@ -55,36 +57,49 @@ const DownloadImage = ({ src, width, alt, ...restProps }: DownloadImageProps) =>
       const message = error instanceof Error ? error.message : String(error)
       console.error('Download failed:', message)
     }
-  }
+  }, [src])
 
-  const renderToolbar = (
-    _: unknown,
-    {
-      transform: { scale },
-      actions: { onFlipY, onFlipX, onRotateLeft, onRotateRight, onZoomOut, onZoomIn },
-    }: PreviewToolbarInfo,
-  ) => (
-    <Space size={12} className="toolbar-wrapper">
-      {src && <DownloadOutlined onClick={handleDownload} />}
-      <SwapOutlined rotate={90} onClick={onFlipY} />
-      <SwapOutlined onClick={onFlipX} />
-      <RotateLeftOutlined onClick={onRotateLeft} />
-      <RotateRightOutlined onClick={onRotateRight} />
-      <ZoomOutOutlined disabled={scale === 1} onClick={onZoomOut} />
-      <ZoomInOutlined disabled={scale === 50} onClick={onZoomIn} />
-    </Space>
+  const renderToolbar = useCallback(
+    (
+      _: unknown,
+      {
+        transform: { scale },
+        actions: { onFlipY, onFlipX, onRotateLeft, onRotateRight, onZoomOut, onZoomIn },
+      }: PreviewToolbarInfo,
+    ) => (
+      <Space size={12} className="toolbar-wrapper">
+        {src ? <DownloadOutlined onClick={() => void handleDownload()} /> : null}
+        <SwapOutlined rotate={90} onClick={onFlipY} />
+        <SwapOutlined onClick={onFlipX} />
+        <RotateLeftOutlined onClick={onRotateLeft} />
+        <RotateRightOutlined onClick={onRotateRight} />
+        <ZoomOutOutlined disabled={scale === 1} onClick={onZoomOut} />
+        <ZoomInOutlined disabled={scale === 50} onClick={onZoomIn} />
+      </Space>
+    ),
+    [src, handleDownload],
   )
+
+  const previewConfig = useMemo<ImageProps['preview']>(() => {
+    if (preview === false) {
+      return false
+    }
+    if (typeof preview === 'object') {
+      return { toolbarRender: renderToolbar, ...preview }
+    }
+    return { toolbarRender: renderToolbar }
+  }, [preview, renderToolbar])
 
   return (
     <Image
       width={width}
       src={src}
       fallback={IMAGE_FALLBACK}
-      preview={{ toolbarRender: renderToolbar }}
+      preview={previewConfig}
       alt={alt || 'image'}
       {...restProps}
     />
   )
 }
 
-export default DownloadImage
+export default memo(DownloadImage)

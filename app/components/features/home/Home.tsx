@@ -13,13 +13,21 @@ import type { Pattern, Post, Product } from '@/app/lib/types'
 
 import styles from './Home.module.scss'
 
+const EMPTY_PRODUCTS: Product[] = []
+const EMPTY_PATTERNS: Pattern[] = []
+const EMPTY_POSTS: Post[] = []
+
 interface HomeProps {
   products: Product[]
   freePatterns: Pattern[]
   blogs: Post[]
 }
 
-export default function Home({ products, freePatterns, blogs }: HomeProps) {
+export default function Home({
+  products = EMPTY_PRODUCTS,
+  freePatterns = EMPTY_PATTERNS,
+  blogs = EMPTY_POSTS,
+}: HomeProps) {
   useEffect(() => {
     const reset = animationHome()
     return () => {
@@ -29,10 +37,10 @@ export default function Home({ products, freePatterns, blogs }: HomeProps) {
 
   return (
     <div className={styles.homePage}>
-      <ProductsNode products={products || []} />
-      <FreePatternsNode patterns={freePatterns || []} />
+      <ProductsNode products={products || EMPTY_PRODUCTS} />
+      <FreePatternsNode patterns={freePatterns || EMPTY_PATTERNS} />
       <SocialNode />
-      <BlogsNode posts={blogs || []} />
+      <BlogsNode posts={blogs || EMPTY_POSTS} />
     </div>
   )
 }

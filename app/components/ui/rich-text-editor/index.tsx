@@ -1,5 +1,7 @@
 'use client'
 
+import { useMemo } from 'react'
+
 import { CKEditor } from '@ckeditor/ckeditor5-react'
 import {
   Autoformat,
@@ -34,7 +36,7 @@ import 'ckeditor5/ckeditor5.css'
 
 import { MyCustomUploadAdapterPluginWithMeta } from './MyUploadAdapter'
 
-import type { EventInfo } from 'ckeditor5'
+import type { EditorConfig, EventInfo } from 'ckeditor5'
 
 interface EditorProps {
   onBlur?: (event: EventInfo, editor: ClassicEditor) => void
@@ -44,6 +46,73 @@ interface EditorProps {
   category?: string
 }
 
+const EDITOR_PLUGINS = [
+  Essentials,
+  Paragraph,
+  Heading,
+  Bold,
+  Italic,
+  Strikethrough,
+  Code,
+  CodeBlock,
+  Link,
+  List,
+  TodoList,
+  BlockQuote,
+  Table,
+  TableToolbar,
+  Image,
+  ImageCaption,
+  ImageStyle,
+  ImageToolbar,
+  ImageUpload,
+  ImageResize,
+  MediaEmbed,
+  HorizontalLine,
+  Autoformat,
+  Indent,
+  PasteFromOffice,
+  PasteFromMarkdownExperimental,
+]
+
+const EDITOR_TOOLBAR = [
+  'undo',
+  'redo',
+  '|',
+  'heading',
+  '|',
+  'bold',
+  'italic',
+  'strikethrough',
+  'code',
+  '|',
+  'link',
+  'uploadImage',
+  'mediaEmbed',
+  'insertTable',
+  'blockQuote',
+  'codeBlock',
+  'horizontalLine',
+  '|',
+  'bulletedList',
+  'numberedList',
+  'todoList',
+  'outdent',
+  'indent',
+]
+
+const EDITOR_IMAGE_CONFIG = {
+  toolbar: ['imageTextAlternative', 'imageStyle:inline', 'imageStyle:block', 'imageStyle:side'],
+}
+
+const EDITOR_TABLE_CONFIG = {
+  contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],
+}
+
+const EDITOR_MEDIA_EMBED = {
+  previewsInData: true,
+}
+
 const CustomEditor = ({
   onBlur,
   placeholder,
@@ -51,88 +120,26 @@ const CustomEditor = ({
   page,
   category = 'editor',
 }: EditorProps) => {
+  const editorConfig = useMemo<EditorConfig>(
+    () => ({
+      plugins: EDITOR_PLUGINS,
+      extraPlugins: [
+        MyCustomUploadAdapterPluginWithMeta({
+          page,
+          category,
+        }),
+      ],
+      toolbar: EDITOR_TOOLBAR,
+      image: EDITOR_IMAGE_CONFIG,
+      table: EDITOR_TABLE_CONFIG,
+      placeholder: placeholder || 'Enter the text',
+      mediaEmbed: EDITOR_MEDIA_EMBED,
+    }),
+    [page, category, placeholder],
+  )
+
   return (
-    <CKEditor
-      editor={ClassicEditor}
-      data={initialData}
-      config={{
-        plugins: [
-          Essentials,
-          Paragraph,
-          Heading,
-          Bold,
-          Italic,
-          Strikethrough,
-          Code,
-          CodeBlock,
-          Link,
-          List,
-          TodoList,
-          BlockQuote,
-          Table,
-          TableToolbar,
-          Image,
-          ImageCaption,
-          ImageStyle,
-          ImageToolbar,
-          ImageUpload,
-          ImageResize,
-          MediaEmbed,
-          HorizontalLine,
-          Autoformat,
-          Indent,
-          PasteFromOffice,
-          PasteFromMarkdownExperimental,
-        ],
-        extraPlugins: [
-          MyCustomUploadAdapterPluginWithMeta({
-            page,
-            category,
-          }),
-        ],
-        toolbar: [
-          'undo',
-          'redo',
-          '|',
-          'heading',
-          '|',
-          'bold',
-          'italic',
-          'strikethrough',
-          'code',
-          '|',
-          'link',
-          'uploadImage',
-          'mediaEmbed',
-          'insertTable',
-          'blockQuote',
-          'codeBlock',
-          'horizontalLine',
-          '|',
-          'bulletedList',
-          'numberedList',
-          'todoList',
-          'outdent',
-          'indent',
-        ],
-        image: {
-          toolbar: [
-            'imageTextAlternative',
-            'imageStyle:inline',
-            'imageStyle:block',
-            'imageStyle:side',
-          ],
-        },
-        table: {
-          contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],
-        },
-        placeholder: placeholder || 'Enter the text',
-        mediaEmbed: {
-          previewsInData: true,
-        },
-      }}
-      onBlur={onBlur}
-    />
+    <CKEditor editor={ClassicEditor} data={initialData} config={editorConfig} onBlur={onBlur} />
   )
 }
 

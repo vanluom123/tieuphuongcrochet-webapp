@@ -1,12 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type React from 'react'
 
+import type React from 'react'
 import type { FileUpload } from '@/app/lib/types'
 
 const IMAGE_MARGIN = 10
 const IMAGE_AMOUNT = 4
+const PASSIVE_LISTENER_OPTIONS: AddEventListenerOptions = { passive: true }
 
 interface UseThumbnailSliderOptions {
   src?: string
@@ -58,8 +59,10 @@ export const useThumbnailSlider = ({
     [src],
   )
 
+  const hasMultipleImages = Boolean(images && images.length > 1)
+
   useEffect(() => {
-    if (!isShowThumbnail || !images || images.length <= 1) return
+    if (!isShowThumbnail || !hasMultipleImages) return
 
     const slider = sliderRef.current
     const imagesEl = imagesRef.current
@@ -94,9 +97,9 @@ export const useThumbnailSlider = ({
       slider.scrollLeft = startScrollLeft - walk
     }
 
-    slider.addEventListener('mousedown', handleMouseDown)
-    slider.addEventListener('mouseleave', handleMouseLeave)
-    slider.addEventListener('mouseup', handleMouseUp)
+    slider.addEventListener('mousedown', handleMouseDown, PASSIVE_LISTENER_OPTIONS)
+    slider.addEventListener('mouseleave', handleMouseLeave, PASSIVE_LISTENER_OPTIONS)
+    slider.addEventListener('mouseup', handleMouseUp, PASSIVE_LISTENER_OPTIONS)
     slider.addEventListener('mousemove', handleMouseMove)
 
     const updateSize = () => {
@@ -116,7 +119,7 @@ export const useThumbnailSlider = ({
       slider.removeEventListener('mousemove', handleMouseMove)
       resizeObserver.disconnect()
     }
-  }, [isShowThumbnail, images])
+  }, [isShowThumbnail, hasMultipleImages])
 
   const getStepWidth = useCallback((): number => {
     const itemWidth = thumbnailSize ?? 0

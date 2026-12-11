@@ -14,6 +14,13 @@ import type { Collection } from '@/app/lib/types'
 
 import styles from './SaveToCollectionModal.module.scss'
 
+const FOLDER_ICON = <FolderOutlined />
+const FOLDER_ITEM_ICON = <FolderOutlined className={styles.collectionsPopupFolderIcon} />
+const CHECK_ICON = <CheckOutlined />
+const CLOSE_ICON = <CloseOutlined />
+const PLUS_ICON = <PlusOutlined />
+const SMALL_SPIN = <Spin size="small" />
+
 interface CollectionPopupProps {
   isOpen: boolean
   onClose: () => void
@@ -41,8 +48,9 @@ const CollectionPopup = ({
   const [saving, setSaving] = useState<string | null>(null)
   const [showCreateForm, setShowCreateForm] = useState(false)
 
+  const userId = session?.user?.id
+
   useEffect(() => {
-    const userId = session?.user?.id
     if (!isOpen || !userId) return
 
     let cancelled = false
@@ -71,10 +79,9 @@ const CollectionPopup = ({
     return () => {
       cancelled = true
     }
-  }, [isOpen, session?.user?.id, message, t])
+  }, [isOpen, userId, message, t])
 
   const handleCreateCollection = async (values: { name: string }) => {
-    const userId = session?.user?.id
     setCreating(true)
     try {
       const response = await createCollection(values.name)
@@ -128,7 +135,7 @@ const CollectionPopup = ({
     <Modal
       title={
         <div className={styles.collectionsPopupTitle}>
-          <FolderOutlined />
+          {FOLDER_ICON}
           {t('title')}
         </div>
       }
@@ -152,12 +159,7 @@ const CollectionPopup = ({
               <Row gutter={5}>
                 <Col span={16}>
                   <Form.Item>
-                    <Button
-                      type="primary"
-                      htmlType="submit"
-                      loading={creating}
-                      icon={<CheckOutlined />}
-                    />
+                    <Button type="primary" htmlType="submit" loading={creating} icon={CHECK_ICON} />
                   </Form.Item>
                 </Col>
                 <Col span={8}>
@@ -168,7 +170,7 @@ const CollectionPopup = ({
                         form.resetFields()
                       }}
                       disabled={creating}
-                      icon={<CloseOutlined />}
+                      icon={CLOSE_ICON}
                     />
                   </Form.Item>
                 </Col>
@@ -177,7 +179,7 @@ const CollectionPopup = ({
           ) : (
             <Button
               type="dashed"
-              icon={<PlusOutlined />}
+              icon={PLUS_ICON}
               className={styles.collectionsPopupFooterBtn}
               onClick={() => setShowCreateForm(true)}
             >
@@ -207,13 +209,7 @@ const CollectionPopup = ({
               }}
             >
               <List.Item.Meta
-                avatar={
-                  saving === collection.id ? (
-                    <Spin size="small" />
-                  ) : (
-                    <FolderOutlined className={styles.collectionsPopupFolderIcon} />
-                  )
-                }
+                avatar={saving === collection.id ? SMALL_SPIN : FOLDER_ITEM_ICON}
                 title={<span className={styles.collectionsPopupItemName}>{collection.name}</span>}
               />
             </List.Item>

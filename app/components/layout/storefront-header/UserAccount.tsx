@@ -1,8 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
-import { App, Avatar, Button, Dropdown } from 'antd'
+
 import {
   DashboardOutlined,
   LoginOutlined,
@@ -11,17 +12,29 @@ import {
   UserAddOutlined,
   UserOutlined,
 } from '@ant-design/icons'
+import { App, Avatar, Button, Dropdown } from 'antd'
 import { signOut, useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 
 import PremiumCrown from '@/app/components/features/premium/PremiumCrown'
-import PremiumUpgradeModal from '@/app/components/features/premium/PremiumUpgradeModal'
 import { useAuthModal } from '@/app/context/AuthModalProvider'
 import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constants'
 
 import type { MenuProps } from 'antd'
 
 import styles from './StorefrontHeader.module.scss'
+
+const PremiumUpgradeModal = dynamic(
+  () => import('@/app/components/features/premium/PremiumUpgradeModal'),
+  { ssr: false },
+)
+
+const USER_ICON = <UserOutlined />
+const DASHBOARD_ICON = <DashboardOutlined />
+const LOGOUT_ICON = <LogoutOutlined />
+const LOGIN_ICON = <LoginOutlined />
+const REGISTER_ICON = <UserAddOutlined />
+const UPGRADE_ICON = <StarOutlined className={styles.upgradePremiumIcon} />
 
 const UserAccount = () => {
   const { modal } = App.useApp()
@@ -36,12 +49,16 @@ const UserAccount = () => {
   const userRole = session?.user?.role
   const isPremiumUser = userRole === USER_ROLES.PREMIUM_USER
 
+  const handleClosePremiumModal = useCallback(() => {
+    setIsPremiumModalOpen(false)
+  }, [])
+
   const items = useMemo<MenuProps['items']>(
     () => [
       {
         key: 'user_profile',
         label: t('profile'),
-        icon: <UserOutlined />,
+        icon: USER_ICON,
         onClick: () => {
           router.push(`${ROUTE_PATH.PROFILE}/${userId}`)
         },
@@ -51,7 +68,7 @@ const UserAccount = () => {
             {
               key: 'dashboard',
               label: t('dashboard'),
-              icon: <DashboardOutlined />,
+              icon: DASHBOARD_ICON,
               onClick: () => {
                 router.push(ROUTE_PATH.DASHBOARD)
               },
@@ -63,7 +80,7 @@ const UserAccount = () => {
             {
               key: 'upgrade_premium',
               label: t('upgrade_premium') || 'Upgrade Premium',
-              icon: <StarOutlined className={styles.upgradePremiumIcon} />,
+              icon: UPGRADE_ICON,
               onClick: () => {
                 setIsPremiumModalOpen(true)
               },
@@ -73,7 +90,7 @@ const UserAccount = () => {
       {
         key: 'logout',
         label: t('logout'),
-        icon: <LogoutOutlined />,
+        icon: LOGOUT_ICON,
         onClick: () => {
           modal.confirm({
             title: t('logout_confirm'),
@@ -92,7 +109,7 @@ const UserAccount = () => {
       {
         key: 'login',
         label: t('sign_in'),
-        icon: <LoginOutlined />,
+        icon: LOGIN_ICON,
         onClick: () => {
           openAuth('login')
         },
@@ -100,7 +117,7 @@ const UserAccount = () => {
       {
         key: 'register',
         label: t('register'),
-        icon: <UserAddOutlined />,
+        icon: REGISTER_ICON,
         onClick: () => {
           openAuth('register')
         },
@@ -123,15 +140,15 @@ const UserAccount = () => {
                 {userAvatar ? (
                   <Avatar src={userAvatar} size={32} />
                 ) : (
-                  <Avatar className={styles.defaultUserAvatar} icon={<UserOutlined />} size={32} />
+                  <Avatar className={styles.defaultUserAvatar} icon={USER_ICON} size={32} />
                 )}
-                {isPremiumUser && <PremiumCrown />}
+                {isPremiumUser ? <PremiumCrown /> : null}
               </span>
             }
           />
         </Dropdown>
       </span>
-      <PremiumUpgradeModal open={isPremiumModalOpen} onClose={() => setIsPremiumModalOpen(false)} />
+      {isPremiumModalOpen ? <PremiumUpgradeModal open onClose={handleClosePremiumModal} /> : null}
     </>
   )
 }

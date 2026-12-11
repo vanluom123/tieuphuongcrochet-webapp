@@ -19,6 +19,11 @@ interface ViewImagesProps {
   contentTitle?: string
 }
 
+const WATERMARK_CONTENT = ['小方', 'Tiểu Phương Crochet']
+const ROW_GUTTER: [number, number] = [30, 30]
+const FULL_WIDTH_STYLE = { width: '100%' } as const
+const EMPTY_NODE = <Empty styles={{ image: { height: 80 } }} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+
 const ViewImagesList = ({
   images,
   name,
@@ -26,10 +31,12 @@ const ViewImagesList = ({
   isPattern,
   contentTitle,
 }: ViewImagesProps) => {
+  const hasImages = Boolean(images && images.length > 0)
+
   const renderImages = (items: FileUpload[]) => (
     <Image.PreviewGroup fallback={IMAGE_FALLBACK}>
       <Flex className="image-detail" justify="center" wrap="wrap" gap={24}>
-        <Row style={{ width: '100%' }} gutter={[30, 30]} className="justify-center">
+        <Row style={FULL_WIDTH_STYLE} gutter={ROW_GUTTER} className="justify-center">
           {items.length > 1 ? (
             items.map((image, index) => (
               <Col md={12} key={`${name}_${index}`}>
@@ -52,22 +59,20 @@ const ViewImagesList = ({
 
   return (
     <div>
-      {isPattern && <CrochetSymbolsGuide />}
+      {isPattern ? <CrochetSymbolsGuide /> : null}
 
-      <Watermark content={['小方', 'Tiểu Phương Crochet']}>
+      <Watermark content={WATERMARK_CONTENT}>
         <div className={`${name}-detail-content`}>
           <p className="align-center mt-0 text-lg">{contentTitle}</p>
-          {!content && !images && (
-            <Empty styles={{ image: { height: 80 } }} image={Empty.PRESENTED_IMAGE_SIMPLE} />
-          )}
+          {!content && !images ? EMPTY_NODE : null}
 
-          {images && images.length > 0 && renderImages(images)}
-          {content && (
+          {hasImages && images ? renderImages(images) : null}
+          {content ? (
             <div
               className="editor-view disable-select text-box"
               dangerouslySetInnerHTML={{ __html: content }}
             />
-          )}
+          ) : null}
         </div>
       </Watermark>
     </div>

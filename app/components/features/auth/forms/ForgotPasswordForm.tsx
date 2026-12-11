@@ -14,6 +14,9 @@ import AuthTextLink from '../primitives/AuthTextLink'
 
 import styles from './AuthForm.module.scss'
 
+const MAIL_ICON = <MailOutlined className="site-form-item-icon" />
+const LEFT_ICON = <LeftOutlined style={{ fontSize: 12 }} />
+
 interface ForgotPasswordFormProps {
   onBackToLogin: () => void
 }
@@ -70,16 +73,12 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onBackToLogin }
             rules={[
               { required: true, message: t('error_msg_required_email') },
               {
-                pattern: new RegExp(REGEX.EMAIL),
+                pattern: REGEX.EMAIL,
                 message: t('error_msg_incorrect_email'),
               },
             ]}
           >
-            <Input
-              maxLength={100}
-              placeholder={t('input_email')}
-              prefix={<MailOutlined className="site-form-item-icon" />}
-            />
+            <Input maxLength={100} placeholder={t('input_email')} prefix={MAIL_ICON} />
           </Form.Item>
           <Form.Item className="actions">
             <Button
@@ -94,7 +93,7 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onBackToLogin }
             </Button>
             <p className={styles.authFormBack}>
               <AuthTextLink onClick={onBackToLogin}>
-                <LeftOutlined style={{ fontSize: 12 }} /> {t('back_to_login')}
+                {LEFT_ICON} {t('back_to_login')}
               </AuthTextLink>
             </p>
           </Form.Item>

@@ -14,6 +14,31 @@ import type { CommentData } from '@/app/lib/types'
 
 const PAGE_SIZE = 10
 
+const TITLE_STYLE = { margin: 0 } as const
+const FORM_WRAP_STYLE = { marginBottom: 24 } as const
+const LOAD_MORE_SENTINEL_STYLE = { height: '20px', margin: '20px 0' } as const
+const CENTER_SMALL_PAD_STYLE = { textAlign: 'center', padding: '10px 0' } as const
+
+const SMALL_SPIN_NODE = (
+  <div style={CENTER_SMALL_PAD_STYLE}>
+    <Spin size="small" />
+  </div>
+)
+
+const LOADING_COMMENTS_NODE = (
+  <div style={{ textAlign: 'center', padding: 24 }}>
+    <Spin />
+  </div>
+)
+
+const EMPTY_COMMENTS_NODE = (
+  <div style={{ textAlign: 'center', padding: 24 }}>
+    <Typography.Text type="secondary">
+      Chưa có bình luận nào. Hãy để lại bình luận đầu tiên!
+    </Typography.Text>
+  </div>
+)
+
 interface CommentSectionProps {
   id: string
   type: 'blog' | 'product' | 'free-pattern'
@@ -29,6 +54,9 @@ const getContentProps = (id: string, type: CommentSectionProps['type']) => {
       return { freePatternId: id }
   }
 }
+
+const getCommentKey = (comment: CommentData, index: number): string =>
+  comment.id ? comment.id.toString() : `comment-${index}`
 
 const CommentSection: React.FC<CommentSectionProps> = ({ id, type }) => {
   const [comments, setComments] = useState<CommentData[]>([])
@@ -132,24 +160,21 @@ const CommentSection: React.FC<CommentSectionProps> = ({ id, type }) => {
     setRefreshTrigger((prev) => prev + 1)
   }, [])
 
-  const getCommentKey = (comment: CommentData, index: number): string =>
-    comment.id ? comment.id.toString() : `comment-${index}`
-
   const contentProps = getContentProps(id, type)
 
   return (
     <div className="comment-section">
       <Divider orientation="left">
-        <Typography.Title level={4} style={{ margin: 0 }}>
+        <Typography.Title level={4} style={TITLE_STYLE}>
           Bình luận ({commentCount})
         </Typography.Title>
       </Divider>
 
-      <div style={{ marginBottom: 24 }}>
+      <div style={FORM_WRAP_STYLE}>
         <CommentForm {...contentProps} onSuccess={handleCommentUpdate} />
       </div>
 
-      {comments && comments.length > 0 ? (
+      {comments.length > 0 ? (
         <div className="comment-list">
           {comments.map((comment, index) => (
             <CommentItem
@@ -160,30 +185,20 @@ const CommentSection: React.FC<CommentSectionProps> = ({ id, type }) => {
             />
           ))}
 
-          <div ref={loadMoreRef} style={{ height: '20px', margin: '20px 0' }}>
-            {loading && hasMore && (
-              <div style={{ textAlign: 'center', padding: '10px 0' }}>
-                <Spin size="small" />
-              </div>
-            )}
+          <div ref={loadMoreRef} style={LOAD_MORE_SENTINEL_STYLE}>
+            {loading && hasMore ? SMALL_SPIN_NODE : null}
           </div>
 
-          {hasMore && !loading && (
-            <div style={{ textAlign: 'center', padding: '10px 0' }}>
+          {hasMore && !loading ? (
+            <div style={CENTER_SMALL_PAD_STYLE}>
               <Button onClick={() => void loadMoreComments()}>Xem thêm bình luận</Button>
             </div>
-          )}
+          ) : null}
         </div>
       ) : loading ? (
-        <div style={{ textAlign: 'center', padding: 24 }}>
-          <Spin />
-        </div>
+        LOADING_COMMENTS_NODE
       ) : (
-        <div style={{ textAlign: 'center', padding: 24 }}>
-          <Typography.Text type="secondary">
-            Chưa có bình luận nào. Hãy để lại bình luận đầu tiên!
-          </Typography.Text>
-        </div>
+        EMPTY_COMMENTS_NODE
       )}
     </div>
   )

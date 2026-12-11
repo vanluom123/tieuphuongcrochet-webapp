@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo } from 'react'
 
 import { UserOutlined } from '@ant-design/icons'
 import { Avatar, Button, Form, Input, Space, Typography } from 'antd'
@@ -14,6 +14,29 @@ import { useCommentActions } from './useCommentActions'
 import type { CommentData } from '@/app/lib/types'
 
 const { TextArea } = Input
+
+const USER_ICON = <UserOutlined />
+const CONTENT_ROW_STYLE = { display: 'flex' } as const
+const AVATAR_STYLE = {
+  backgroundColor: '#FF8282',
+  verticalAlign: 'middle',
+  cursor: 'pointer',
+} as const
+const BODY_COL_STYLE = { marginLeft: 12, flex: 1 } as const
+const TOP_MARGIN_8 = { marginTop: 8 } as const
+const FORM_ITEM_STYLE = { marginBottom: 12 } as const
+const TEXTAREA_AUTOSIZE = { minRows: 2, maxRows: 6 }
+const ACTIONS_END_STYLE = { display: 'flex', justifyContent: 'flex-end' } as const
+const BUBBLE_STYLE = {
+  backgroundColor: '#f0f2f5',
+  borderRadius: 18,
+  padding: '8px 12px',
+  display: 'inline-block',
+  maxWidth: '100%',
+} as const
+const POINTER_STYLE = { cursor: 'pointer' } as const
+const MENTION_STYLE = { marginLeft: 4, cursor: 'pointer' } as const
+const COMMENT_PARAGRAPH_STYLE = { marginBottom: 0, whiteSpace: 'pre-wrap' } as const
 
 interface CommentItemProps {
   comment: CommentData
@@ -67,29 +90,29 @@ const CommentItem: React.FC<CommentItemProps> = ({
 
   return (
     <div className="comment-item" style={{ marginBottom: 16, marginLeft: level > 0 ? 40 : 0 }}>
-      <div className="comment-content" style={{ display: 'flex' }}>
+      <div className="comment-content" style={CONTENT_ROW_STYLE}>
         <Avatar
           src={comment.userAvatar}
-          style={{ backgroundColor: '#FF8282', verticalAlign: 'middle', cursor: 'pointer' }}
-          icon={!comment.userAvatar && <UserOutlined />}
+          style={AVATAR_STYLE}
+          icon={comment.userAvatar ? undefined : USER_ICON}
           alt={comment.username || 'Ẩn danh'}
           onClick={() => navigateToUserProfile(comment.userId)}
         >
           {fallbackCharacter}
         </Avatar>
 
-        <div style={{ marginLeft: 12, flex: 1 }}>
+        <div style={BODY_COL_STYLE}>
           {isEditing ? (
-            <div className="comment-edit-form" style={{ marginTop: 8 }}>
+            <div className="comment-edit-form" style={TOP_MARGIN_8}>
               <Form layout="vertical">
-                <Form.Item style={{ marginBottom: 12 }}>
+                <Form.Item style={FORM_ITEM_STYLE}>
                   <TextArea
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
-                    autoSize={{ minRows: 2, maxRows: 6 }}
+                    autoSize={TEXTAREA_AUTOSIZE}
                   />
                 </Form.Item>
-                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <div style={ACTIONS_END_STYLE}>
                   <Space>
                     <Button size="small" onClick={handleCancelEdit}>
                       Hủy
@@ -108,33 +131,24 @@ const CommentItem: React.FC<CommentItemProps> = ({
             </div>
           ) : (
             <>
-              <div
-                className="comment-bubble"
-                style={{
-                  backgroundColor: '#f0f2f5',
-                  borderRadius: 18,
-                  padding: '8px 12px',
-                  display: 'inline-block',
-                  maxWidth: '100%',
-                }}
-              >
+              <div className="comment-bubble" style={BUBBLE_STYLE}>
                 <Typography.Text
                   strong
-                  style={{ cursor: 'pointer' }}
+                  style={POINTER_STYLE}
                   onClick={() => navigateToUserProfile(comment.userId)}
                 >
                   {comment.username || 'Ẩn danh'}
                 </Typography.Text>
-                {comment.mentionedUsername && comment.mentionedUserId && (
+                {comment.mentionedUsername && comment.mentionedUserId ? (
                   <Typography.Text
                     type="secondary"
-                    style={{ marginLeft: 4, cursor: 'pointer' }}
+                    style={MENTION_STYLE}
                     onClick={() => navigateToUserProfile(comment.mentionedUserId || '')}
                   >
                     @{comment.mentionedUsername}
                   </Typography.Text>
-                )}
-                <Typography.Paragraph style={{ marginBottom: 0, whiteSpace: 'pre-wrap' }}>
+                ) : null}
+                <Typography.Paragraph style={COMMENT_PARAGRAPH_STYLE}>
                   {comment.content || ''}
                 </Typography.Paragraph>
               </div>
@@ -151,8 +165,8 @@ const CommentItem: React.FC<CommentItemProps> = ({
             </>
           )}
 
-          {isReplying && (
-            <div style={{ marginTop: 8 }}>
+          {isReplying ? (
+            <div style={TOP_MARGIN_8}>
               <CommentForm
                 blogPostId={blogPostId}
                 productId={productId}
@@ -163,7 +177,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
                 onSuccess={handleReplySuccess}
               />
             </div>
-          )}
+          ) : null}
 
           <CommentReplyList
             commentId={commentId}
@@ -173,7 +187,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
             loadingReplies={loadingReplies}
             onToggleReplies={handleLoadReplies}
             renderReply={(reply, key) => (
-              <CommentItem
+              <MemoizedCommentItem
                 key={key}
                 comment={reply}
                 blogPostId={blogPostId}
@@ -190,4 +204,6 @@ const CommentItem: React.FC<CommentItemProps> = ({
   )
 }
 
-export default CommentItem
+const MemoizedCommentItem = memo(CommentItem)
+
+export default MemoizedCommentItem

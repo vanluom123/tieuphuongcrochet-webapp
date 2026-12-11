@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 
 import { ExclamationCircleFilled, LeftOutlined, PlusOutlined } from '@ant-design/icons'
@@ -19,13 +20,18 @@ import {
 import { initialListParams } from '@/app/lib/types'
 
 import CollectionCard from './CollectionCard'
-import CollectionFormModal from './CollectionFormModal'
 
 import type { Collection, IResponseList, Pattern } from '@/app/lib/types'
 
 import styles from './ProfileShared.module.scss'
 
+const CollectionFormModal = dynamic(() => import('./CollectionFormModal'), { ssr: false })
+
 const { Title, Paragraph } = Typography
+
+const GRID_GUTTER: [number, number] = [16, 16]
+const PLUS_ICON = <PlusOutlined />
+const LEFT_ICON = <LeftOutlined />
 
 interface CollectionProps {
   isCreator: boolean
@@ -114,80 +120,92 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
     [userId, patternParams],
   )
 
-  const onViewCollection = (id: string) => {
-    setSelectedCollection(id)
-    void loadCollectionDetail(id)
-  }
+  const onViewCollection = useCallback(
+    (id: string) => {
+      setSelectedCollection(id)
+      void loadCollectionDetail(id)
+    },
+    [loadCollectionDetail],
+  )
 
-  const handlePatternRemoved = () => {
+  const handlePatternRemoved = useCallback(() => {
     if (selectedCollection) {
       void loadCollectionDetail(selectedCollection)
       void loadCollections()
     }
-  }
+  }, [selectedCollection, loadCollectionDetail, loadCollections])
 
-  const handleBackToCollections = () => {
+  const handleBackToCollections = useCallback(() => {
     void loadCollections()
     setSelectedCollection(null)
     setCollectionDetail(null)
-  }
+  }, [loadCollections])
 
-  const onAddCollection = () => {
+  const onAddCollection = useCallback(() => {
     setModalData({ open: true, id: '' })
-  }
+  }, [])
 
-  const onRefreshData = () => {
+  const onRefreshData = useCallback(() => {
     void loadCollections()
-  }
+  }, [loadCollections])
 
-  const onDeleteCollection = (id: string) => {
-    if (id) {
-      deleteCollection(id)
-        .then((res) => {
-          if (res.success) {
-            notification.success({
-              message: 'Success',
-              description: 'Delete collection successfully',
-            })
-            onRefreshData()
-          } else {
+  const onDeleteCollection = useCallback(
+    (id: string) => {
+      if (id) {
+        deleteCollection(id)
+          .then((res) => {
+            if (res.success) {
+              notification.success({
+                message: 'Success',
+                description: 'Delete collection successfully',
+              })
+              onRefreshData()
+            } else {
+              notification.error({
+                message: 'Error',
+                description: 'Delete collection failed',
+              })
+            }
+          })
+          .catch((error: unknown) => {
+            console.error('Error deleting collection:', error)
             notification.error({
               message: 'Error',
               description: 'Delete collection failed',
             })
-          }
-        })
-        .catch((error: unknown) => {
-          console.error('Error deleting collection:', error)
-          notification.error({
-            message: 'Error',
-            description: 'Delete collection failed',
           })
-        })
-    }
-  }
+      }
+    },
+    [onRefreshData],
+  )
 
-  const showDeleteConfirm = (id: string) => {
-    modal.confirm({
-      title: t('patterns.delete_confirm_title'),
-      icon: <ExclamationCircleFilled />,
-      content: t('patterns.delete_confirm_content'),
-      okText: t('patterns.yes'),
-      okType: 'danger',
-      cancelText: t('patterns.no'),
-      onOk() {
-        onDeleteCollection(id)
-      },
-    })
-  }
+  const showDeleteConfirm = useCallback(
+    (id: string) => {
+      modal.confirm({
+        title: t('patterns.delete_confirm_title'),
+        icon: <ExclamationCircleFilled />,
+        content: t('patterns.delete_confirm_content'),
+        okText: t('patterns.yes'),
+        okType: 'danger',
+        cancelText: t('patterns.no'),
+        onOk() {
+          onDeleteCollection(id)
+        },
+      })
+    },
+    [t, onDeleteCollection],
+  )
 
-  const onEdit = (id: string) => {
+  const onEdit = useCallback((id: string) => {
     setModalData({ open: true, id: `${id}` })
-  }
+  }, [])
 
-  const onViewPattern = (id: string | number) => {
-    router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)
-  }
+  const onViewPattern = useCallback(
+    (id: string | number) => {
+      router.push(`${ROUTE_PATH.FREEPATTERNS}/${id}`)
+    },
+    [router],
+  )
 
   return (
     <Spin spinning={loading} size="large">
@@ -199,19 +217,19 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
               className={styles.profileBackButton}
               onClick={handleBackToCollections}
             >
-              <LeftOutlined /> {t('back')}
+              {LEFT_ICON} {t('back')}
             </button>
 
-            {collectionDetail && (
+            {collectionDetail ? (
               <div className={`${styles.collectionHeader} mb-6`}>
                 <Title level={2}>{collectionDetail.name}</Title>
                 <Paragraph>{collectionDetail.description}</Paragraph>
               </div>
-            )}
+            ) : null}
 
             <div>
               {patterns.data.length > 0 ? (
-                <Row gutter={[16, 16]}>
+                <Row gutter={GRID_GUTTER}>
                   {patterns.data.map((pattern) => (
                     <Col xs={24} sm={12} md={8} lg={6} key={pattern.id}>
                       <FreePatternCard
@@ -228,7 +246,7 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
             </div>
           </div>
         ) : (
-          <Row gutter={[16, 16]}>
+          <Row gutter={GRID_GUTTER}>
             {collections.length > 0 ? (
               collections.map((collection) => (
                 <Col xs={24} sm={12} lg={8} key={collection.id}>
@@ -248,22 +266,24 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
             )}
           </Row>
         )}
-        {isCreator && !selectedCollection && (
+        {isCreator && !selectedCollection ? (
           <FloatButton
             type="primary"
             tooltip={<div>{t('collections.add')}</div>}
             shape="circle"
-            icon={<PlusOutlined />}
+            icon={PLUS_ICON}
             onClick={onAddCollection}
           />
-        )}
+        ) : null}
       </div>
-      <CollectionFormModal
-        modalData={modalData}
-        setModalData={setModalData}
-        onRefreshData={onRefreshData}
-        userId={userId}
-      />
+      {modalData.open ? (
+        <CollectionFormModal
+          modalData={modalData}
+          setModalData={setModalData}
+          onRefreshData={onRefreshData}
+          userId={userId}
+        />
+      ) : null}
     </Spin>
   )
 }

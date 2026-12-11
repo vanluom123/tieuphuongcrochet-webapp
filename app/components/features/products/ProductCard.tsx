@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo, useCallback } from 'react'
 import Link from 'next/link'
 
 import { EditOutlined, ShoppingCartOutlined } from '@ant-design/icons'
@@ -14,6 +14,17 @@ import { ROUTE_PATH } from '@/app/lib/constants'
 import type { Product } from '@/app/lib/types'
 
 import styles from './ProductCard.module.scss'
+
+const { Meta } = Card
+
+const CARD_STYLES = {
+  body: {
+    overflow: 'hidden',
+  },
+} as const
+
+const SHOPPING_ICON = <ShoppingCartOutlined className={styles.actionIcon} />
+const EDIT_ICON = <EditOutlined className={styles.actionIcon} />
 
 interface ProductCardProps {
   width?: string | number
@@ -35,14 +46,22 @@ const ProductCard = ({
   loading,
 }: ProductCardProps) => {
   const t = useTranslations('Btn')
-  const { Meta } = Card
   const { currency_code, price, name, src, link, id } = product
 
-  const handleCardAction = () => {
+  const handleCardAction = useCallback(() => {
     onReadDetail?.()
     onPreview?.()
     onShopping?.()
-  }
+  }, [onReadDetail, onPreview, onShopping])
+
+  const handleTitleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        handleCardAction()
+      }
+    },
+    [handleCardAction],
+  )
 
   return (
     <Card
@@ -50,27 +69,23 @@ const ProductCard = ({
       hoverable
       variant="borderless"
       style={{ width: width || '100%' }}
-      styles={{
-        body: {
-          overflow: 'hidden',
-        },
-      }}
+      styles={CARD_STYLES}
       cover={src && loading ? <Skeleton.Image active /> : <CustomNextImage src={src} alt={name} />}
       actions={[
         <Tooltip key="buy-tooltip" color="#fc8282" title="Buy">
           <a key="shopping" target="_blank" href={link || '#'} rel="noopener noreferrer">
-            <ShoppingCartOutlined className={styles.actionIcon} />
+            {SHOPPING_ICON}
           </a>
         </Tooltip>,
         <Tooltip key="view-detail-tooltip" color="#fc8282" title={t('btn_view_detail')}>
           <Link key="edit" href={`${parentLink}/${id}`}>
-            <EditOutlined className={styles.actionIcon} />
+            {EDIT_ICON}
           </Link>
         </Tooltip>,
       ]}
       onClick={handleCardAction}
     >
-      {name && (
+      {name ? (
         <Meta
           title={
             <span
@@ -78,20 +93,16 @@ const ProductCard = ({
               tabIndex={0}
               className={`card-title ${styles.cardTitle}`}
               onClick={handleCardAction}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  handleCardAction()
-                }
-              }}
+              onKeyDown={handleTitleKeyDown}
             >
               {name}
             </span>
           }
           description={<FormattedCurrency price={price} currency_code={currency_code || 'VND'} />}
         />
-      )}
+      ) : null}
     </Card>
   )
 }
 
-export default ProductCard
+export default memo(ProductCard)

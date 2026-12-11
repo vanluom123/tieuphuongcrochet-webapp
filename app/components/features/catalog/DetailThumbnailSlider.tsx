@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo } from 'react'
 
 import { LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { Button, Flex } from 'antd'
@@ -10,6 +10,9 @@ import DownloadImage from '@/app/components/ui/preview-image/PreviewImage'
 import type { FileUpload } from '@/app/lib/types'
 
 import styles from './DetailIntroCard.module.scss'
+
+const LEFT_ICON = <LeftOutlined />
+const RIGHT_ICON = <RightOutlined />
 
 interface DetailThumbnailSliderProps {
   images: FileUpload[]
@@ -38,6 +41,9 @@ const DetailThumbnailSlider = ({
     ? `${styles.thumbnailPhotos} ${styles.showPrevNext}`
     : styles.thumbnailPhotos
 
+  const itemStyle =
+    thumbnailSize !== undefined ? { width: thumbnailSize, height: thumbnailSize } : undefined
+
   return (
     <div className={containerClassName}>
       <div ref={sliderRef} className={styles.imagesOuter}>
@@ -50,11 +56,7 @@ const DetailThumbnailSlider = ({
                   ? `${styles.activeThumbnail} ${styles.thumbnailItem}`
                   : styles.thumbnailItem
               }
-              style={
-                thumbnailSize !== undefined
-                  ? { width: thumbnailSize, height: thumbnailSize }
-                  : undefined
-              }
+              style={itemStyle}
               key={`intro_img_${index}`}
               src={image?.fileContent}
               preview={false}
@@ -63,21 +65,11 @@ const DetailThumbnailSlider = ({
         </Flex>
       </div>
       <div>
-        <Button
-          onClick={onClickPrev}
-          shape="circle"
-          className={styles.prev}
-          icon={<LeftOutlined />}
-        />
-        <Button
-          onClick={onClickNext}
-          shape="circle"
-          className={styles.next}
-          icon={<RightOutlined />}
-        />
+        <Button onClick={onClickPrev} shape="circle" className={styles.prev} icon={LEFT_ICON} />
+        <Button onClick={onClickNext} shape="circle" className={styles.next} icon={RIGHT_ICON} />
       </div>
     </div>
   )
 }
 
-export default DetailThumbnailSlider
+export default memo(DetailThumbnailSlider)

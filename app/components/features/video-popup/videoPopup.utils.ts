@@ -4,7 +4,7 @@ export const VIDEO_POPUP_CLOSE_COUNTDOWN_SEC = 15
 export const VIDEO_POPUP_RETRY_MS = 5_000
 export const VIDEO_POPUP_MAX_RETRIES = 6
 
-export const VIDEO_POPUP_EXCLUDED_PATHS = [
+export const VIDEO_POPUP_EXCLUDED_PATHS: readonly string[] = [
   '/dashboard',
   '/login',
   '/register',
@@ -19,16 +19,49 @@ export const VIDEO_POPUP_EXCLUDED_PATHS = [
 const VIDEO_POPUP_COMPLETED_AT_KEY = 'videoPopup:completedAt'
 const INTERNAL_PATH = /^\/[^/\\]/
 const BLOCKING_OVERLAYS = '.ant-modal-wrap, .ant-drawer-open, .ant-image-preview-wrap'
+const GANJING_VIDEO_PATH = /(?:^|\/)(?:video|embed)\/([a-zA-Z0-9_-]+)/
+const YOUTUBE_VIDEO_ID = /^[a-zA-Z0-9_-]{6,20}$/
+const YOUTUBE_HOSTS = new Set(['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'])
+
+let cachedCompletedAt: number | null | undefined = undefined
+let isStorageListenerRegistered = false
+
+function ensureStorageCacheSync(): void {
+  if (typeof window === 'undefined' || isStorageListenerRegistered) return
+  isStorageListenerRegistered = true
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key === null || event.key === VIDEO_POPUP_COMPLETED_AT_KEY) {
+      cachedCompletedAt = undefined
+    }
+  })
+}
 
 function readCompletedAt(): number | null {
   if (typeof window === 'undefined') return null
+  ensureStorageCacheSync()
+
+  if (cachedCompletedAt !== undefined) {
+    if (cachedCompletedAt !== null && cachedCompletedAt > Date.now()) {
+      return null
+    }
+    return cachedCompletedAt
+  }
+
   try {
     const raw = window.localStorage.getItem(VIDEO_POPUP_COMPLETED_AT_KEY)
-    if (!raw) return null
+    if (!raw) {
+      cachedCompletedAt = null
+      return null
+    }
     const completedAt = Number(raw)
-    if (!Number.isFinite(completedAt) || completedAt <= 0 || completedAt > Date.now()) return null
+    if (!Number.isFinite(completedAt) || completedAt <= 0 || completedAt > Date.now()) {
+      cachedCompletedAt = null
+      return null
+    }
+    cachedCompletedAt = completedAt
     return completedAt
   } catch {
+    cachedCompletedAt = null
     return null
   }
 }
@@ -40,6 +73,7 @@ export function isWithinCooldown(now = Date.now()): boolean {
 
 export function recordVideoPopupCompleted(timestamp = Date.now()): void {
   if (typeof window === 'undefined') return
+  cachedCompletedAt = timestamp
   try {
     window.localStorage.setItem(VIDEO_POPUP_COMPLETED_AT_KEY, String(timestamp))
   } catch {
@@ -61,10 +95,6 @@ export function isSafeVideoUrl(value: string): boolean {
     return false
   }
 }
-
-const GANJING_VIDEO_PATH = /(?:^|\/)(?:video|embed)\/([a-zA-Z0-9_-]+)/
-const YOUTUBE_VIDEO_ID = /^[a-zA-Z0-9_-]{6,20}$/
-const YOUTUBE_HOSTS = new Set(['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'])
 
 export function resolveVideoEmbedUrl(
   rawUrl: string,

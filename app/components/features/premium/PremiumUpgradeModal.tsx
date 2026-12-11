@@ -19,15 +19,31 @@ interface PremiumUpgradeModalProps {
   onClose: () => void
 }
 
+const DEFAULT_PRICES = {
+  MONTHLY: 9.99,
+  YEARLY: 99.99,
+} as const
+
+const MODAL_STYLES = {
+  content: {
+    background: 'transparent',
+    boxShadow: 'none',
+    padding: 0,
+  },
+  body: {
+    padding: 0,
+  },
+} as const
+
+const FEATURE_ICON = <CheckCircleFilled className={styles.featureIcon} />
+const SMALL_SPIN = <Spin size="small" />
+
 const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({ open, onClose }) => {
   const t = useTranslations('Premium')
   const { message } = App.useApp()
   const [loading, setLoading] = useState(false)
   const [planType, setPlanType] = useState<PlanType>('MONTHLY')
-  const [prices, setPrices] = useState<{ MONTHLY: number; YEARLY: number }>({
-    MONTHLY: 9.99,
-    YEARLY: 99.99,
-  })
+  const [prices, setPrices] = useState<{ MONTHLY: number; YEARLY: number }>(DEFAULT_PRICES)
 
   useEffect(() => {
     if (!open) return
@@ -97,16 +113,7 @@ const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({ open, onClose
       width={480}
       className={styles.premiumUpgradeModal}
       modalRender={(modal) => <div className={styles.premiumModalContainer}>{modal}</div>}
-      styles={{
-        content: {
-          background: 'transparent',
-          boxShadow: 'none',
-          padding: 0,
-        },
-        body: {
-          padding: 0,
-        },
-      }}
+      styles={MODAL_STYLES}
     >
       <Title level={2} className={styles.premiumModalTitle}>
         {t('title')}
@@ -116,14 +123,14 @@ const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({ open, onClose
 
       <Space direction="vertical" size="large" className={styles.premiumModalFeatures}>
         <div className={styles.featureItem}>
-          <CheckCircleFilled className={styles.featureIcon} />
+          {FEATURE_ICON}
           <div>
             <Text className={styles.featureTitle}>{t('features.ad_free.title')}</Text>
             <Text className={styles.featureDesc}>{t('features.ad_free.description')}</Text>
           </div>
         </div>
         <div className={styles.featureItem}>
-          <CheckCircleFilled className={styles.featureIcon} />
+          {FEATURE_ICON}
           <div>
             <Text className={styles.featureTitle}>{t('features.exclusive_patterns.title')}</Text>
             <Text className={styles.featureDesc}>
@@ -132,7 +139,7 @@ const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({ open, onClose
           </div>
         </div>
         <div className={styles.featureItem}>
-          <CheckCircleFilled className={styles.featureIcon} />
+          {FEATURE_ICON}
           <div>
             <Text className={styles.featureTitle}>{t('features.priority_support.title')}</Text>
             <Text className={styles.featureDesc}>{t('features.priority_support.description')}</Text>
@@ -159,9 +166,9 @@ const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({ open, onClose
           onKeyDown={(event) => handlePlanKeyDown(event, 'YEARLY')}
           className={`${styles.planCard} ${planType === 'YEARLY' ? styles.active : ''}`.trim()}
         >
-          {discount > 0 && (
+          {discount > 0 ? (
             <span className={styles.saveBadge}>{t('plans.save', { discount })}</span>
-          )}
+          ) : null}
           <Text className={styles.planCardTitle}>{t('plans.yearly')}</Text>
           <Text className={styles.planCardPrice}>${prices.YEARLY}</Text>
           <Text className={styles.planCardBilling}>{t('plans.yearly_billing')}</Text>
@@ -177,7 +184,7 @@ const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({ open, onClose
           disabled={loading}
           className={styles.upgradeButton}
         >
-          {loading ? <Spin size="small" /> : t('upgrade_button')}
+          {loading ? SMALL_SPIN : t('upgrade_button')}
         </Button>
         <Button
           type="text"

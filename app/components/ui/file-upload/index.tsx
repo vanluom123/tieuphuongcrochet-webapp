@@ -27,6 +27,15 @@ interface UploadFilesProps extends UploadProps {
 type CustomRequestOptions = Parameters<NonNullable<UploadProps['customRequest']>>[0]
 
 const MAX_FILE_SIZE_MB = 5
+const UPLOAD_MODES_WITH_DIR: readonly UploadMode[] = [
+  UPLOAD_MODES.CROP,
+  UPLOAD_MODES.NORMAL,
+  UPLOAD_MODES.DIRECTORY,
+]
+const UPLOAD_MODES_NO_DIR: readonly UploadMode[] = [UPLOAD_MODES.CROP, UPLOAD_MODES.NORMAL]
+const RADIO_WRAP_STYLE = { paddingBottom: '10px' } as const
+const PREVIEW_IMAGE_STYLE = { width: '100%', height: 'auto' } as const
+const UPLOAD_ICON = <UploadOutlined />
 
 const UploadFiles = ({
   defaultImageMode = 'crop',
@@ -133,21 +142,19 @@ const UploadFiles = ({
       directory={imageMode === UPLOAD_MODES.DIRECTORY}
       multiple={imageMode === UPLOAD_MODES.NORMAL ? isMultiple : false}
     >
-      {fileList.length < imgsNumber && (
+      {fileList.length < imgsNumber ? (
         <span>
-          <UploadOutlined /> {t('upload')}
+          {UPLOAD_ICON} {t('upload')}
         </span>
-      )}
+      ) : null}
     </Upload>
   )
 
-  const uploadModes: UploadMode[] = isShowDirectory
-    ? [UPLOAD_MODES.CROP, UPLOAD_MODES.NORMAL, UPLOAD_MODES.DIRECTORY]
-    : [UPLOAD_MODES.CROP, UPLOAD_MODES.NORMAL]
+  const uploadModes = isShowDirectory ? UPLOAD_MODES_WITH_DIR : UPLOAD_MODES_NO_DIR
 
   return (
     <>
-      <div style={{ paddingBottom: '10px' }}>
+      <div style={RADIO_WRAP_STYLE}>
         <Radio.Group value={imageMode} onChange={(e) => setImageMode(e.target.value as UploadMode)}>
           {uploadModes.map((type) => (
             <Radio key={type} value={type}>
@@ -163,15 +170,17 @@ const UploadFiles = ({
       ) : (
         uploadNode
       )}
-      <Modal open={previewOpen} title={previewTitle} footer={null} onCancel={handleCancel}>
-        <Image
-          alt="example"
-          style={{ width: '100%', height: 'auto' }}
-          src={previewImage}
-          width={800}
-          height={600}
-        />
-      </Modal>
+      {previewOpen ? (
+        <Modal open title={previewTitle} footer={null} onCancel={handleCancel}>
+          <Image
+            alt="example"
+            style={PREVIEW_IMAGE_STYLE}
+            src={previewImage}
+            width={800}
+            height={600}
+          />
+        </Modal>
+      ) : null}
       {contextHolder}
     </>
   )

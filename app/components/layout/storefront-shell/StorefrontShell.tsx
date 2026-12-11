@@ -1,18 +1,29 @@
 'use client'
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
+
 import { GiftOutlined } from '@ant-design/icons'
 import { FloatButton, Layout, Tooltip } from 'antd'
-import { Content } from 'antd/es/layout/layout'
 
 import CoverPage from '@/app/components/layout/page-cover'
-import DonateModal from '@/app/components/features/donate'
 import FooterPage from '@/app/components/layout/storefront-footer'
 import Navigation from '@/app/components/layout/storefront-header'
-import VideoPopup from '@/app/components/features/video-popup/VideoPopup'
 import { ROUTE_PATH } from '@/app/lib/constants'
 import { animationHeader, onScrollBody } from '@/app/lib/utils'
+
+import type { ReactNode } from 'react'
+
+const { Content } = Layout
+
+const DonateModal = dynamic(() => import('@/app/components/features/donate'), { ssr: false })
+const VideoPopup = dynamic(() => import('@/app/components/features/video-popup/VideoPopup'), {
+  ssr: false,
+})
+
+const DONATE_BUTTON_STYLE = { backgroundColor: '#ff4d4f' } as const
+const GIFT_ICON = <GiftOutlined />
 
 interface StorefrontShellProps {
   children: ReactNode
@@ -55,14 +66,14 @@ export default function StorefrontShell({ children }: StorefrontShellProps) {
       <FloatButton.BackTop className="float-btn-back-top" visibilityHeight={0} />
       <Tooltip title="Ủng hộ website" placement="left">
         <FloatButton
-          icon={<GiftOutlined />}
+          icon={GIFT_ICON}
           type="primary"
-          style={{ backgroundColor: '#ff4d4f' }}
+          style={DONATE_BUTTON_STYLE}
           onClick={toggleDonateModal}
           className="float-btn-donate"
         />
       </Tooltip>
-      <DonateModal isOpen={isDonateModalOpen} onClose={toggleDonateModal} />
+      {isDonateModalOpen ? <DonateModal isOpen onClose={toggleDonateModal} /> : null}
       <VideoPopup />
     </Layout>
   )

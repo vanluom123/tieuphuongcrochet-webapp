@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo } from 'react'
 import Image from 'next/image'
 
 import { DeleteFilled, EditFilled } from '@ant-design/icons'
@@ -11,6 +11,9 @@ import primaryBookmark from '@/public/primary-bookmark.png'
 import whiteBookmark from '@/public/white-bookmark.png'
 
 import styles from './PatternCard.module.scss'
+
+const EDIT_ICON = <EditFilled />
+const DELETE_ICON = <DeleteFilled />
 
 interface PatternCardActionsProps {
   patternId: string
@@ -46,7 +49,7 @@ const PatternCardActions = ({
 
   return (
     <Flex className={styles.actionButtons} vertical>
-      {hasCreator && (
+      {hasCreator ? (
         <Tooltip title={bookmarkTitle}>
           <Button
             type="text"
@@ -67,14 +70,14 @@ const PatternCardActions = ({
             />
           </Button>
         </Tooltip>
-      )}
+      ) : null}
 
-      {isShowActions && (
+      {isShowActions ? (
         <>
           <Tooltip title={profileT('patterns.edit')}>
             <Button
               type="text"
-              icon={<EditFilled />}
+              icon={EDIT_ICON}
               onClick={(e) => {
                 e.stopPropagation()
                 onEdit?.()
@@ -85,7 +88,7 @@ const PatternCardActions = ({
           <Tooltip title={profileT('patterns.delete')}>
             <Button
               type="text"
-              icon={<DeleteFilled />}
+              icon={DELETE_ICON}
               onClick={(e) => {
                 e.stopPropagation()
                 onDelete?.()
@@ -94,9 +97,9 @@ const PatternCardActions = ({
             />
           </Tooltip>
         </>
-      )}
+      ) : null}
     </Flex>
   )
 }
 
-export default PatternCardActions
+export default memo(PatternCardActions)

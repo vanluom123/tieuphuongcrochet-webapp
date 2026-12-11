@@ -24,9 +24,17 @@ import styles from './NotificationBell.module.scss'
 
 const { Text, Title } = Typography
 
+const DEFAULT_BELL_ICON = <BellOutlined />
+const CHECK_ICON = <CheckOutlined />
+const SPIN_NODE = (
+  <div className={styles.notificationLoading}>
+    <Spin />
+  </div>
+)
+
 const NOTIFICATION_TYPE_ICONS: Record<string, React.ReactNode> = {
   COMMENT: <CommentOutlined />,
-  SYSTEM: <BellOutlined />,
+  SYSTEM: DEFAULT_BELL_ICON,
   NEW_PATTERN: <FileOutlined />,
   NEW_PRODUCT: <ShoppingOutlined />,
   NEW_BLOG: <ReadOutlined />,
@@ -70,9 +78,11 @@ const NotificationBell: React.FC = () => {
     }
   }, [userId])
 
+  if (!userId) return null
+
   const handleOpenChange = (nextVisible: boolean) => {
     setVisible(nextVisible)
-    if (!nextVisible || !userId) return
+    if (!nextVisible) return
 
     setLoading(true)
     notificationService
@@ -123,22 +133,20 @@ const NotificationBell: React.FC = () => {
     setVisible(false)
   }
 
-  const notificationContent = (
+  const notificationContent = visible ? (
     <div className={styles.notificationPopup}>
       <div className={styles.notificationHeader}>
         <Title level={5}>{t('title')}</Title>
-        {unreadCount > 0 && (
-          <Button type="text" size="small" icon={<CheckOutlined />} onClick={markAllAsRead}>
+        {unreadCount > 0 ? (
+          <Button type="text" size="small" icon={CHECK_ICON} onClick={markAllAsRead}>
             {t('mark_all_as_read')}
           </Button>
-        )}
+        ) : null}
       </div>
 
       <div className={styles.notificationContent}>
         {loading ? (
-          <div className={styles.notificationLoading}>
-            <Spin />
-          </div>
+          SPIN_NODE
         ) : notifications.length > 0 ? (
           <List
             dataSource={notifications}
@@ -159,7 +167,7 @@ const NotificationBell: React.FC = () => {
                         : '?'}
                     </Avatar>
                     <div className={styles.notificationBadge}>
-                      {NOTIFICATION_TYPE_ICONS[notification.notificationType] ?? <BellOutlined />}
+                      {NOTIFICATION_TYPE_ICONS[notification.notificationType] ?? DEFAULT_BELL_ICON}
                     </div>
                   </div>
                 </div>
@@ -184,9 +192,7 @@ const NotificationBell: React.FC = () => {
         </Button>
       </div>
     </div>
-  )
-
-  if (!userId) return null
+  ) : null
 
   return (
     <div className={styles.notificationBell}>
