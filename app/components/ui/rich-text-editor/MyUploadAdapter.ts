@@ -1,6 +1,13 @@
 import { uploadImageToR2 } from '@/app/lib/services/r2Service'
 
-import type { Editor, FileLoader, FileRepository, UploadAdapter, UploadResponse } from 'ckeditor5'
+import type {
+  Editor,
+  FileLoader,
+  FileRepository,
+  PluginConstructor,
+  UploadAdapter,
+  UploadResponse,
+} from 'ckeditor5'
 
 export interface UploadMetadata {
   page?: string
@@ -35,8 +42,9 @@ class MyUploadAdapter implements UploadAdapter {
 export function MyCustomUploadAdapterPluginWithMeta({
   page = 'general',
   category = 'uncategorized',
-}: UploadMetadata = {}): (editor: Editor) => void {
-  return (editor: Editor): void => {
+}: UploadMetadata = {}): PluginConstructor<Editor> {
+  // CKEditor 5 instantiates plugins with `new PluginConstructor(editor)`, so this must not be an arrow function.
+  return function MyCustomUploadAdapterPlugin(editor: Editor): void {
     const fileRepository = editor.plugins.get('FileRepository') as FileRepository
     fileRepository.createUploadAdapter = (loader: FileLoader): UploadAdapter =>
       new MyUploadAdapter(loader, page, category)
