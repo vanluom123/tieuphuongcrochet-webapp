@@ -1,12 +1,13 @@
-import CollectionDetail from "./collection-detail";
+import CollectionDetail from './collection-detail'
 
-export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
-    const resolvedParams = await params;
+interface CollectionDetailPageProps {
+  readonly params: Promise<{
+    slug: string
+  }>
+}
 
-    return (
-        <>
-            <CollectionDetail params={resolvedParams} />
-        </>
-    )
+export default async function CollectionDetailPage({ params }: CollectionDetailPageProps) {
+  const { slug } = await params
 
+  return <CollectionDetail collectionId={slug} />
 }

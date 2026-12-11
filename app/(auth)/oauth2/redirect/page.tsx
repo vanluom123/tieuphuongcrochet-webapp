@@ -1,42 +1,13 @@
-'use client'
+import OAuth2RedirectHandler from './OAuth2RedirectHandler'
 
-import { useEffect, useCallback } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Flex, Spin } from 'antd';
-import { ROUTE_PATH } from '@/app/lib/constants';
-import { notification } from '@/app/lib/notify';
-import { signIn } from 'next-auth/react';
+interface OAuth2RedirectPageProps {
+  readonly searchParams: Promise<{
+    token?: string
+  }>
+}
 
-const OAuth2RedirectHandler = () => {
-    const router = useRouter();
-    const searchParams = useSearchParams();
+export default async function OAuth2RedirectPage({ searchParams }: OAuth2RedirectPageProps) {
+  const { token } = await searchParams
 
-    const handleOAuthLogin = useCallback(async () => {
-        const token = searchParams.get('token');
-
-        try {
-            if (token) {
-                await signIn('custom-oauth2', { token: token, redirect: false });
-                router.push(ROUTE_PATH.HOME);
-            }
-        } catch (err) {
-            notification.error({
-                message: 'Login failed',
-                description: err instanceof Error ? err.message : 'An error occurred during login processing'
-            });
-            router.push(ROUTE_PATH.LOGIN);
-        }
-    }, [searchParams, router]);
-
-    useEffect(() => {
-        handleOAuthLogin();
-    }, [handleOAuthLogin]);
-
-    return (
-        <Flex align="center" justify="center" style={{ minHeight: '100vh' }}>
-            <Spin size="large" tip="Processing login..." />
-        </Flex>
-    );
-};
-
-export default OAuth2RedirectHandler;
+  return <OAuth2RedirectHandler token={token ?? ''} />
+}

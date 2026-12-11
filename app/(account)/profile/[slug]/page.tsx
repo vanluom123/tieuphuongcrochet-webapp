@@ -1,29 +1,32 @@
-import React from 'react';
-import ProfileDetail from '../Profile';
-import {Metadata} from "next";
-import {getTranslations} from "next-intl/server";
-import {ROUTE_PATH} from "@/app/lib/constants";
+import { getTranslations } from 'next-intl/server'
 
-export async function generateMetadata(): Promise<Metadata> {
-    const t = await getTranslations("Profile");
-    return {
-        title: t("title"),
-        description: t("description"),
+import { ROUTE_PATH } from '@/app/lib/constants'
 
-        openGraph: {
-            title: t("title"),
-            description: t("description"),
-            url: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.PROFILE}`,
-        },
-    };
+import ProfileDetail from '../Profile'
+
+import type { Metadata } from 'next'
+
+interface ProfilePageProps {
+  readonly params: Promise<{
+    slug: string
+  }>
 }
 
-const ProfilePage = async ({params}: { params: Promise<{ slug: string }> }) => {
-    const resolvedParams = await params;
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Profile')
+  return {
+    title: t('title'),
+    description: t('description'),
+    openGraph: {
+      title: t('title'),
+      description: t('description'),
+      url: `${process.env.NEXT_PUBLIC_URL}${ROUTE_PATH.PROFILE}`,
+    },
+  }
+}
 
-    return (
-        <ProfileDetail params={resolvedParams}/>
-    );
-};
+export default async function ProfilePage({ params }: ProfilePageProps) {
+  const { slug } = await params
 
-export default ProfilePage;
+  return <ProfileDetail userId={slug} />
+}

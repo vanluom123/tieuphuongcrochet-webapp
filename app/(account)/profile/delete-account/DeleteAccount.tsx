@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { Alert, Button, Checkbox, Flex, Space, Typography } from 'antd'
@@ -10,17 +10,40 @@ import { useTranslations } from 'next-intl'
 import { ROUTE_PATH } from '@/app/lib/constants'
 import { notification } from '@/app/lib/notify'
 
+import type { CheckboxChangeEvent } from 'antd/es/checkbox'
+
 const { Title, Text } = Typography
+
+const CONSEQUENCE_KEYS = [
+  'delete_account.consequence_1',
+  'delete_account.consequence_2',
+  'delete_account.consequence_3',
+  'delete_account.consequence_4',
+] as const
 
 const DeleteAccount = () => {
   const t = useTranslations('Profile')
   const router = useRouter()
-  const [confirmDownload, setConfirmDownload] = useState(false)
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [isDownloadConfirmed, setIsDownloadConfirmed] = useState(false)
+  const [isDeleteConfirmed, setIsDeleteConfirmed] = useState(false)
+  const [isDeleting, startDeleteTransition] = useTransition()
 
-  const handleDeleteAccount = async () => {
-    if (!confirmDownload || !confirmDelete) {
+  const canDelete = isDownloadConfirmed && isDeleteConfirmed
+
+  const handleDownloadChange = useCallback((event: CheckboxChangeEvent) => {
+    setIsDownloadConfirmed(event.target.checked)
+  }, [])
+
+  const handleDeleteChange = useCallback((event: CheckboxChangeEvent) => {
+    setIsDeleteConfirmed(event.target.checked)
+  }, [])
+
+  const handleCancel = useCallback(() => {
+    router.back()
+  }, [router])
+
+  const handleDeleteAccount = useCallback(() => {
+    if (!canDelete) {
       notification.error({
         message: t('delete_account.error'),
         description: t('delete_account.check_confirmations'),
@@ -28,24 +51,23 @@ const DeleteAccount = () => {
       return
     }
 
-    setLoading(true)
-    try {
-      await signOut({ callbackUrl: ROUTE_PATH.HOME })
+    startDeleteTransition(async () => {
+      try {
+        await signOut({ callbackUrl: ROUTE_PATH.HOME })
 
-      notification.success({
-        message: t('delete_account.success'),
-        description: t('delete_account.success_description'),
-      })
-    } catch (error: unknown) {
-      console.error('Error deleting account:', error)
-      notification.error({
-        message: t('delete_account.error'),
-        description: t('delete_account.error_description'),
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
+        notification.success({
+          message: t('delete_account.success'),
+          description: t('delete_account.success_description'),
+        })
+      } catch (error: unknown) {
+        console.error('Error deleting account:', error)
+        notification.error({
+          message: t('delete_account.error'),
+          description: t('delete_account.error_description'),
+        })
+      }
+    })
+  }, [canDelete, t])
 
   return (
     <div className="delete-account-page container">
@@ -61,20 +83,16 @@ const DeleteAccount = () => {
 
         <Space direction="vertical">
           <Title level={4}>{t('delete_account.what_happens')}</Title>
-          <Text>{t('delete_account.consequence_1')}</Text>
-          <Text>{t('delete_account.consequence_2')}</Text>
-          <Text>{t('delete_account.consequence_3')}</Text>
-          <Text>{t('delete_account.consequence_4')}</Text>
+          {CONSEQUENCE_KEYS.map((key) => (
+            <Text key={key}>{t(key)}</Text>
+          ))}
         </Space>
 
         <Space direction="vertical">
-          <Checkbox
-            checked={confirmDownload}
-            onChange={(e) => setConfirmDownload(e.target.checked)}
-          >
+          <Checkbox checked={isDownloadConfirmed} onChange={handleDownloadChange}>
             {t('delete_account.confirm_download')}
           </Checkbox>
-          <Checkbox checked={confirmDelete} onChange={(e) => setConfirmDelete(e.target.checked)}>
+          <Checkbox checked={isDeleteConfirmed} onChange={handleDeleteChange}>
             {t('delete_account.confirm_delete')}
           </Checkbox>
         </Space>
@@ -83,13 +101,13 @@ const DeleteAccount = () => {
           <Button
             type="primary"
             danger
-            loading={loading}
+            loading={isDeleting}
             onClick={handleDeleteAccount}
-            disabled={!confirmDownload || !confirmDelete}
+            disabled={!canDelete}
           >
             {t('delete_account.delete_button')}
           </Button>
-          <Button onClick={() => router.back()}>{t('delete_account.cancel_button')}</Button>
+          <Button onClick={handleCancel}>{t('delete_account.cancel_button')}</Button>
         </Flex>
       </Flex>
     </div>

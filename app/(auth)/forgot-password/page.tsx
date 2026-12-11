@@ -1,10 +1,13 @@
-import { Suspense } from 'react';
-import { getTranslations } from 'next-intl/server';
-import { Metadata } from 'next/types';
-import AuthRouteRedirect from '@/app/components/features/auth/AuthRouteRedirect';
+import { Suspense } from 'react'
+
+import { getTranslations } from 'next-intl/server'
+
+import AuthRouteRedirect from '@/app/components/features/auth/AuthRouteRedirect'
+
+import type { Metadata } from 'next'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('ForgotPassword');
+  const t = await getTranslations('ForgotPassword')
   return {
     title: t('title'),
     description: t('description'),
@@ -22,13 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
         },
       ],
     },
-  };
+  }
 }
 
-const ForgotPasswordPage = () => (
-  <Suspense fallback={null}>
-    <AuthRouteRedirect auth="forgot" />
-  </Suspense>
-);
-
-export default ForgotPasswordPage;
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense fallback={null}>
+      <AuthRouteRedirect auth="forgot" />
+    </Suspense>
+  )
+}

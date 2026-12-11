@@ -1,0 +1,21 @@
+@use '../../../../variables.module.scss' as *;
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.headerMeta {
+  flex: 1;
+}
+
+.fetchCount {
+  margin-left: 10px;
+  font-size: $fontSize_small;
+  color: $textSecondColor;
+}
+
+.resetButton {
+  margin-left: 20px;
+}

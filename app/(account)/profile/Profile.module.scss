@@ -155,4 +155,9 @@
   &:hover {
     color: $colorPrimary;
   }
+
+  &:focus-visible {
+    outline: 2px solid $colorPrimary;
+    outline-offset: 2px;
+  }
 }

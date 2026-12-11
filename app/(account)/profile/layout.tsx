@@ -1,7 +1,11 @@
-import type { ReactNode } from 'react'
-
 import AccountShell from '@/app/components/layout/account-shell/AccountShell'
 
-export default function ProfileLayout({ children }: { children: ReactNode }) {
+import type { ReactNode } from 'react'
+
+interface ProfileLayoutProps {
+  readonly children: ReactNode
+}
+
+export default function ProfileLayout({ children }: ProfileLayoutProps) {
   return <AccountShell>{children}</AccountShell>
 }

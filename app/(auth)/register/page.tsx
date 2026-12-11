@@ -1,10 +1,11 @@
-import { Suspense } from 'react';
-import AuthRouteRedirect from '@/app/components/features/auth/AuthRouteRedirect';
+import { Suspense } from 'react'
 
-const RegisterPage = () => (
-  <Suspense fallback={null}>
-    <AuthRouteRedirect auth="register" />
-  </Suspense>
-);
+import AuthRouteRedirect from '@/app/components/features/auth/AuthRouteRedirect'
 
-export default RegisterPage;
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <AuthRouteRedirect auth="register" />
+    </Suspense>
+  )
+}

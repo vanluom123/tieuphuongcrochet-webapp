@@ -11,9 +11,6 @@ import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 
 import PremiumCrown from '@/app/components/features/premium/PremiumCrown'
-import Collections from '@/app/components/features/profile/Collections'
-import UserInfo from '@/app/components/features/profile/UserInfo'
-import SingleUpload from '@/app/components/ui/file-upload/SingleUpload'
 import { GENDER, USER_ROLES } from '@/app/lib/constants'
 import { notification } from '@/app/lib/notify'
 import { loadUserInfo, updateUserProfile } from '@/app/lib/services/profileService'
@@ -28,20 +25,39 @@ import styles from './Profile.module.scss'
 const FreePatterns = dynamic(() => import('@/app/components/features/profile/FreePatterns'), {
   ssr: false,
 })
+const Collections = dynamic(() => import('@/app/components/features/profile/Collections'), {
+  ssr: false,
+})
 const LikedPatterns = dynamic(() => import('@/app/components/features/profile/LikedPatterns'), {
+  ssr: false,
+})
+const UserInfo = dynamic(() => import('@/app/components/features/profile/UserInfo'), {
   ssr: false,
 })
 const ChangePassword = dynamic(() => import('@/app/components/features/profile/ChangePassword'), {
   ssr: false,
 })
+const SingleUpload = dynamic(() => import('@/app/components/ui/file-upload/SingleUpload'), {
+  ssr: false,
+})
+
+const BACK_ICON = <LeftOutlined />
+const CAMERA_ICON = <CameraOutlined />
+const USER_ICON = <UserOutlined />
+const PREMIUM_CROWN = <PremiumCrown size="lg" />
+const AVATAR_SKELETON = <Skeleton.Image active className={styles.skeletonAvatar} />
+const NAME_SKELETON = <Skeleton active title={{ width: '240px' }} paragraph={{ rows: 1 }} />
+const PREMIUM_TAG = (
+  <Tag color="gold" className={styles.premiumTag}>
+    <StarFilled /> Premium
+  </Tag>
+)
 
 interface ProfileDetailProps {
-  params: {
-    slug: string
-  }
+  readonly userId: string
 }
 
-const ProfileDetail = ({ params }: ProfileDetailProps) => {
+const ProfileDetail = ({ userId }: ProfileDetailProps) => {
   const [uploading, setUploading] = useState({
     avatar: false,
     cover: false,
@@ -52,16 +68,15 @@ const ProfileDetail = ({ params }: ProfileDetailProps) => {
   const t = useTranslations('Profile')
   const router = useRouter()
   const { data: session, update } = useSession()
-  const userId = params?.slug
 
   const isInitialLoading = Boolean(userId) && loadedUserId !== userId
   const isAvatarLoading = isInitialLoading || uploading.avatar
   const isCoverLoading = isInitialLoading || uploading.cover
   const isPremiumUser = userData?.role === USER_ROLES.PREMIUM_USER
+  const isCreator = Boolean(userId) && userId === session?.user?.id
 
-  const isCreator = useMemo(() => {
-    return params?.slug === session?.user?.id
-  }, [session?.user?.id, params?.slug])
+  const coverImageSrc = userData?.backgroundImageUrl?.trim() || defaultBackground
+  const avatarImageSrc = userData?.imageUrl?.trim() || defaultUser
 
   useEffect(() => {
     if (!userId) return
@@ -89,7 +104,7 @@ const ProfileDetail = ({ params }: ProfileDetailProps) => {
     }
   }, [userId])
 
-  const items = useMemo<TabsProps['items']>(() => {
+  const tabItems = useMemo<TabsProps['items']>(() => {
     const defaultTabs: TabsProps['items'] = [
       {
         key: 'patterns',
@@ -125,7 +140,11 @@ const ProfileDetail = ({ params }: ProfileDetailProps) => {
       : defaultTabs
   }, [isCreator, userId, t, userData])
 
-  const onUploadAvatar = useCallback(
+  const handleBack = useCallback(() => {
+    router.back()
+  }, [router])
+
+  const handleUploadAvatar = useCallback(
     async (file: string) => {
       if (!file) return
       setUploading((prev) => ({ ...prev, avatar: true }))
@@ -141,6 +160,12 @@ const ProfileDetail = ({ params }: ProfileDetailProps) => {
           setUserData(updatedUser)
           await update({ imageUrl: file })
         }
+      } catch (error: unknown) {
+        console.error('Profile - Error uploading avatar:', error)
+        notification.error({
+          message: t('info.update_error'),
+          description: error instanceof Error ? error.message : undefined,
+        })
       } finally {
         setUploading((prev) => ({ ...prev, avatar: false }))
       }
@@ -148,7 +173,7 @@ const ProfileDetail = ({ params }: ProfileDetailProps) => {
     [t, update],
   )
 
-  const onUploadCover = useCallback(
+  const handleUploadCover = useCallback(
     async (file: string) => {
       if (!file) return
       setUploading((prev) => ({ ...prev, cover: true }))
@@ -156,9 +181,17 @@ const ProfileDetail = ({ params }: ProfileDetailProps) => {
         const updatedUser = await updateUserProfile({
           backgroundImageUrl: file,
         })
-        setUserData(updatedUser)
-        notification.success({
-          message: t('message.upload_cover_success'),
+        if (updatedUser) {
+          setUserData(updatedUser)
+          notification.success({
+            message: t('message.upload_cover_success'),
+          })
+        }
+      } catch (error: unknown) {
+        console.error('Profile - Error uploading cover:', error)
+        notification.error({
+          message: t('info.update_error'),
+          description: error instanceof Error ? error.message : undefined,
         })
       } finally {
         setUploading((prev) => ({ ...prev, cover: false }))
@@ -174,19 +207,16 @@ const ProfileDetail = ({ params }: ProfileDetailProps) => {
           <Button
             type="primary"
             shape="circle"
-            onClick={() => router.back()}
-            icon={<LeftOutlined />}
+            aria-label="Go back"
+            onClick={handleBack}
+            icon={BACK_ICON}
             className={styles.profileBackButton}
           />
           {isCoverLoading ? (
-            <Skeleton.Node className={styles.skeletonCover} active={isCoverLoading} />
+            <Skeleton.Node className={styles.skeletonCover} active />
           ) : (
             <Image
-              src={
-                userData?.backgroundImageUrl && userData.backgroundImageUrl.trim()
-                  ? userData.backgroundImageUrl
-                  : defaultBackground
-              }
+              src={coverImageSrc}
               alt="User cover image"
               fill
               sizes="100vw"
@@ -204,71 +234,59 @@ const ProfileDetail = ({ params }: ProfileDetailProps) => {
               className={`${styles.profileAvatarImage} ${isPremiumUser ? 'premium-avatar' : ''}`.trim()}
             >
               {isAvatarLoading ? (
-                <Skeleton.Image active className={styles.skeletonAvatar} />
+                AVATAR_SKELETON
               ) : (
-                <Image
-                  src={
-                    userData?.imageUrl && userData.imageUrl.trim() ? userData.imageUrl : defaultUser
-                  }
-                  alt="User Avatar"
-                  width={120}
-                  height={120}
-                  priority
-                />
+                <Image src={avatarImageSrc} alt="User Avatar" width={120} height={120} priority />
               )}
-              {isPremiumUser && <PremiumCrown size="lg" />}
-              {isCreator && (
+              {isPremiumUser ? PREMIUM_CROWN : null}
+              {isCreator ? (
                 <SingleUpload
                   className={styles.profileAvatarImageUpload}
-                  onUpload={onUploadAvatar}
-                  icon={<CameraOutlined />}
+                  onUpload={handleUploadAvatar}
+                  icon={CAMERA_ICON}
                   page="profile"
                 />
-              )}
+              ) : null}
             </span>
             <span>
               {!userData?.name ? (
-                <Skeleton active title={{ width: '240px' }} paragraph={{ rows: 1 }} />
+                NAME_SKELETON
               ) : (
                 <>
                   <div className={styles.profileInfoName}>
-                    {userData?.name}
-                    {isPremiumUser && (
-                      <Tag color="gold" className={styles.premiumTag}>
-                        <StarFilled /> Premium
-                      </Tag>
-                    )}
+                    {userData.name}
+                    {isPremiumUser ? PREMIUM_TAG : null}
                   </div>
 
-                  {userData?.gender && (
+                  {userData.gender ? (
                     <div className={styles.profileInfoGender}>
-                      <UserOutlined />
+                      {USER_ICON}
                       :&nbsp;
                       <span>
-                        {userData?.gender === GENDER.male
+                        {userData.gender === GENDER.male
                           ? t('info.gender_male')
                           : t('info.gender_female')}
                       </span>
                     </div>
-                  )}
+                  ) : null}
                 </>
               )}
             </span>
           </Flex>
-          {isCreator && (
+          {isCreator ? (
             <SingleUpload
               page="profile"
               className={styles.profileCoverImageUpload}
-              onUpload={onUploadCover}
-              icon={<CameraOutlined />}
+              onUpload={handleUploadCover}
+              icon={CAMERA_ICON}
             />
-          )}
+          ) : null}
         </div>
         <div className={styles.profileDark} />
       </div>
 
       <div className={`${styles.profilePage} container`}>
-        <Tabs defaultActiveKey="patterns" items={items} className={styles.profileTabs} />
+        <Tabs defaultActiveKey="patterns" items={tabItems} className={styles.profileTabs} />
       </div>
     </div>
   )

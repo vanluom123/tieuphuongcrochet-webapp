@@ -1,11 +1,14 @@
-import { Suspense } from 'react';
-import { ROUTE_PATH } from '@/app/lib/constants';
-import { getTranslations } from 'next-intl/server';
-import { Metadata } from 'next/types';
-import AuthRouteRedirect from '@/app/components/features/auth/AuthRouteRedirect';
+import { Suspense } from 'react'
+
+import { getTranslations } from 'next-intl/server'
+
+import AuthRouteRedirect from '@/app/components/features/auth/AuthRouteRedirect'
+import { ROUTE_PATH } from '@/app/lib/constants'
+
+import type { Metadata } from 'next'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('Login');
+  const t = await getTranslations('Login')
   return {
     title: t('title'),
     description: t('description'),
@@ -23,13 +26,13 @@ export async function generateMetadata(): Promise<Metadata> {
         },
       ],
     },
-  };
+  }
 }
 
-const LoginPage = () => (
-  <Suspense fallback={null}>
-    <AuthRouteRedirect auth="login" />
-  </Suspense>
-);
-
-export default LoginPage;
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <AuthRouteRedirect auth="login" />
+    </Suspense>
+  )
+}
