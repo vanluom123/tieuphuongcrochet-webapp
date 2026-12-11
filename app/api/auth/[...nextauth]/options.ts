@@ -1,61 +1,148 @@
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { API_ROUTES, ROUTE_PATH } from '@/app/lib/constant';
-import { NextAuthOptions } from 'next-auth';
-import { encode as encodeJwt, JWT } from 'next-auth/jwt';
-import apiService, { ApiError } from '../../../lib/service/apiService';
-import refreshAccessToken from '@/app/lib/service/refreshTokenService';
-import { isAccessTokenExpired } from '@/app/lib/auth/jwt';
-import { isEmailNotVerified } from '@/app/lib/auth/emailVerification';
+import { API_ROUTES, ROUTE_PATH } from '@/app/lib/constant'
+import { NextAuthOptions } from 'next-auth'
+import { encode as encodeJwt, JWT } from 'next-auth/jwt'
+import apiService, { ApiError } from '../../../lib/service/apiService'
+import refreshAccessToken from '@/app/lib/service/refreshTokenService'
+import { isAccessTokenExpired } from '@/app/lib/auth/jwt'
+import { isEmailNotVerified } from '@/app/lib/auth/emailVerification'
 
-const SESSION_MAX_AGE_DEFAULT = 86400; // 1 day (seconds)
-const SESSION_MAX_AGE_REMEMBER_ME = 2592000; // 30 days (seconds)
+const SESSION_MAX_AGE_DEFAULT = 86400 // 1 day (seconds)
+const SESSION_MAX_AGE_REMEMBER_ME = 2592000 // 30 days (seconds)
+const REFRESH_RESULT_CACHE_TTL_MS = 30_000
+const MAX_REFRESH_CACHE_ENTRIES = 500
+const REFRESH_TOKEN_REJECTED_CODES = new Set<number>([19, 36, 64])
+const REFRESH_REJECTED_STATUSES = new Set<number>([400, 401, 404])
 
-const inFlightRefreshMap = new Map<string, Promise<{ accessToken: string; refreshToken?: string } | null>>();
+interface RefreshedTokens {
+  readonly accessToken: string
+  readonly refreshToken?: string
+}
+
+interface CachedRefreshEntry extends RefreshedTokens {
+  readonly expiresAt: number
+}
+
+const inFlightRefreshMap = new Map<string, Promise<RefreshedTokens | null>>()
+const recentRefreshCache = new Map<string, CachedRefreshEntry>()
+
+function getCachedRefreshResult(oldRefreshToken: string): RefreshedTokens | null {
+  const entry = recentRefreshCache.get(oldRefreshToken)
+  if (!entry) {
+    return null
+  }
+  if (entry.expiresAt <= Date.now() || isAccessTokenExpired(entry.accessToken)) {
+    recentRefreshCache.delete(oldRefreshToken)
+    return null
+  }
+  return {
+    accessToken: entry.accessToken,
+    refreshToken: entry.refreshToken,
+  }
+}
+
+function setCachedRefreshResult(oldRefreshToken: string, tokens: RefreshedTokens): void {
+  const now = Date.now()
+  for (const [key, entry] of recentRefreshCache.entries()) {
+    if (entry.expiresAt <= now) {
+      recentRefreshCache.delete(key)
+    }
+  }
+  if (recentRefreshCache.size >= MAX_REFRESH_CACHE_ENTRIES) {
+    const oldestKey = recentRefreshCache.keys().next().value
+    if (oldestKey !== undefined) {
+      recentRefreshCache.delete(oldestKey)
+    }
+  }
+  recentRefreshCache.set(oldRefreshToken, {
+    ...tokens,
+    expiresAt: now + REFRESH_RESULT_CACHE_TTL_MS,
+  })
+}
+
+function invalidateCachedRefreshToken(refreshToken: string): void {
+  recentRefreshCache.delete(refreshToken)
+  for (const [key, entry] of recentRefreshCache.entries()) {
+    if (entry.refreshToken === refreshToken) {
+      recentRefreshCache.delete(key)
+    }
+  }
+}
+
+function isRefreshTokenRejected(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    ((error.statusCode !== undefined && REFRESH_REJECTED_STATUSES.has(error.statusCode)) ||
+      (error.code !== undefined && REFRESH_TOKEN_REJECTED_CODES.has(error.code)))
+  )
+}
 
 async function ensureFreshAccessToken(token: JWT): Promise<JWT> {
-    const accessToken = token.accessToken as string | null | undefined;
-    const refreshToken = token.refreshToken as string | null | undefined;
-    if (!accessToken || !refreshToken) {
-        return token;
+  const accessToken = token.accessToken as string | null | undefined
+  const refreshToken = token.refreshToken as string | null | undefined
+  if (!accessToken || !refreshToken) {
+    return token
+  }
+
+  if (!isAccessTokenExpired(accessToken)) {
+    return token
+  }
+
+  const cached = getCachedRefreshResult(refreshToken)
+  if (cached) {
+    token.accessToken = cached.accessToken
+    if (cached.refreshToken) {
+      token.refreshToken = cached.refreshToken
     }
+    delete token.error
+    return token
+  }
 
-    if (!isAccessTokenExpired(accessToken)) {
-        return token;
-    }
-
-    try {
-        let refreshPromise = inFlightRefreshMap.get(refreshToken);
-        if (!refreshPromise) {
-            refreshPromise = refreshAccessToken(refreshToken).then((res) => {
-                if (res?.success && res.data?.accessToken) {
-                    return {
-                        accessToken: res.data.accessToken,
-                        refreshToken: res.data.refreshToken,
-                    };
-                }
-                return null;
-            }).finally(() => {
-                inFlightRefreshMap.delete(refreshToken);
-            });
-            inFlightRefreshMap.set(refreshToken, refreshPromise);
-        }
-
-        const freshTokens = await refreshPromise;
-        if (freshTokens?.accessToken) {
-            token.accessToken = freshTokens.accessToken;
-            if (freshTokens.refreshToken) {
-                token.refreshToken = freshTokens.refreshToken;
+  try {
+    let refreshPromise = inFlightRefreshMap.get(refreshToken)
+    if (!refreshPromise) {
+      refreshPromise = refreshAccessToken(refreshToken)
+        .then((res) => {
+          if (res?.success && res.data?.accessToken) {
+            const refreshed: RefreshedTokens = {
+              accessToken: res.data.accessToken,
+              refreshToken: res.data.refreshToken,
             }
-            delete token.error;
-        } else {
-            token.error = 'RefreshAccessTokenError';
-        }
-    } catch (e) {
-        console.error('Server-side token refresh failed:', e);
-        token.error = 'RefreshAccessTokenError';
+            setCachedRefreshResult(refreshToken, refreshed)
+            return refreshed
+          }
+          return null
+        })
+        .finally(() => {
+          inFlightRefreshMap.delete(refreshToken)
+        })
+      inFlightRefreshMap.set(refreshToken, refreshPromise)
     }
 
-    return token;
+    const freshTokens = await refreshPromise
+    if (freshTokens?.accessToken) {
+      token.accessToken = freshTokens.accessToken
+      if (freshTokens.refreshToken) {
+        token.refreshToken = freshTokens.refreshToken
+      }
+      delete token.error
+    } else {
+      token.error = 'RefreshAccessTokenError'
+    }
+  } catch (error: unknown) {
+    if (isRefreshTokenRejected(error)) {
+      token.error = 'RefreshAccessTokenError'
+    } else {
+      delete token.error
+    }
+    console.error('Server-side token refresh failed:', {
+      code: error instanceof ApiError ? error.code : undefined,
+      status: error instanceof ApiError ? error.statusCode : undefined,
+      message: error instanceof Error ? error.message : 'Unknown error',
+    })
+  }
+
+  return token
 }
 
 export const options: NextAuthOptions = {
@@ -79,6 +166,9 @@ export const options: NextAuthOptions = {
     },
     events: {
         async signOut({ token }) {
+            if (typeof token.refreshToken === 'string') {
+                invalidateCachedRefreshToken(token.refreshToken);
+            }
             if (!token.refreshToken) {
                 return;
             }
@@ -224,4 +314,16 @@ export const options: NextAuthOptions = {
             return session;
         }
     }
+}
+
+// Only the NextAuth route can send the rotated session cookie to the browser.
+// Every other server-side reader (e.g. getServerSession) uses this variant, which never refreshes.
+export const readOnlySessionOptions: NextAuthOptions = {
+  ...options,
+  callbacks: {
+    ...options.callbacks,
+    async jwt({ token }) {
+      return token
+    },
+  },
 }

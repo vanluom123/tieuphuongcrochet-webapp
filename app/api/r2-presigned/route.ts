@@ -3,7 +3,8 @@ import { getServerSession } from "next-auth";
 import { extname } from "path";
 import type { FileUpload } from "@/app/lib/definitions";
 import { USER_ROLES, VIDEO_UPLOAD } from "@/app/lib/constant";
-import { options as authOptions } from "@/app/api/auth/[...nextauth]/options";
+import { readOnlySessionOptions } from "@/app/api/auth/[...nextauth]/options";
+import { isAccessTokenFresh } from "@/app/lib/auth/jwt";
 
 const LONG_UPLOAD_TIMEOUT_MS = 120_000;
 const SAFE_SEGMENT = /^[a-z0-9_-]{1,64}$/;
@@ -57,9 +58,9 @@ function parseReservation(body: unknown): UploadReservation | null {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSession(readOnlySessionOptions);
     const user = session?.user;
-    if (!user?.accessToken || session?.error) {
+    if (!user?.accessToken || session?.error || !isAccessTokenFresh(user.accessToken, 0)) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
 

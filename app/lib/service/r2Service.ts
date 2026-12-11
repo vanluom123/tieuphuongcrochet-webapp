@@ -1,5 +1,6 @@
 import { API_ROUTES } from "../constant";
 import type { FileUpload } from "../definitions";
+import { getValidAccessToken } from "./apiJwtService";
 
 export async function uploadImageToR2(
   file: File,
@@ -54,6 +55,9 @@ function parseUploadedFiles(body: unknown, expectedCount: number): UploadedFile[
 async function uploadFiles(files: File[], page: string, category: string): Promise<UploadedFile[]> {
   if (files.length === 0 || files.some((file) => !(file instanceof File))) {
     throw new Error("No valid files selected for upload");
+  }
+  if (!(await getValidAccessToken())) {
+    throw new Error("Authentication required");
   }
   const formData = new FormData();
   formData.append("page", page);

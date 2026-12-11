@@ -10,14 +10,14 @@ let sessionPromise: Promise<Session | null> | null = null
 
 async function getSharedSession(): Promise<Session | null> {
   if (!sessionPromise) {
-    sessionPromise = getSession().finally(() => {
+    sessionPromise = getSession({ broadcast: false }).finally(() => {
       sessionPromise = null
     })
   }
   return sessionPromise
 }
 
-function clearCachedAccessToken() {
+function clearCachedAccessToken(): void {
   cachedAccessToken = null
 }
 
@@ -42,15 +42,19 @@ export async function getValidAccessToken(): Promise<string | null> {
     return null
   }
 
-  if (!isAccessTokenFresh(accessToken)) {
-    console.error('Access token expired after server-side refresh attempt.')
+  if (!isAccessTokenFresh(accessToken, 0)) {
+    console.warn('Access token expired while refresh token has not failed permanently.')
     clearCachedAccessToken()
-    await signOutOnAuthFailure()
     return null
   }
 
-  cachedAccessToken = accessToken
-  return cachedAccessToken
+  if (isAccessTokenFresh(accessToken)) {
+    cachedAccessToken = accessToken
+    return cachedAccessToken
+  }
+
+  clearCachedAccessToken()
+  return accessToken
 }
 
 async function apiJwtService({
