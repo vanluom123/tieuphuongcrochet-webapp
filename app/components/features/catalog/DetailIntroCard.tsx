@@ -52,8 +52,9 @@ const IntroductionCard = ({
   const userAvatar = patternMeta?.userAvatar
   const username = patternMeta?.username
 
-  const currentViewCount = viewCount !== undefined ? viewCount : data.viewCount
-  const currentLikeCount = likeCount !== undefined ? likeCount : data.likeCount
+  const hasViewCount = typeof viewCount === 'number'
+  const hasLikeCount = typeof likeCount === 'number'
+  const hasTranslationStatus = Boolean(status && status !== TRANSLATION_STATUS.NONE)
   const t = useTranslations('IntroductionCard')
 
   const {
@@ -79,16 +80,16 @@ const IntroductionCard = ({
               </Link>
             </div>
             <Flex align="center" gap={12}>
-              {typeof currentViewCount === 'number' ? (
+              {hasViewCount ? (
                 <Flex align="center" gap={4} className={styles.statItem}>
                   {HEADER_EYE_ICON}
-                  <span>{currentViewCount}</span>
+                  <span>{viewCount}</span>
                 </Flex>
               ) : null}
-              {typeof currentLikeCount === 'number' ? (
+              {hasLikeCount ? (
                 <Flex align="center" gap={4} className={styles.statItem}>
                   {HEADER_HEART_ICON}
-                  <span>{currentLikeCount}</span>
+                  <span>{likeCount}</span>
                 </Flex>
               ) : null}
             </Flex>
@@ -118,29 +119,31 @@ const IntroductionCard = ({
         <Col xs={24} md={12}>
           <div className="text-box">
             <h1 className={`${styles.cardTitle} mt-0`}>{name}</h1>
-            <Flex align="center" gap={12} wrap="wrap" className={styles.metaRow}>
-              {status && status !== TRANSLATION_STATUS.NONE ? (
-                <div>
-                  <Tag className="status-tag" color={getStatusColor(status || 'NONE')}>
-                    {t(`status.${status}`)}
-                  </Tag>
-                </div>
-              ) : null}
-              {typeof currentViewCount === 'number' ? (
-                <Flex align="center" gap={4} className={styles.statItem}>
-                  {META_EYE_ICON}
-                  <span>
-                    {currentViewCount} {t('views')}
-                  </span>
-                </Flex>
-              ) : null}
-              {typeof currentLikeCount === 'number' ? (
-                <Flex align="center" gap={4} className={styles.statItem}>
-                  {META_HEART_ICON}
-                  <span>{currentLikeCount}</span>
-                </Flex>
-              ) : null}
-            </Flex>
+            {hasTranslationStatus || hasViewCount || hasLikeCount ? (
+              <Flex align="center" gap={12} wrap="wrap" className={styles.metaRow}>
+                {hasTranslationStatus ? (
+                  <div>
+                    <Tag className="status-tag" color={getStatusColor(status || 'NONE')}>
+                      {t(`status.${status}`)}
+                    </Tag>
+                  </div>
+                ) : null}
+                {hasViewCount ? (
+                  <Flex align="center" gap={4} className={styles.statItem}>
+                    {META_EYE_ICON}
+                    <span>
+                      {viewCount} {t('views')}
+                    </span>
+                  </Flex>
+                ) : null}
+                {hasLikeCount ? (
+                  <Flex align="center" gap={4} className={styles.statItem}>
+                    {META_HEART_ICON}
+                    <span>{likeCount}</span>
+                  </Flex>
+                ) : null}
+              </Flex>
+            ) : null}
 
             {author ? (
               <span className={`${styles.author} author`}>
