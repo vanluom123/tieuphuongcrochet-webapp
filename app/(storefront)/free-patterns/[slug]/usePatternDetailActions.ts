@@ -20,7 +20,7 @@ export interface UsePatternDetailActionsResult {
   likeCount: number
   likeLoading: boolean
   viewCount: number
-  handleViewCounted: () => void
+  handleViewCountReceived: (count: number) => void
   handleToggleBookmark: (patternId: string) => Promise<void>
   handleSaveSuccess: () => void
   handleToggleLike: () => Promise<void>
@@ -41,24 +41,27 @@ export const usePatternDetailActions = (pattern: Pattern): UsePatternDetailActio
   const [isLiked, setIsLiked] = useState(() => Boolean(pattern?.is_liked))
   const [likeCount, setLikeCount] = useState(() => pattern?.likeCount ?? 0)
   const [likeLoading, setLikeLoading] = useState(false)
-  const [viewDeltaState, setViewDeltaState] = useState<{
-    patternId?: string | number
-    delta: number
-  }>(() => ({ patternId, delta: 0 }))
+  const [reportedViewCount, setReportedViewCount] = useState<{
+    patternId: Pattern['id']
+    count: number
+  }>()
 
   const isInCollectionRef = useRef(Boolean(pattern?.in_collection))
   const isLikedRef = useRef(Boolean(pattern?.is_liked))
   const likeLoadingRef = useRef(false)
 
-  const viewCountDelta = viewDeltaState.patternId === patternId ? viewDeltaState.delta : 0
-  const viewCount = (pattern?.viewCount ?? 0) + viewCountDelta
+  const initialViewCount = pattern?.viewCount ?? 0
+  const viewCount =
+    reportedViewCount && reportedViewCount.patternId === patternId
+      ? Math.max(initialViewCount, reportedViewCount.count)
+      : initialViewCount
 
-  const handleViewCounted = useCallback(() => {
-    setViewDeltaState((prev) => ({
-      patternId,
-      delta: prev.patternId === patternId ? prev.delta + 1 : 1,
-    }))
-  }, [patternId])
+  const handleViewCountReceived = useCallback(
+    (count: number) => {
+      setReportedViewCount({ patternId, count })
+    },
+    [patternId],
+  )
 
   useEffect(() => {
     if (!userId || !patternId) return
@@ -165,7 +168,7 @@ export const usePatternDetailActions = (pattern: Pattern): UsePatternDetailActio
     likeCount,
     likeLoading,
     viewCount,
-    handleViewCounted,
+    handleViewCountReceived,
     handleToggleBookmark,
     handleSaveSuccess,
     handleToggleLike,

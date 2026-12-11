@@ -5,20 +5,20 @@ import { useEffect, useRef } from 'react'
 interface ReportViewProps {
   id: string
   type?: string
-  onViewCounted?: () => void
+  onViewCountReceived?: (count: number) => void
 }
 
-// Tracks the views already reported in this browser session so that React
-// StrictMode's double-invoked effects (and component re-renders) never fire
-// duplicate requests for the same pattern.
-const reportedViews = new Set<string>()
-
-export const ReportView = ({ id, type = 'FREE_PATTERN', onViewCounted }: ReportViewProps) => {
-  const onViewCountedRef = useRef(onViewCounted)
+export const ReportView = ({
+  id,
+  type = 'FREE_PATTERN',
+  onViewCountReceived,
+}: ReportViewProps): null => {
+  const onViewCountReceivedRef = useRef(onViewCountReceived)
+  const requestedViewKey = useRef<string | null>(null)
 
   useEffect(() => {
-    onViewCountedRef.current = onViewCounted
-  }, [onViewCounted])
+    onViewCountReceivedRef.current = onViewCountReceived
+  }, [onViewCountReceived])
 
   useEffect(() => {
     if (typeof window === 'undefined' || document.visibilityState === 'hidden') {
@@ -26,10 +26,10 @@ export const ReportView = ({ id, type = 'FREE_PATTERN', onViewCounted }: ReportV
     }
 
     const key = `${type}:${id}`
-    if (reportedViews.has(key)) {
+    if (requestedViewKey.current === key) {
       return
     }
-    reportedViews.add(key)
+    requestedViewKey.current = key
 
     // Fire-and-forget request: `keepalive` lets it finish even if the user
     // navigates away, so we intentionally do NOT abort it on cleanup.
@@ -39,17 +39,24 @@ export const ReportView = ({ id, type = 'FREE_PATTERN', onViewCounted }: ReportV
       body: JSON.stringify({ id, type }),
       keepalive: true,
     })
-      .then((res) => {
-        if (!res.ok) return null
-        return res.json()
-      })
-      .then((data) => {
-        if (data?.success && !data?.dedup && !data?.bot) {
-          onViewCountedRef.current?.()
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`View reporting returned ${res.status}`)
+        }
+
+        const data: unknown = await res.json()
+        if (
+          requestedViewKey.current === key &&
+          typeof data === 'object' &&
+          data !== null &&
+          'viewCount' in data &&
+          typeof data.viewCount === 'number'
+        ) {
+          onViewCountReceivedRef.current?.(data.viewCount)
         }
       })
-      .catch(() => {
-        // Silent fail - don't affect UX
+      .catch((error: unknown) => {
+        console.error('Failed to report a view:', error)
       })
   }, [id, type])
 

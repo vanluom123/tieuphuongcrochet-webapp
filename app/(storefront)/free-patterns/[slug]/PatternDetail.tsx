@@ -33,7 +33,7 @@ const PatternDetail = ({ pattern }: { pattern: Pattern }) => {
     likeCount,
     likeLoading,
     viewCount,
-    handleViewCounted,
+    handleViewCountReceived,
     handleToggleBookmark,
     handleSaveSuccess,
     handleToggleLike,
@@ -59,7 +59,7 @@ const PatternDetail = ({ pattern }: { pattern: Pattern }) => {
         <ReportView
           id={pattern.id.toString()}
           type="FREE_PATTERN"
-          onViewCounted={handleViewCounted}
+          onViewCountReceived={handleViewCountReceived}
         />
       ) : null}
 

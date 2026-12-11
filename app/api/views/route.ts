@@ -1,5 +1,7 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 
+import { API_ROUTES } from '@/app/lib/api/endpoints'
+import { apiRequest } from '@/app/lib/api/httpClient'
 import { redis } from '@/app/lib/redis'
 
 const SALT = process.env.UPSTASH_REDIS_VIEW_SALT || 'default-salt'
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const dedupKey = `dedup:views:${type}:${id}:${hash}`
     const isNew = await redis.set(dedupKey, '1', { nx: true, ex: DEDUP_TTL_SECONDS })
     if (!isNew) {
-      return NextResponse.json({ success: true, dedup: true }, { status: 200 })
+      return viewResponse(type, id, true)
     }
 
     // 5. Call backend API to increment view count in DB
@@ -76,11 +78,44 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: 'Backend unreachable' }, { status: 503 })
     }
 
-    return NextResponse.json({ success: true }, { status: 200 })
+    return viewResponse(type, id, false)
   } catch (error: unknown) {
     console.error('View tracking error:', error)
     return NextResponse.json({ error: 'Internal error' }, { status: 500 })
   }
+}
+
+async function viewResponse(
+  type: string,
+  id: string | number,
+  dedup: boolean,
+): Promise<NextResponse> {
+  const status = dedup ? { success: true, dedup: true } : { success: true }
+  if (type !== DEFAULT_VIEW_TYPE) return NextResponse.json(status)
+
+  try {
+    const response = await apiRequest({
+      endpoint: `${API_ROUTES.FREE_PATTERNS}/${encodeURIComponent(id)}`,
+      next: { revalidate: 0 },
+      retry: 0,
+    })
+    if (
+      typeof response === 'object' &&
+      response !== null &&
+      'data' in response &&
+      typeof response.data === 'object' &&
+      response.data !== null &&
+      'viewCount' in response.data &&
+      typeof response.data.viewCount === 'number'
+    ) {
+      return NextResponse.json({ ...status, viewCount: response.data.viewCount })
+    }
+    console.error('Free pattern response is missing its view count')
+  } catch (error: unknown) {
+    console.error('Failed to read the current view count:', error)
+  }
+
+  return NextResponse.json(status)
 }
 
 function extractClientIp(request: NextRequest): string {

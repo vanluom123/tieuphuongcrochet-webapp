@@ -11,8 +11,6 @@ import PatternDetail from './PatternDetail'
 
 import type { Metadata, ResolvingMetadata } from 'next'
 
-const PATTERN_DETAIL_REVALIDATE = 3600
-
 interface PageProps {
   params: Promise<{ slug: string }>
 }
@@ -22,10 +20,7 @@ export async function generateMetadata(
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
   const { slug } = await params
-  const [pattern, parentMetadata] = await Promise.all([
-    fetchFreePatternDetail(slug, PATTERN_DETAIL_REVALIDATE),
-    parent,
-  ])
+  const [pattern, parentMetadata] = await Promise.all([fetchFreePatternDetail(slug), parent])
   const previousImages = parentMetadata.openGraph?.images || []
 
   return {
@@ -42,10 +37,7 @@ export async function generateMetadata(
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params
-  const [pattern, t] = await Promise.all([
-    fetchFreePatternDetail(slug, PATTERN_DETAIL_REVALIDATE),
-    getTranslations('MenuNav'),
-  ])
+  const [pattern, t] = await Promise.all([fetchFreePatternDetail(slug), getTranslations('MenuNav')])
 
   const baseUrl = process.env.NEXT_PUBLIC_URL ?? ''
   const patternUrl = `${baseUrl}${ROUTE_PATH.FREEPATTERNS}/${slug}`
