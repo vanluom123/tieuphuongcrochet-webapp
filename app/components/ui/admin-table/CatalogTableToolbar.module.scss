@@ -1,0 +1,146 @@
+@use 'sass:color';
+@use '@/app/variables.module.scss' as *;
+
+$surface: color.mix($colorPrimary, $backgroundColor, 5%);
+$line: color.mix($colorPrimary, $backgroundColor, 24%);
+$accent: color.mix($colorPrimary, $textPrimaryColor, 44%);
+$selected: color.mix($colorPrimary, $backgroundColor, 22%);
+
+.toolbar {
+  container-type: inline-size;
+  margin-bottom: 20px;
+  padding: clamp(14px, 2vw, 20px);
+  color: $textPrimaryColor;
+  background-color: $surface;
+  border: 1px solid $line;
+  border-radius: 12px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: $fontSize_large;
+  font-weight: $fontWeight_semibold;
+  line-height: 1.25;
+}
+
+.toolbar .add {
+  min-height: 44px;
+  padding-inline: 16px;
+  background-color: $accent;
+
+  &:hover {
+    background-color: color.scale($accent, $lightness: -12%);
+  }
+}
+
+.searchRow {
+  display: grid;
+  gap: 12px;
+
+  @container (min-width: #{$screen_425}) {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+}
+
+.toolbar .field {
+  min-width: 0;
+  margin-bottom: 0;
+
+  :global(.ant-form-item-label) {
+    padding-bottom: 5px;
+    font-weight: $fontWeight_medium;
+  }
+
+  :global(.ant-input-search .ant-input-affix-wrapper) {
+    height: 44px;
+  }
+
+  :global(.ant-select) {
+    width: 100%;
+    height: 44px;
+  }
+}
+
+.filterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid $line;
+
+  &:has(.statusField) {
+    @container (min-width: #{$xs}) {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+  }
+}
+
+.statusField {
+  grid-column: 1 / -1;
+
+  @container (min-width: #{$xs}) {
+    grid-column: auto;
+  }
+}
+
+.toolbar .status,
+.toolbar .home {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  :global(.ant-radio-button-wrapper) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 10px;
+    white-space: nowrap;
+    background-color: $backgroundColor;
+    border: 1px solid $line;
+    border-radius: 7px;
+
+    &::before {
+      display: none;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid $accent;
+      outline-offset: 2px;
+    }
+  }
+
+  :global(.ant-radio-button-wrapper-checked) {
+    font-weight: $fontWeight_semibold;
+    color: $accent;
+    background-color: $selected;
+    border-color: $accent;
+  }
+}
+
+.status {
+  .pending {
+    color: color.scale($color-info, $lightness: -29%);
+  }
+
+  .completed {
+    color: color.scale($color-success, $lightness: -51%);
+  }
+}
+
+.toolbar .reset {
+  align-self: end;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: $accent;
+}

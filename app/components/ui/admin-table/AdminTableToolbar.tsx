@@ -5,15 +5,18 @@ import { useCallback, useEffect, useRef } from 'react'
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { Button, Col, Flex, Form, Input, Radio, Row, TreeSelect } from 'antd'
 
-import FreePatternStatus from '@/app/components/features/patterns/TranslationStatusTag'
-import { ALL_ITEM, TRANSLATION_OPTIONS, TRANSLATION_STATUS } from '@/app/lib/constants'
+import { ALL_ITEM, TRANSLATION_STATUS } from '@/app/lib/constants'
 import { combineFilters } from '@/app/lib/utils/filter'
+
+import CatalogTableToolbar from './CatalogTableToolbar'
+
+import type { CatalogToolbarKind } from './CatalogTableToolbar'
 
 import type { RadioChangeEvent } from 'antd'
 import type { SearchProps } from 'antd/es/input'
 import type { SegmentedValue } from 'antd/es/segmented'
 import type { DataNode } from 'rc-tree-select/lib/interface'
-import type { SearchParams, TranslationStatus } from '@/app/lib/types'
+import type { SearchParams } from '@/app/lib/types'
 
 const { Search } = Input
 
@@ -32,14 +35,6 @@ const INITIAL_FORM_VALUES = {
   status: TRANSLATION_STATUS.ALL,
 } as const
 
-const STATUS_FILTER_OPTIONS: TranslationStatus[] = [
-  ...TRANSLATION_OPTIONS,
-  {
-    label: TRANSLATION_STATUS.NONE,
-    value: 'NONE',
-  },
-]
-
 const FORM_STYLE = { flex: 'min-content' } as const
 const FULL_WIDTH_STYLE = { width: '100%' } as const
 const RESET_BUTTON_STYLE = { textAlign: 'center', width: '120px' } as const
@@ -56,7 +51,7 @@ interface SearchTableProps {
   isShowSearch?: boolean
   isShowAddNew?: boolean
   searchFields?: string[]
-  isShowStatusFilter?: boolean
+  catalogKind?: CatalogToolbarKind
   categories?: DataNode[]
 }
 
@@ -77,7 +72,7 @@ const SearchTable = ({
   isShowSearch = true,
   isShowAddNew = true,
   searchFields = DEFAULT_SEARCH_FIELDS,
-  isShowStatusFilter,
+  catalogKind,
   categories,
 }: SearchTableProps) => {
   const [form] = Form.useForm()
@@ -212,6 +207,26 @@ const SearchTable = ({
     })
   }, [form, emitSearchChange])
 
+  if (isShowSearch && isShowFilter && catalogKind) {
+    return (
+      <CatalogTableToolbar
+        kind={catalogKind}
+        form={form}
+        initialValues={INITIAL_FORM_VALUES}
+        categories={categories}
+        loading={loading}
+        textAddNew={textAddNew}
+        isShowAddNew={isShowAddNew}
+        onAddNew={onAddNew}
+        onSearch={handleSearchText}
+        onCategoryChange={handleChangeCategory}
+        onStatusChange={handleChangeStatus}
+        onHomeChange={handleChangeRadio}
+        onReset={handleReset}
+      />
+    )
+  }
+
   return (
     <Flex gap="small" wrap="wrap" className="search-table" justify="space-between">
       {isShowSearch ? (
@@ -249,17 +264,6 @@ const SearchTable = ({
                     />
                   </Form.Item>
                 </Col>
-                {isShowStatusFilter ? (
-                  <Col xs={24} lg={17} xl={13} xxl={9}>
-                    <Form.Item name="status">
-                      <FreePatternStatus
-                        className="large-screen"
-                        options={STATUS_FILTER_OPTIONS}
-                        onChange={handleChangeStatus}
-                      />
-                    </Form.Item>
-                  </Col>
-                ) : null}
                 <Col xs={24} lg={7} xl={7} xxl={2}>
                   <Form.Item name="isHome" label="Show on home:">
                     <Radio.Group onChange={handleChangeRadio}>

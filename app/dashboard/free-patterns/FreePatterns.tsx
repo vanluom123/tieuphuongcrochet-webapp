@@ -167,7 +167,7 @@ const FreePatterns = () => {
         onSearchChange={onSearchChange}
         loading={state.loading}
         searchFields={SEARCH_FIELDS}
-        isShowStatusFilter
+        catalogKind="chart"
         categories={categories as DataNode[]}
       />
       <div className="admin-table">

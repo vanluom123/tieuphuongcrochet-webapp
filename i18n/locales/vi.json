@@ -45,6 +45,27 @@
     "detail": "Hình ảnh sản phẩm",
     "note": "Nếu bạn muốn đặt mua sản phẩm này theo yêu cầu của bạn, hãy liên hệ với mình nhé. Mình sẽ cố gắng hết sức để mang đến cho bạn những sản phẩm tốt nhất. Cảm ơn bạn!"
   },
+  "CatalogTableToolbar": {
+    "allCategories": "Tất cả danh mục",
+    "showOnHome": "Hiển thị trang chủ",
+    "yes": "Có",
+    "no": "Không",
+    "reset": "Đặt lại",
+    "all": "Tất cả",
+    "category": "Danh mục",
+    "chart": {
+      "title": "Danh sách chart",
+      "add": "Thêm chart",
+      "search": "Tìm chart",
+      "searchPlaceholder": "Tên chart, tác giả hoặc mô tả"
+    },
+    "product": {
+      "title": "Danh sách sản phẩm",
+      "add": "Thêm sản phẩm",
+      "search": "Tìm sản phẩm",
+      "searchPlaceholder": "Tên sản phẩm hoặc mô tả"
+    }
+  },
   "FreePattern": {
     "loading": "Đang tải. Bạn chờ xíu nha...",
     "title": "Chart miễn phí",

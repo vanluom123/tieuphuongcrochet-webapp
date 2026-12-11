@@ -136,6 +136,7 @@ const Products = () => {
   return (
     <div className="products-admin">
       <SearchTable
+        catalogKind="product"
         isShowFilter
         onAddNew={onAddNew}
         onSearchChange={onSearchChange}
