@@ -106,17 +106,36 @@ body {
 }
 .scroll-animate {
   .animation-wrap {
-    .img-about, .title, .content-title, .description { transition: all 1s ease 0s; opacity: 0; }
+    .img-about, .title, .content-title, .description {
+      transition: transform 1s ease 0s, opacity 1s ease 0s;
+      opacity: 0;
+    }
     .content-title, .title { transform: translateY(70px); }
     .description { transform: translateY(100px); }
   }
-  .animation-alert { transition: all 1s ease 0s; transform: translateY(100px); opacity: 0; }
+  .animation-alert {
+    transition: transform 1s ease 0s, opacity 1s ease 0s;
+    transform: translateY(100px);
+    opacity: 0;
+  }
   &.scrolling {
     .animation-alert, .animation-wrap .content-title, .animation-wrap .title, .animation-wrap .description {
       transform: translateY(0);
       opacity: 1;
     }
     .animation-wrap .img-about { animation: moveText 1s forwards; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animation-alert,
+    .animation-wrap .img-about,
+    .animation-wrap .content-title,
+    .animation-wrap .title,
+    .animation-wrap .description {
+      transition: none;
+      animation: none;
+      transform: none;
+      opacity: 1;
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 
@@ -10,8 +10,8 @@ import { FloatButton, Layout, Tooltip } from 'antd'
 import CoverPage from '@/app/components/layout/page-cover'
 import FooterPage from '@/app/components/layout/storefront-footer'
 import Navigation from '@/app/components/layout/storefront-header'
-import { ROUTE_PATH } from '@/app/lib/constants'
-import { animationHeader, onScrollBody } from '@/app/lib/utils'
+import { useScrollReveal } from '@/app/hooks/useScrollReveal'
+import { onScrollBody } from '@/app/lib/utils/scroll'
 
 import type { ReactNode } from 'react'
 
@@ -32,36 +32,31 @@ interface StorefrontShellProps {
 export default function StorefrontShell({ children }: StorefrontShellProps) {
   const pathname = usePathname()
   const currentNav = `/${pathname.split('/')[1] || ''}`
+  const contentRef = useRef<HTMLElement | null>(null)
   const [isDonateModalOpen, setIsDonateModalOpen] = useState(false)
 
   const toggleDonateModal = useCallback(() => {
     setIsDonateModalOpen((prev) => !prev)
   }, [])
 
-  const handleSetCurrentNav = useCallback((newNav: string) => {
-    if (newNav !== ROUTE_PATH.HOME) {
-      animationHeader()
-    }
-  }, [])
+  useScrollReveal(contentRef, pathname)
 
   useEffect(() => {
-    if (currentNav !== ROUTE_PATH.HOME) {
-      animationHeader()
-    }
-
     const navs = pathname.split('/')
     if (navs.length <= 2) {
       window.scrollTo(0, 0)
     } else {
       onScrollBody('.content-wrap')
     }
-  }, [pathname, currentNav])
+  }, [pathname])
 
   return (
     <Layout className="layout-wrap">
-      <Navigation currentNav={currentNav} setCurrentNav={handleSetCurrentNav} />
+      <Navigation currentNav={currentNav} />
       <CoverPage />
-      <Content className="content-wrap container">{children}</Content>
+      <Content ref={contentRef} className="content-wrap container">
+        {children}
+      </Content>
       <FooterPage currentNav={currentNav} />
       <FloatButton.BackTop className="float-btn-back-top" visibilityHeight={0} />
       <Tooltip title="Ủng hộ website" placement="left">

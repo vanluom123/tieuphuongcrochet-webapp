@@ -1,9 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 
 import { MenuOutlined } from '@ant-design/icons'
 import { Layout } from 'antd'
@@ -23,32 +22,14 @@ const { Header } = Layout
 
 interface NavigationProps {
   currentNav: string
-  setCurrentNav: (nav: string) => void
 }
 
-const Navigation = ({ currentNav, setCurrentNav }: NavigationProps) => {
+const Navigation = ({ currentNav }: NavigationProps) => {
   const [isOpenSidebar, setIsOpenSidebar] = useState(false)
-  const pathname = usePathname()
 
-  useEffect(() => {
-    const nav = pathname.split('/')[1] || ''
-    setCurrentNav(`/${nav}`)
-  }, [pathname, setCurrentNav])
-
-  const onClickNav = useCallback(
-    (e: { key: string }) => {
-      const key = e.key
-      if (key) {
-        setCurrentNav(key)
-        setIsOpenSidebar(false)
-      }
-    },
-    [setCurrentNav],
-  )
-
-  const onHome = useCallback(() => {
-    setCurrentNav(ROUTE_PATH.HOME)
-  }, [setCurrentNav])
+  const onClickNav = useCallback(() => {
+    setIsOpenSidebar(false)
+  }, [])
 
   const handleOpenSidebar = useCallback(() => {
     setIsOpenSidebar(true)
@@ -62,7 +43,7 @@ const Navigation = ({ currentNav, setCurrentNav }: NavigationProps) => {
             <MenuOutlined onClick={handleOpenSidebar} />
           </div>
           <div className={styles.headerLogo}>
-            <Link href={ROUTE_PATH.HOME} onClick={onHome}>
+            <Link href={ROUTE_PATH.HOME}>
               <div className={`${styles.logoWrapper} logo-wrapper`}>
                 <Image
                   className={styles.imageLogo}
