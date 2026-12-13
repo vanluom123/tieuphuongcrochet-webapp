@@ -147,6 +147,10 @@
 }
 
 .userMenu {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+
   :global(.ant-avatar) {
     background: #fff;
     border: 1px solid #f0f0f0;
@@ -163,10 +167,15 @@
   }
 
   .userMenuIcon:global(.ant-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     border: none;
     background: transparent;
     box-shadow: none;
-    padding: 0;
     overflow: visible;
 
     &:hover,
@@ -178,12 +187,17 @@
 
 .userAvatarContainer {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
   overflow: visible;
 }
 
 .premiumAvatar {
-  :global(.ant-avatar) {
+  > :global(.ant-avatar) {
+    position: relative;
+    z-index: 1;
     box-shadow: 0 0 0 2px rgba(142, 72, 56, 0.3);
   }
 }
