@@ -1,109 +1,60 @@
 # Tiểu Phương Crochet Web Application
 
-This is a [Next.js](https://nextjs.org) project for the Tiểu Phương Crochet website, featuring crochet patterns, products, and blog content.
+Next.js 16 App Router storefront, community pattern library, and admin dashboard for Tiểu Phương Crochet.
 
-## Features
+## Tech Stack
 
-- Multilingual support (Vietnamese and English)
-- User authentication
-- File uploads with Cloudflare R2 storage
-- Blog and pattern management
-- E-commerce functionality
-- Responsive design
+- **Framework**: Next.js 16.4 (App Router, React 19, standalone build output)
+- **Language**: TypeScript 5 (`strict: true`)
+- **UI & Styling**: Ant Design 5, CSS Modules (`*.module.scss`), Sass (`@use`)
+- **Auth**: NextAuth v4 (Credentials + OAuth2 + automatic JWT refresh)
+- **i18n**: `next-intl` v4 (`vi` default, `en`)
+- **Storage & Infra**: Cloudflare R2 via `/api/r2-presigned` + Spring Boot backend (`crochetwebapp`), Upstash Redis (`/api/views`)
+
+## Prerequisites
+
+- **Node.js 24.x** (see `.nvmrc` and `package.json` `engines.node`)
+- npm (bundled with Node.js 24)
+- Running backend API (`crochetwebapp`) or staging API URL
 
 ## Getting Started
 
-### Prerequisites
+1. **Install dependencies**
 
-- Node.js 18.x or later
-- npm or yarn
-- Cloudflare R2 account (for file storage)
+   ```bash
+   npm install
+   ```
 
-### Environment Setup
+2. **Configure environment variables**
 
-Create a `.env.local` file in the root directory with the following variables:
+   Copy `.env.example` to `.env.local` and fill in your local values:
 
-```
-# Basic configuration
-NEXTAUTH_SECRET=your_auth_secret
-NEXT_PUBLIC_ENV=development
-NEXT_PUBLIC_API_URL=http://localhost:8080
-NEXT_PUBLIC_URL=http://localhost:3000
-NEXT_PUBLIC_PAGE_SIZE=10
+   ```bash
+   cp .env.example .env.local
+   ```
 
-# Cloudflare R2 Configuration
-NEXT_PUBLIC_CLOUDFLARE_R2_ACCESS_KEY=your_access_key
-NEXT_PUBLIC_CLOUDFLARE_R2_SECRET_KEY=your_secret_key
-NEXT_PUBLIC_CLOUDFLARE_R2_ENDPOINT=https://your-account-id.r2.cloudflarestorage.com
-NEXT_PUBLIC_CLOUDFLARE_R2_BUCKET_NAME=your_bucket_name
-NEXT_PUBLIC_CLOUDFLARE_R2_CDN_URL=https://your-cdn-url.r2.dev
-```
+   Never expose storage secrets or `NEXTAUTH_SECRET` with a `NEXT_PUBLIC_` prefix. R2 credentials live in the backend service (`crochetwebapp`), while the frontend requests short-lived presigned URLs through `/api/r2-presigned`. See [Cloudflare R2 Integration](./docs/cloudflare-r2-integration.md) for upload details.
 
-See the [Cloudflare R2 Integration Documentation](./docs/cloudflare-r2-integration.md) for more details on setting up file storage.
+3. **Start the development server**
 
-### Installation
+   ```bash
+   npm run dev
+   ```
 
-```bash
-npm install
-# or
-yarn install
-```
+   Open [http://localhost:3000](http://localhost:3000).
 
-### Running the Development Server
+## Available Scripts
 
-```bash
-npm run dev
-# or
-yarn dev
-```
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Build production standalone bundle |
+| `npm run start` | Run built production server |
+| `npm run lint` | Run ESLint across the repository (`no-explicit-any` and `no-unused-vars` enforced) |
+| `npm run typecheck` | Run TypeScript type check (`tsc --noEmit`) |
+| `npm test` | Run Node.js test suite (`tests/**/*.test.cjs`) |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Documentation
 
-## File Upload with Cloudflare R2
-
-This project uses Cloudflare R2 for file storage. The integration provides:
-
-- Secure and reliable file storage
-- CDN capabilities for fast content delivery
-- S3-compatible API for easy integration
-- Cost-effective storage solution
-
-### Basic Usage
-
-```typescript
-import uploadFile from "@/app/lib/service/uploadFilesSevice";
-
-// Create a FormData object
-const formData = new FormData();
-formData.append('files', fileObject);
-
-// Upload the file
-const response = await uploadFile.upload(formData);
-
-if (response.success) {
-  // File uploaded successfully
-  const fileUrl = response.data[0].fileContent;
-} else {
-  // Handle upload error
-  console.error(response.message);
-}
-```
-
-For more detailed documentation, see the [Cloudflare R2 Integration Documentation](./docs/cloudflare-r2-integration.md).
-
-## Deployment
-
-The application can be deployed to any platform that supports Next.js applications:
-
-- Vercel
-- Netlify
-- AWS Amplify
-- Self-hosted servers
-
-Make sure to configure the environment variables in your deployment environment.
-
-## Learn More
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Cloudflare R2 Documentation](https://developers.cloudflare.com/r2/)
-- [AWS SDK for JavaScript](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/)
+- [Architecture & Developer Guide](./docs/ARCHITECTURE.md) — folder structure, Server/Client boundaries, auth/upload/i18n data flows, and step-by-step cookbook for adding features.
+- [Cloudflare R2 Integration](./docs/cloudflare-r2-integration.md) — presigned upload architecture and bucket setup.

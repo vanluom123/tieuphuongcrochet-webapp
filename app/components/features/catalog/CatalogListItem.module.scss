@@ -1,0 +1,84 @@
+@use '@/app/variables.module.scss' as *;
+
+.listCardItem {
+  display: flex;
+  width: 100%;
+  margin-bottom: 30px;
+  border-bottom: 1px solid $borderColor;
+
+  @media screen and (min-width: $xs) {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  @media screen and (min-width: $lg) {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  &:hover {
+    box-shadow:
+      0 6px 16px 0 rgba(0, 0, 0, 0.08),
+      0 3px 6px -4px rgba(0, 0, 0, 0.12),
+      0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  .itemInfor {
+    height: 100%;
+    padding: 10px;
+
+    @media screen and (min-width: $xs) {
+      padding: 0;
+    }
+
+    .action {
+      button {
+        height: 44px;
+        padding: 0 30px;
+        border-radius: 0;
+      }
+    }
+
+    .title {
+      height: fit-content;
+      padding: 0;
+
+      @media screen and (min-width: $md) {
+        font-size: $fontSize_large;
+      }
+
+      span {
+        display: -webkit-box;
+        overflow: hidden;
+        color: $textPrimaryColor;
+        font-size: $fontSize_large;
+        font-weight: $fontWeight_semibold;
+        text-align: start;
+        text-overflow: ellipsis;
+        white-space: normal;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      &:hover {
+        color: $colorPrimary;
+      }
+    }
+  }
+
+  :global(.ant-image) {
+    overflow: hidden;
+
+    &:hover {
+      img {
+        transform: scale(1.1);
+      }
+    }
+
+    img {
+      transform: scale(1);
+      transition: all 0.7s ease 0s;
+      -webkit-transition: all 0.7s ease 0s;
+    }
+  }
+}

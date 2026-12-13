@@ -1,0 +1,55 @@
+@use '@/app/variables.module.scss' as *;
+
+.cardArticle {
+  .articleImage {
+    position: relative;
+    max-height: 250px;
+    overflow: hidden;
+
+    .articleDate {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 15px 18px;
+      border-radius: 3px;
+      color: #929292;
+      font-size: 12px;
+      line-height: 1;
+      text-transform: capitalize;
+      background: #fff;
+      box-shadow: 1px 1px 1px #0000001a;
+
+      span {
+        display: block;
+        margin-top: 10px;
+        color: $textPrimaryColor;
+        font-family:
+          Karla,
+          HelveticaNeue,
+          Helvetica Neue,
+          sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+      }
+    }
+
+    img {
+      width: 100%;
+    }
+  }
+
+  :global(.ant-card-body) {
+    :global(.ant-card-meta-title) a {
+      color: $textPrimaryColor;
+      font-family:
+        var(--font-playfair),
+        Playfair Display,
+        serif;
+      text-transform: uppercase;
+    }
+
+    :global(.ant-card-meta) {
+      padding-bottom: 20px;
+    }
+  }
+}

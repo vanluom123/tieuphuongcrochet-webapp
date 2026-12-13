@@ -1,0 +1,53 @@
+@use '../../../variables.module.scss' as *;
+
+.userInfoTab {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.collectionsTab {
+  min-height: 200px;
+}
+
+.patternsTab {
+  position: relative;
+  min-height: 200px;
+  padding-bottom: 44px;
+
+  @media screen and (min-width: $screen_425) {
+    padding-bottom: 32px;
+  }
+
+  @media screen and (min-width: $xs) {
+    padding-bottom: 0;
+  }
+}
+
+.collectionDetailContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.collectionHeader {
+  margin-top: 8px;
+}
+
+.profileBackButton {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  font-size: $fontSize_small;
+  color: $colorPrimary;
+  cursor: pointer;
+
+  &:hover {
+    color: $colorPrimary;
+  }
+}

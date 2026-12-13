@@ -1,0 +1,12 @@
+.shareSocialButton {
+  height: 100%;
+}
+
+.shareModal {
+  :global(.ant-space-compact) {
+    :global(.ant-input),
+    :global(.ant-btn) {
+      height: 44px;
+    }
+  }
+}

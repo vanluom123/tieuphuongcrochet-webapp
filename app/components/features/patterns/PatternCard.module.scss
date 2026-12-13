@@ -1,0 +1,106 @@
+@use '@/app/variables.module.scss' as *;
+
+.freePatternCard {
+  &:global(.ant-card) {
+    :global(.ant-card-cover) {
+      overflow: hidden;
+    }
+  }
+
+  .statusTag {
+    margin: 0 3px 0 0;
+    padding: 2px;
+    border: none;
+    line-height: 12px;
+
+    :global(.anticon) {
+      font-size: 16px;
+    }
+  }
+
+  .creator {
+    color: $textSecondColor;
+    font-size: 14px;
+
+    .creatorLink {
+      color: $textSecondColor;
+      font-size: $fontSize_10;
+
+      &:hover {
+        color: $colorPrimary;
+      }
+
+      @media screen and (min-width: $md) {
+        font-size: $fontSize_12;
+      }
+    }
+  }
+
+  :global(.ant-card-cover) {
+    .cardCoverCustom {
+      position: relative;
+
+      .markDark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 9;
+        width: 100%;
+        height: 100%;
+        background-color: #000;
+        opacity: 0.05;
+      }
+    }
+  }
+
+  .actionButtons {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 9;
+    flex-direction: column;
+    gap: 4px;
+
+    .actionButton {
+      padding: 4px;
+      border-radius: 50%;
+      background: transparent;
+
+      :global(.ant-btn-icon) {
+        color: #fff;
+      }
+
+      &:hover {
+        :global(.ant-btn-icon) {
+          color: $colorPrimary;
+        }
+      }
+
+      &.active {
+        :global(.ant-btn-icon) {
+          color: $colorPrimary;
+        }
+      }
+    }
+  }
+
+  .statText {
+    color: #666;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .statIcon {
+    color: #666;
+    font-size: 14px;
+  }
+
+  .heartFilled {
+    color: $color-error;
+    font-size: 14px;
+  }
+
+  .heartOutlined {
+    font-size: 14px;
+  }
+}

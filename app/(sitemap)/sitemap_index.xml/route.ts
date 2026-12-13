@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
-import { fetchProducts } from '@/app/lib/service/productService'
-import { fetchFreePatterns } from '@/app/lib/service/freePatternService'
-import { PARAMS_FOR_SITEMAP, ROUTE_PATH } from '@/app/lib/constant'
-import { fetchBlogs } from '@/app/lib/service/blogsService'
+import { fetchProducts } from '@/app/lib/services/productService'
+import { fetchFreePatterns } from '@/app/lib/services/freePatternService'
+import { PARAMS_FOR_SITEMAP, ROUTE_PATH } from '@/app/lib/constants'
+import { fetchBlogs } from '@/app/lib/services/blogsService'
 
 // Calculate and output sitemap URLs ex sitemap/1.xml
 async function generateSitemaps({

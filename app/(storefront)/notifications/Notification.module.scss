@@ -1,0 +1,33 @@
+@use '../../variables.module.scss' as *;
+
+.notificationsPage {
+  margin: 0 auto;
+
+  :global(.ant-list-empty-text) {
+    padding: 40px 0;
+  }
+}
+
+.notificationsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+
+  > * {
+    margin: 0;
+    padding-bottom: 5px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.paginationWrapper {
+  margin-top: 24px;
+  text-align: center;
+}
