@@ -133,7 +133,7 @@ const NotificationBell: React.FC = () => {
     setVisible(false)
   }
 
-  const notificationContent = visible ? (
+  const notificationContent = (
     <div className={styles.notificationPopup}>
       <div className={styles.notificationHeader}>
         <Title level={5}>{t('title')}</Title>
@@ -192,7 +192,7 @@ const NotificationBell: React.FC = () => {
         </Button>
       </div>
     </div>
-  ) : null
+  )
 
   return (
     <div className={styles.notificationBell}>
@@ -203,9 +203,11 @@ const NotificationBell: React.FC = () => {
         onOpenChange={handleOpenChange}
         overlayClassName={styles.notificationPopover}
       >
-        <Badge count={unreadCount} overflowCount={99}>
-          <BellOutlined className={styles.bellIcon} />
-        </Badge>
+        <button type="button" className={styles.bellTrigger} aria-label={t('title')}>
+          <Badge count={unreadCount} overflowCount={99}>
+            <BellOutlined className={styles.bellIcon} />
+          </Badge>
+        </button>
       </Popover>
     </div>
   )

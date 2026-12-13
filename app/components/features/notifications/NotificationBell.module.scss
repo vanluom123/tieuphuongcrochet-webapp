@@ -6,6 +6,23 @@
   margin-right: 15px;
 }
 
+.bellTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  line-height: 1;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $colorPrimary;
+    outline-offset: 2px;
+  }
+}
+
 .bellIcon {
   font-size: 20px;
   color: rgba(0, 0, 0, 0.65);
