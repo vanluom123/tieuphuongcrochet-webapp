@@ -3,7 +3,7 @@
 import { memo, useCallback } from 'react'
 
 import { AppstoreOutlined, MenuOutlined } from '@ant-design/icons'
-import { Button, Flex, Tooltip } from 'antd'
+import { Button, Flex } from 'antd'
 import { useTranslations } from 'next-intl'
 
 import type { TDirection } from '@/app/lib/types'
@@ -26,20 +26,26 @@ const DirectionGroup = ({ direction, setDirection }: DirectionGroupProps) => {
 
   return (
     <Flex align="center" className={styles.directionIcon}>
-      <Tooltip color="#fc8282" title={t('btn_grid')}>
-        <Button type="text" onClick={handleHorizontal}>
-          <AppstoreOutlined
-            style={direction === 'horizontal' ? ACTIVE_ICON_STYLE : INACTIVE_ICON_STYLE}
-          />
-        </Button>
-      </Tooltip>
-      <Tooltip color="#fc8282" title={t('btn_list')}>
-        <Button type="text" onClick={handleVertical}>
-          <MenuOutlined
-            style={direction === 'vertical' ? ACTIVE_ICON_STYLE : INACTIVE_ICON_STYLE}
-          />
-        </Button>
-      </Tooltip>
+      <Button
+        type="text"
+        aria-label={t('btn_grid')}
+        aria-pressed={direction === 'horizontal'}
+        onClick={handleHorizontal}
+      >
+        <AppstoreOutlined
+          style={direction === 'horizontal' ? ACTIVE_ICON_STYLE : INACTIVE_ICON_STYLE}
+        />
+      </Button>
+      <Button
+        type="text"
+        aria-label={t('btn_list')}
+        aria-pressed={direction === 'vertical'}
+        onClick={handleVertical}
+      >
+        <MenuOutlined
+          style={direction === 'vertical' ? ACTIVE_ICON_STYLE : INACTIVE_ICON_STYLE}
+        />
+      </Button>
     </Flex>
   )
 }

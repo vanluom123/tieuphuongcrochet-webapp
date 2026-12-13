@@ -4,7 +4,7 @@ import React, { memo } from 'react'
 import Image from 'next/image'
 
 import { DeleteFilled, EditFilled } from '@ant-design/icons'
-import { Button, Flex, Tooltip } from 'antd'
+import { Button, Flex } from 'antd'
 import { useTranslations } from 'next-intl'
 
 import primaryBookmark from '@/public/primary-bookmark.png'
@@ -41,7 +41,7 @@ const PatternCardActions = ({
   const t = useTranslations('FreePattern')
   const profileT = useTranslations('Profile')
 
-  const bookmarkTitle = !isAuthenticated
+  const bookmarkLabel = !isAuthenticated
     ? t('login_to_save')
     : isInCollection
       ? t('remove_from_collection')
@@ -50,52 +50,49 @@ const PatternCardActions = ({
   return (
     <Flex className={styles.actionButtons} vertical>
       {hasCreator ? (
-        <Tooltip title={bookmarkTitle}>
-          <Button
-            type="text"
-            loading={isBookmarkLoading}
-            disabled={isBookmarkLoading}
-            onClick={(e) => {
-              e.stopPropagation()
-              onToggleBookmark(patternId)
-            }}
-            className={styles.actionButton}
-          >
-            <Image
-              width={20}
-              height={20}
-              src={isInCollection ? primaryBookmark : whiteBookmark}
-              alt="bookmark"
-              key={`bookmark-${patternId}-${isInCollection ? 'filled' : 'empty'}`}
-            />
-          </Button>
-        </Tooltip>
+        <Button
+          type="text"
+          loading={isBookmarkLoading}
+          disabled={isBookmarkLoading}
+          aria-label={bookmarkLabel}
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggleBookmark(patternId)
+          }}
+          className={styles.actionButton}
+        >
+          <Image
+            width={20}
+            height={20}
+            src={isInCollection ? primaryBookmark : whiteBookmark}
+            alt="bookmark"
+            key={`bookmark-${patternId}-${isInCollection ? 'filled' : 'empty'}`}
+          />
+        </Button>
       ) : null}
 
       {isShowActions ? (
         <>
-          <Tooltip title={profileT('patterns.edit')}>
-            <Button
-              type="text"
-              icon={EDIT_ICON}
-              onClick={(e) => {
-                e.stopPropagation()
-                onEdit?.()
-              }}
-              className={styles.actionButton}
-            />
-          </Tooltip>
-          <Tooltip title={profileT('patterns.delete')}>
-            <Button
-              type="text"
-              icon={DELETE_ICON}
-              onClick={(e) => {
-                e.stopPropagation()
-                onDelete?.()
-              }}
-              className={styles.actionButton}
-            />
-          </Tooltip>
+          <Button
+            type="text"
+            icon={EDIT_ICON}
+            aria-label={profileT('patterns.edit')}
+            onClick={(e) => {
+              e.stopPropagation()
+              onEdit?.()
+            }}
+            className={styles.actionButton}
+          />
+          <Button
+            type="text"
+            icon={DELETE_ICON}
+            aria-label={profileT('patterns.delete')}
+            onClick={(e) => {
+              e.stopPropagation()
+              onDelete?.()
+            }}
+            className={styles.actionButton}
+          />
         </>
       ) : null}
     </Flex>
