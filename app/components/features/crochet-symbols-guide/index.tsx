@@ -74,7 +74,7 @@ interface CrochetSymbolsGuideProps {
   defaultOpen?: boolean
 }
 
-const CrochetSymbolsGuide = ({ defaultOpen = true }: CrochetSymbolsGuideProps) => {
+const CrochetSymbolsGuide = ({ defaultOpen = false }: CrochetSymbolsGuideProps) => {
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all')
 
