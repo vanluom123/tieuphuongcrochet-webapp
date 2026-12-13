@@ -1,0 +1,32 @@
+@use '@/app/variables.module.scss' as *;
+
+.viewPdfWrap {
+  padding: 10px;
+  background-color: #ffe6f9;
+
+  :global(canvas.react-pdf__Page__canvas) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  :global(.react-pdf__Page:not(:last-child)) {
+    margin-bottom: 10px;
+  }
+
+  @media screen and (min-width: $md) {
+    padding: 50px;
+
+    :global(.react-pdf__Page:not(:last-child)) {
+      margin-bottom: 50px;
+    }
+  }
+
+  @media screen and (min-width: $xl) {
+    padding: 100px;
+  }
+
+  @media screen and (min-width: $xxl) {
+    padding: 100px 150px;
+  }
+}

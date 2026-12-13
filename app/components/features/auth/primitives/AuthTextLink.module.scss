@@ -1,0 +1,22 @@
+@use '../../../../variables.module.scss' as *;
+
+.authTextLink {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: $fontSize_middle;
+  text-align: inherit;
+  color: $secondColor;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $colorPrimary;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}

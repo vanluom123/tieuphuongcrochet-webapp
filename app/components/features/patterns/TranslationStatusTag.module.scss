@@ -1,0 +1,9 @@
+@use '@/app/variables.module.scss' as *;
+
+.processing :global(.ant-segmented-item-label) {
+  color: $color-info;
+}
+
+.success :global(.ant-segmented-item-label) {
+  color: $color-success;
+}

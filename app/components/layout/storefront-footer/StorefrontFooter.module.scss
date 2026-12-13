@@ -1,0 +1,59 @@
+@use '@/app/variables.module.scss' as *;
+
+.footerWrap {
+  .copyrightWrap {
+    margin-top: 80px;
+    border-top: 1px solid $borderColor;
+  }
+}
+
+.footerLogo {
+  max-width: 300px;
+  height: auto;
+  margin-bottom: 80px;
+  padding-top: 60px;
+  border-top: 1px solid $borderColor;
+}
+
+.footerLinkWrap {
+  width: 80%;
+
+  @media screen and (min-width: $screen_1024) {
+    width: 50%;
+  }
+}
+
+.footerLink {
+  font-size: 16px;
+  color: $textSecondColor;
+
+  &:hover {
+    color: $textPrimaryColor;
+    text-decoration: underline;
+  }
+}
+
+.actived {
+  .footerLink {
+    color: $colorPrimary;
+    text-decoration: underline;
+
+    &:hover {
+      color: $colorPrimary;
+    }
+  }
+}
+
+.copyrightWrap {
+  padding: 30px 0;
+}
+
+.copyright {
+  text-align: center;
+}
+
+.socialLink {
+  a {
+    color: $colorPrimary;
+  }
+}

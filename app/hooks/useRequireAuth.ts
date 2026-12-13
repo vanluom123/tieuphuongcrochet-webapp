@@ -1,28 +1,38 @@
-'use client';
+'use client'
 
-import { useSession } from 'next-auth/react';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react'
 
-import { useAuthModal } from '@/app/context/AuthModalProvider';
-import { AuthIntent } from '@/app/lib/auth/types';
+import { useSession } from 'next-auth/react'
 
-export function useRequireAuth() {
-  const { data: session, status } = useSession();
-  const { openAuth } = useAuthModal();
+import { useAuthModalActions } from '@/app/context/AuthModalProvider'
+
+import type { Session } from 'next-auth'
+import type { AuthIntent } from '@/app/lib/auth/types'
+
+export interface UseRequireAuthResult {
+  requireAuth: (intent?: AuthIntent, callbackUrl?: string) => boolean
+  session: Session | null
+  status: 'authenticated' | 'loading' | 'unauthenticated'
+}
+
+export function useRequireAuth(): UseRequireAuthResult {
+  const { data: session, status } = useSession()
+  const { openAuth } = useAuthModalActions()
+  const hasUser = Boolean(session?.user)
 
   const requireAuth = useCallback(
     (intent?: AuthIntent, callbackUrl?: string): boolean => {
       if (status === 'loading') {
-        return false;
+        return false
       }
-      if (status === 'authenticated' && session?.user) {
-        return true;
+      if (status === 'authenticated' && hasUser) {
+        return true
       }
-      openAuth('login', { intent, callbackUrl });
-      return false;
+      openAuth('login', { intent, callbackUrl })
+      return false
     },
-    [openAuth, session?.user, status]
-  );
+    [hasUser, openAuth, status],
+  )
 
-  return { requireAuth, session, status };
+  return useMemo(() => ({ requireAuth, session, status }), [requireAuth, session, status])
 }

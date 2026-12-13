@@ -2,12 +2,12 @@
 
 import { SessionProvider } from 'next-auth/react'
 
-export default function AuthProvider({ children }: {
-    children: React.ReactNode
-}) {
-    return (
-        <SessionProvider>
-            {children}
-        </SessionProvider>
-    )
+import type { ReactNode } from 'react'
+
+interface AuthProviderProps {
+  children: ReactNode
+}
+
+export default function AuthProvider({ children }: AuthProviderProps): ReactNode {
+  return <SessionProvider>{children}</SessionProvider>
 }

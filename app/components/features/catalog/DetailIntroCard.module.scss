@@ -1,0 +1,121 @@
+@use '@/app/variables.module.scss' as *;
+
+.introductionCard {
+  .cardTitle {
+    margin: 0;
+    font-size: $fontSize_middle;
+    font-weight: $fontWeight_semibold;
+
+    @media screen and (min-width: $md) {
+      font-size: $fontSize_large;
+    }
+  }
+
+  .author {
+    margin-top: 20px;
+    font-size: $fontSize_middle;
+    font-weight: $fontWeight_medium;
+    line-height: 48px;
+  }
+
+  .metaRow {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+
+  .statItem {
+    color: #666;
+    font-size: 13px;
+  }
+
+  .statIconHeader {
+    font-size: 15px;
+  }
+
+  .statIconMeta {
+    font-size: 14px;
+  }
+
+  .thumbnailPhotos {
+    position: relative;
+    width: 100%;
+    padding: 10px 30px 0;
+
+    &.showPrevNext {
+      &:hover {
+        .prev,
+        .next {
+          transform: scale(1);
+          transition: 0.3s;
+        }
+      }
+    }
+
+    .prev,
+    .next {
+      position: absolute;
+      top: 35%;
+      transform: scale(0);
+    }
+
+    .prev {
+      left: 15px;
+    }
+
+    .next {
+      right: 15px;
+    }
+
+    .imagesOuter {
+      position: relative;
+      overflow-x: scroll;
+      transform: translate3d(0, 0, 0);
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      .images {
+        :global(.ant-image) {
+          &:not(:last-child) {
+            margin-right: 10px;
+          }
+
+          .thumbnailItem {
+            opacity: 0.5;
+            object-fit: fill;
+
+            &:hover {
+              opacity: 0.7;
+            }
+
+            &.activeThumbnail {
+              opacity: 1;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .creator {
+    display: flex;
+    align-items: center;
+
+    .creatorLink {
+      margin-left: 5px;
+      color: $textPrimaryColor;
+      font-size: $fontSize_middle;
+      font-weight: $fontWeight_medium;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .creatorBar {
+    padding: 10px 0;
+    background-color: $backgroundColor;
+  }
+}

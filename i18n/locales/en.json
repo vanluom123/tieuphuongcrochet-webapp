@@ -45,6 +45,27 @@
     "detail": "Product images",
     "note": "If you want to order this product according to your requirements, please contact me. I will try my best to bring you the best products. Thank you!"
   },
+  "CatalogTableToolbar": {
+    "allCategories": "All categories",
+    "showOnHome": "Show on homepage",
+    "yes": "Yes",
+    "no": "No",
+    "reset": "Reset",
+    "all": "All",
+    "category": "Category",
+    "chart": {
+      "title": "Chart list",
+      "add": "Add chart",
+      "search": "Find a chart",
+      "searchPlaceholder": "Chart name, author or description"
+    },
+    "product": {
+      "title": "Product list",
+      "add": "Add product",
+      "search": "Find a product",
+      "searchPlaceholder": "Product name or description"
+    }
+  },
   "FreePattern": {
     "loading": "Loading. Waitting a minute...",
     "title": "Free crochet patterns",

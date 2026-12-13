@@ -1,0 +1,90 @@
+@use '@/app/variables.module.scss' as *;
+
+.tableTitle {
+  font-size: 26px;
+  font-weight: 700;
+  color: $textPrimaryColor;
+  padding: 0 20px;
+  text-transform: capitalize;
+}
+
+.adminPageLayout {
+  :global(.ant-menu) {
+    border: 0;
+  }
+
+  :global(main.ant-layout-content) {
+    overflow-x: auto;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  height: 76px;
+}
+
+.logoSidebar {
+  height: 75px;
+
+  img {
+    width: auto;
+    height: 100%;
+  }
+}
+
+.collapseToggle {
+  font-size: 16px;
+  width: 40px;
+}
+
+.sidebarLargeScreen {
+  display: none;
+}
+
+.sidebarSmallScreen {
+  padding: 0;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+
+  :global(.ant-menu) {
+    padding-top: 10px;
+
+    :global(.ant-menu-submenu-title),
+    :global(.ant-menu-item) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    :global(.ant-menu-overflow-item .anticon-ellipsis) {
+      font-size: 30px;
+    }
+  }
+}
+
+.content {
+  margin-bottom: 60px;
+}
+
+.mainContent {
+  margin: 24px 16px;
+  padding: 24px;
+  min-height: 280px;
+}
+
+.footer {
+  box-shadow: 0 10px 10px 0px $colorPrimary;
+}
+
+@media screen and (min-width: $md) {
+  .sidebarLargeScreen {
+    display: block;
+  }
+
+  .sidebarSmallScreen {
+    display: none;
+  }
+}

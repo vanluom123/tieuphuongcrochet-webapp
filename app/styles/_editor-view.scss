@@ -1,0 +1,106 @@
+@use '../variables.module.scss' as *;
+
+.editor-view {
+  a {
+    color: $secondColor;
+  }
+
+  figure,
+  blockquote {
+    margin: 1em;
+
+    figcaption {
+      font-style: italic;
+      font-weight: $fontWeight_semibold;
+      text-align: center;
+    }
+
+    @media screen and (min-width: $md) {
+      margin: 1em 40px;
+      font-size: $fontSize_middle;
+    }
+
+    @media screen and (min-width: $screen_1024) {
+      margin: 1.5em 60px;
+    }
+  }
+
+  blockquote {
+    position: relative;
+    margin: 0 2px 20px;
+    padding: 5px 10px 10px 20px;
+    border-left: 8px solid $colorPrimary;
+    background: #fee6e6;
+    font-style: italic;
+    line-height: 1.6;
+
+    &::before {
+      position: absolute;
+      top: -5px;
+      left: 1px;
+      font-family: Arial;
+      font-size: 4em;
+      color: $secondColor;
+      content: '\201C';
+    }
+
+    span {
+      display: block;
+      margin-top: 1em;
+      font-style: normal;
+      font-weight: bold;
+      color: #333;
+    }
+
+    @media screen and (min-width: $md) {
+      margin: unset;
+      padding: 1.2em 30px 1.2em 75px;
+      font-size: 1.2em;
+
+      &::before {
+        left: 30px;
+      }
+    }
+  }
+
+  img {
+    max-width: 100%;
+    height: fit-content;
+    object-fit: contain;
+  }
+
+  .image-style-side img {
+    float: right;
+    padding: 20px 0 0 20px;
+  }
+
+  figure.table {
+    display: table;
+    margin: 0.9em auto;
+
+    table {
+      border-bottom: 1px solid $borderColor;
+      border-left: 1px solid $borderColor;
+      border-spacing: 0;
+      text-align: center;
+
+      tbody tr:first-child td {
+        font-weight: $fontWeight_semibold;
+      }
+
+      tbody td {
+        padding: 5px 10px;
+        border-top: 1px solid $borderColor;
+        border-right: 1px solid $borderColor;
+      }
+    }
+  }
+
+  @media screen and (min-width: $md) {
+    li,
+    p,
+    h4 {
+      font-size: $fontSize_middle;
+    }
+  }
+}
