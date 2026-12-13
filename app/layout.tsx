@@ -19,14 +19,18 @@ const GoogleTag = dynamic(() => import('@/app/components/layout/analytics/Google
 
 const rubik = Rubik({
   subsets: ['latin', 'latin-ext'],
+  weight: '400',
   variable: '--font-rubik',
   display: 'swap',
+  adjustFontFallback: false,
 })
 
 const playfairDisplay = Playfair_Display({
   subsets: ['latin', 'vietnamese'],
+  weight: '400',
   variable: '--font-playfair',
   display: 'swap',
+  adjustFontFallback: false,
 })
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -89,7 +93,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} className={`${rubik.variable} ${playfairDisplay.variable}`}>
-      <body className={rubik.className}>
+      <body>
         <AuthProvider>
           <GoogleTag />
           <NextIntlClientProvider locale={locale} messages={messages}>
