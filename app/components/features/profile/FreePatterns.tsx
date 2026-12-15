@@ -185,7 +185,7 @@ const FreePatterns = ({ isCreator, userId }: FreePatternsProps) => {
         <FloatButton
           type="primary"
           className="float-btn-center-bottom"
-          tooltip={<div>{t('patterns.add')}</div>}
+          aria-label={t('patterns.add')}
           icon={PLUS_ICON}
           onClick={onAddPattern}
         />
