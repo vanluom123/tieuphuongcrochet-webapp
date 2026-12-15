@@ -4,7 +4,7 @@ import { memo, useCallback } from 'react'
 import Image from 'next/image'
 
 import { HeartFilled, HeartOutlined } from '@ant-design/icons'
-import { FloatButton, Tooltip } from 'antd'
+import { FloatButton } from 'antd'
 import { useTranslations } from 'next-intl'
 
 import bookmark from '@/public/bookmark.png'
@@ -82,7 +82,8 @@ const PatternFloatingActions = ({
 }: PatternFloatingActionsProps) => {
   const t = useTranslations('FreePattern')
 
-  const likeTooltip = !isAuthenticated ? t('login_to_like') : isLiked ? t('unlike') : t('like')
+  const likeLabel = !isAuthenticated ? t('login_to_like') : isLiked ? t('unlike') : t('like')
+  const bookmarkLabel = isInCollection ? t('remove_from_collection') : t('save')
 
   const handleBookmarkClick = useCallback(() => {
     onToggleBookmark(patternId)
@@ -90,32 +91,30 @@ const PatternFloatingActions = ({
 
   return (
     <>
-      <Tooltip title={likeTooltip}>
-        <FloatButton
-          shape="circle"
-          className="custom-like-button"
-          onClick={onToggleLike}
-          badge={{ count: likeCount }}
-          icon={likeLoading ? LIKE_SPINNER : isLiked ? HEART_FILLED_ICON : HEART_OUTLINED_ICON}
-          style={FLOAT_BUTTON_STYLE}
-        />
-      </Tooltip>
+      <FloatButton
+        shape="circle"
+        className="custom-like-button"
+        onClick={onToggleLike}
+        badge={{ count: likeCount }}
+        aria-label={likeLabel}
+        icon={likeLoading ? LIKE_SPINNER : isLiked ? HEART_FILLED_ICON : HEART_OUTLINED_ICON}
+        style={FLOAT_BUTTON_STYLE}
+      />
 
-      <Tooltip title={isInCollection ? t('remove_from_collection') : t('save')}>
-        <FloatButton
-          shape="circle"
-          className="custom-bookmark-button"
-          onClick={handleBookmarkClick}
-          icon={
-            isBookmarkLoading
-              ? BOOKMARK_SPINNER
-              : isInCollection
-                ? BOOKMARK_SAVED_ICON
-                : BOOKMARK_DEFAULT_ICON
-          }
-          style={FLOAT_BUTTON_STYLE}
-        />
-      </Tooltip>
+      <FloatButton
+        shape="circle"
+        className="custom-bookmark-button"
+        onClick={handleBookmarkClick}
+        aria-label={bookmarkLabel}
+        icon={
+          isBookmarkLoading
+            ? BOOKMARK_SPINNER
+            : isInCollection
+              ? BOOKMARK_SAVED_ICON
+              : BOOKMARK_DEFAULT_ICON
+        }
+        style={FLOAT_BUTTON_STYLE}
+      />
     </>
   )
 }

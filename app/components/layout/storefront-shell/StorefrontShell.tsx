@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 
 import { GiftOutlined } from '@ant-design/icons'
-import { FloatButton, Layout, Tooltip } from 'antd'
+import { FloatButton, Layout } from 'antd'
 
 import CoverPage from '@/app/components/layout/page-cover'
 import FooterPage from '@/app/components/layout/storefront-footer'
@@ -59,15 +59,14 @@ export default function StorefrontShell({ children }: StorefrontShellProps) {
       </Content>
       <FooterPage currentNav={currentNav} />
       <FloatButton.BackTop className="float-btn-back-top" visibilityHeight={0} />
-      <Tooltip title="Ủng hộ website" placement="left">
-        <FloatButton
-          icon={GIFT_ICON}
-          type="primary"
-          style={DONATE_BUTTON_STYLE}
-          onClick={toggleDonateModal}
-          className="float-btn-donate"
-        />
-      </Tooltip>
+      <FloatButton
+        icon={GIFT_ICON}
+        type="primary"
+        style={DONATE_BUTTON_STYLE}
+        onClick={toggleDonateModal}
+        aria-label="Ủng hộ website"
+        className="float-btn-donate"
+      />
       {isDonateModalOpen ? <DonateModal isOpen onClose={toggleDonateModal} /> : null}
       <VideoPopup />
     </Layout>

@@ -6,9 +6,16 @@ const { compileFunction } = require('node:vm')
 const ts = require('typescript')
 
 const filename = resolve(__dirname, '../app/api/auth/[...nextauth]/options.ts')
-const source = ts.transpileModule(readFileSync(filename, 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-}).outputText
+const refreshSessionFilename = resolve(__dirname, '../app/lib/auth/refreshSession.ts')
+
+function transpileTs(file) {
+  return ts.transpileModule(readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  }).outputText
+}
+
+const source = transpileTs(filename)
+const refreshSessionSource = transpileTs(refreshSessionFilename)
 
 class ApiError extends Error {
   constructor(statusCode, code) {
@@ -18,25 +25,39 @@ class ApiError extends Error {
   }
 }
 
-function loadOptions(refreshAccessToken) {
-  const mocks = new Map([
-    ['next-auth/providers/credentials', (config) => config],
-    ['next-auth/jwt', {}],
-    ['@/app/lib/constants', { ROUTE_PATH: {}, API_ROUTES: {} }],
-    ['@/app/lib/api/httpClient', { ApiError }],
-    ['@/app/lib/services/refreshTokenService', refreshAccessToken],
-    ['@/app/lib/auth/jwt', { isAccessTokenExpired: () => true }],
-    ['@/app/lib/auth/emailVerification', {}],
-  ])
+function evaluateModule(code, file, mocks) {
   const module = { exports: {} }
   const requireMock = (name) => {
     assert.ok(mocks.has(name), `Unexpected dependency ${name}`)
     return mocks.get(name)
   }
-  compileFunction(source, ['require', 'exports', 'process', 'console'], { filename })(
+  compileFunction(code, ['require', 'exports', 'process', 'console'], { filename: file })(
     requireMock, module.exports, { env: {} }, { error() {} },
   )
   return module.exports
+}
+
+function loadOptions(refreshAccessToken, encodeJwtMock) {
+  const refreshSession = evaluateModule(
+    refreshSessionSource,
+    refreshSessionFilename,
+    new Map([
+      ['../api/httpClient', { ApiError }],
+      ['../services/refreshTokenService', refreshAccessToken],
+      ['./jwt', { isAccessTokenExpired: () => true }],
+    ]),
+  )
+  return evaluateModule(
+    source,
+    filename,
+    new Map([
+      ['next-auth/jwt', { encode: encodeJwtMock ?? (async (params) => params) }],
+      ['@/app/lib/api/httpClient', () => Promise.resolve()],
+      ['@/app/lib/constants', { ROUTE_PATH: {}, API_ROUTES: {} }],
+      ['@/app/lib/auth/credentialsProviders', { emailPasswordProvider: {}, customOAuth2Provider: {} }],
+      ['@/app/lib/auth/refreshSession', refreshSession],
+    ]),
+  )
 }
 
 const stale = () => ({ accessToken: 'expired', refreshToken: 'original' })
@@ -75,4 +96,45 @@ test('a definitive refresh rejection is propagated to the browser session', asyn
   const token = await options.callbacks.jwt({ token: stale() })
   const session = await options.callbacks.session({ session: {}, token })
   assert.equal(session.error, 'RefreshAccessTokenError')
+})
+
+test('default and OAuth2 sessions expire after 30 days while rememberMe expires after 90 days', async () => {
+  const encodedParams = []
+  const { options } = loadOptions(
+    () => assert.fail('Unexpected refresh'),
+    async (params) => {
+      encodedParams.push(params)
+      return 'encoded-jwt'
+    },
+  )
+
+  const thirtyDaysSeconds = 2592000
+  const ninetyDaysSeconds = 7776000
+  assert.equal(options.session.maxAge, ninetyDaysSeconds)
+
+  const before = Math.floor(Date.now() / 1000)
+  const credentialsToken = await options.callbacks.jwt({
+    token: {},
+    user: { id: 'u1', rememberMe: false },
+  })
+  const oauthToken = await options.callbacks.jwt({
+    token: {},
+    user: { id: 'u2' },
+  })
+  const rememberMeToken = await options.callbacks.jwt({
+    token: {},
+    user: { id: 'u3', rememberMe: true },
+  })
+
+  assert.ok(Math.abs(credentialsToken.sessionExpiresAt - (before + thirtyDaysSeconds)) <= 5)
+  assert.ok(Math.abs(oauthToken.sessionExpiresAt - (before + thirtyDaysSeconds)) <= 5)
+  assert.ok(Math.abs(rememberMeToken.sessionExpiresAt - (before + ninetyDaysSeconds)) <= 5)
+
+  await options.jwt.encode({ token: credentialsToken, maxAge: ninetyDaysSeconds })
+  await options.jwt.encode({ token: oauthToken, maxAge: ninetyDaysSeconds })
+  await options.jwt.encode({ token: rememberMeToken, maxAge: ninetyDaysSeconds })
+  assert.equal(encodedParams.length, 3)
+  assert.ok(Math.abs(encodedParams[0].maxAge - thirtyDaysSeconds) <= 5)
+  assert.ok(Math.abs(encodedParams[1].maxAge - thirtyDaysSeconds) <= 5)
+  assert.ok(Math.abs(encodedParams[2].maxAge - ninetyDaysSeconds) <= 5)
 })

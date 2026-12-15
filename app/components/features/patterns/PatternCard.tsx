@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 
 import { EyeOutlined, HeartFilled, HeartOutlined, UserOutlined } from '@ant-design/icons'
-import { Avatar, Button, Card, Flex, Skeleton, Tag, Tooltip } from 'antd'
+import { Avatar, Button, Card, Flex, Skeleton, Tag } from 'antd'
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 
@@ -100,7 +100,7 @@ const FreePatternCard = ({
   })
 
   const patternId = id?.toString() || ''
-  const likeTooltip = !session?.user ? t('login_to_like') : isLiked ? t('unlike') : t('like')
+  const likeLabel = !session?.user ? t('login_to_like') : isLiked ? t('unlike') : t('like')
 
   const handleBookmarkClick = useCallback(
     (targetId: string) => {
@@ -184,16 +184,15 @@ const FreePatternCard = ({
                   </div>
                   <Flex align="center" gap={16} onClick={stopPropagation}>
                     <Flex align="center" gap={2}>
-                      <Tooltip title={likeTooltip}>
-                        <Button
-                          type="text"
-                          size="small"
-                          loading={likeLoading}
-                          disabled={likeLoading}
-                          onClick={(e) => void handleToggleLike(e)}
-                          icon={isLiked ? HEART_FILLED_ICON : HEART_OUTLINED_ICON}
-                        />
-                      </Tooltip>
+                      <Button
+                        type="text"
+                        size="small"
+                        loading={likeLoading}
+                        disabled={likeLoading}
+                        aria-label={likeLabel}
+                        onClick={(e) => void handleToggleLike(e)}
+                        icon={isLiked ? HEART_FILLED_ICON : HEART_OUTLINED_ICON}
+                      />
                       {likeCount > 0 ? <span className={styles.statText}>{likeCount}</span> : null}
                     </Flex>
                     <Flex align="center" gap={2}>

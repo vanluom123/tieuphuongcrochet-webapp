@@ -269,7 +269,7 @@ const Collections = ({ isCreator, userId }: CollectionProps) => {
         {isCreator && !selectedCollection ? (
           <FloatButton
             type="primary"
-            tooltip={<div>{t('collections.add')}</div>}
+            aria-label={t('collections.add')}
             shape="circle"
             icon={PLUS_ICON}
             onClick={onAddCollection}

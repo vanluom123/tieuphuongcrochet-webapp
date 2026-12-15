@@ -3,7 +3,7 @@
 import React, { memo, useCallback } from 'react'
 
 import { DeleteOutlined, EditOutlined, FolderOutlined } from '@ant-design/icons'
-import { Card, Flex, Tooltip, Typography } from 'antd'
+import { Card, Flex, Typography } from 'antd'
 import { useTranslations } from 'next-intl'
 
 import CustomNextImage from '@/app/components/ui/aspect-image/AspectImage'
@@ -23,7 +23,14 @@ const PLACEHOLDER_COVER = (
 const EDIT_ICON = <EditOutlined style={{ fontSize: 18 }} />
 const DELETE_ICON = <DeleteOutlined style={{ fontSize: 18 }} />
 const TITLE_ELLIPSIS = { rows: 1 } as const
-const DESCRIPTION_ELLIPSIS = { tooltip: true } as const
+
+const triggerOnActivationKey = (e: React.KeyboardEvent, callback?: () => void): void => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    e.stopPropagation()
+    callback?.()
+  }
+}
 
 interface CollectionCardProps {
   collection: Collection
@@ -59,6 +66,16 @@ const CollectionCard = ({
     [onDelete],
   )
 
+  const handleEditKeyDown = useCallback(
+    (e: React.KeyboardEvent) => triggerOnActivationKey(e, onEdit),
+    [onEdit],
+  )
+
+  const handleDeleteKeyDown = useCallback(
+    (e: React.KeyboardEvent) => triggerOnActivationKey(e, onDelete),
+    [onDelete],
+  )
+
   return (
     <Card
       hoverable
@@ -74,16 +91,26 @@ const CollectionCard = ({
       actions={
         isShowActions
           ? [
-              <Tooltip key="edit-tooltip" color="#fc8282" title="edit">
-                <span key="edit" onClick={handleEdit}>
-                  {EDIT_ICON}
-                </span>
-              </Tooltip>,
-              <Tooltip key="delete-tooltip" color="#fc8282" title="delete">
-                <span key="delete" onClick={handleDelete}>
-                  {DELETE_ICON}
-                </span>
-              </Tooltip>,
+              <span
+                key="edit"
+                role="button"
+                tabIndex={0}
+                aria-label="Edit"
+                onClick={handleEdit}
+                onKeyDown={handleEditKeyDown}
+              >
+                {EDIT_ICON}
+              </span>,
+              <span
+                key="delete"
+                role="button"
+                tabIndex={0}
+                aria-label="Delete"
+                onClick={handleDelete}
+                onKeyDown={handleDeleteKeyDown}
+              >
+                {DELETE_ICON}
+              </span>,
             ]
           : EMPTY_ACTIONS
       }
@@ -94,11 +121,7 @@ const CollectionCard = ({
         </Title>
 
         {description ? (
-          <Text
-            type="secondary"
-            ellipsis={DESCRIPTION_ELLIPSIS}
-            className={styles.collectionDescription}
-          >
+          <Text type="secondary" ellipsis className={styles.collectionDescription}>
             {description}
           </Text>
         ) : null}
