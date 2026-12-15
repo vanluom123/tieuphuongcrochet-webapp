@@ -195,6 +195,7 @@ const FreePatterns = ({ isCreator, userId }: FreePatternsProps) => {
           modalData={modalData}
           setModalData={setModalData}
           onRefreshData={onRefreshData}
+          draftUserId={userId}
         />
       ) : null}
     </Spin>

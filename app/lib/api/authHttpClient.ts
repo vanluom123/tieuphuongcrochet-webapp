@@ -6,8 +6,59 @@ import { isAccessTokenFresh } from '@/app/lib/auth/jwt'
 import { ROUTE_PATH } from '../constants/routes'
 import apiRequest, { type ApiRequestConfig } from './httpClient'
 
+type BeforeAuthSignOutHandler = () => void | Promise<void>
+
+const INTERNAL_CALLBACK_PATH_RE = /^\/[^/\\]/
+const BEFORE_SIGNOUT_TIMEOUT_MS = 1500
+const beforeAuthSignOutHandlers = new Set<BeforeAuthSignOutHandler>()
+
 let cachedAccessToken: string | null = null
 let sessionPromise: Promise<Session | null> | null = null
+let activeSignOutPromise: Promise<void> | null = null
+
+export function isSafeInternalCallbackPath(path: string): boolean {
+  return INTERNAL_CALLBACK_PATH_RE.test(path) && !path.startsWith(ROUTE_PATH.LOGIN)
+}
+
+export function registerBeforeAuthSignOut(handler: BeforeAuthSignOutHandler): () => void {
+  beforeAuthSignOutHandlers.add(handler)
+  return () => {
+    beforeAuthSignOutHandlers.delete(handler)
+  }
+}
+
+async function flushBeforeSignOutHandlers(): Promise<void> {
+  if (beforeAuthSignOutHandlers.size === 0) return
+
+  let timeoutId: ReturnType<typeof setTimeout> | undefined
+  const timeoutPromise = new Promise<void>((resolve) => {
+    timeoutId = setTimeout(resolve, BEFORE_SIGNOUT_TIMEOUT_MS)
+  })
+
+  try {
+    await Promise.race([
+      Promise.allSettled(
+        Array.from(beforeAuthSignOutHandlers, (handler) => Promise.resolve().then(handler)),
+      ),
+      timeoutPromise,
+    ])
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId)
+    }
+  }
+}
+
+function buildSignOutCallbackUrl(): string {
+  if (typeof window === 'undefined') {
+    return ROUTE_PATH.LOGIN
+  }
+  const currentPath = `${window.location.pathname}${window.location.search}`
+  if (!isSafeInternalCallbackPath(currentPath)) {
+    return ROUTE_PATH.LOGIN
+  }
+  return `${ROUTE_PATH.LOGIN}?callbackUrl=${encodeURIComponent(currentPath)}`
+}
 
 async function getSharedClientSession(): Promise<Session | null> {
   if (!sessionPromise) {
@@ -81,11 +132,22 @@ export async function getValidAccessToken(): Promise<string | null> {
 }
 
 export async function signOutOnAuthFailure(): Promise<void> {
-  clearCachedAccessToken()
-  await signOut({
-    redirect: true,
-    callbackUrl: ROUTE_PATH.LOGIN,
+  if (activeSignOutPromise) {
+    return activeSignOutPromise
+  }
+
+  activeSignOutPromise = (async () => {
+    clearCachedAccessToken()
+    await flushBeforeSignOutHandlers()
+    await signOut({
+      redirect: true,
+      callbackUrl: buildSignOutCallbackUrl(),
+    })
+  })().finally(() => {
+    activeSignOutPromise = null
   })
+
+  return activeSignOutPromise
 }
 
 export async function authApiRequest<TResponse = unknown>({

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { memo, useCallback, useMemo } from 'react'
 
 import { CKEditor } from '@ckeditor/ckeditor5-react'
 import {
@@ -39,7 +39,9 @@ import { MyCustomUploadAdapterPluginWithMeta } from './MyUploadAdapter'
 import type { EditorConfig, EventInfo } from 'ckeditor5'
 
 interface EditorProps {
-  onBlur?: (event: EventInfo, editor: ClassicEditor) => void
+  value?: string
+  onBlur?: (content: string) => void
+  onChange?: (content: string) => void
   placeholder?: string
   initialData?: string
   page: string
@@ -115,6 +117,7 @@ const EDITOR_MEDIA_EMBED = {
 
 const CustomEditor = ({
   onBlur,
+  onChange,
   placeholder,
   initialData = '',
   page,
@@ -138,9 +141,29 @@ const CustomEditor = ({
     [page, category, placeholder],
   )
 
+  const handleChange = useCallback(
+    (_event: EventInfo, editor: ClassicEditor) => {
+      onChange?.(editor.getData())
+    },
+    [onChange],
+  )
+
+  const handleBlur = useCallback(
+    (_event: EventInfo, editor: ClassicEditor) => {
+      onBlur?.(editor.getData())
+    },
+    [onBlur],
+  )
+
   return (
-    <CKEditor editor={ClassicEditor} data={initialData} config={editorConfig} onBlur={onBlur} />
+    <CKEditor
+      editor={ClassicEditor}
+      data={initialData}
+      config={editorConfig}
+      onChange={handleChange}
+      onBlur={handleBlur}
+    />
   )
 }
 
-export default CustomEditor
+export default memo(CustomEditor)

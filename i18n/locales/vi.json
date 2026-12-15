@@ -110,6 +110,16 @@
       "submit": "Gửi",
       "cancel": "Hủy"
     },
+    "Draft": {
+      "restored": "Đã khôi phục bản nháp lưu lúc {time}",
+      "saving": "Đang lưu bản nháp...",
+      "saved": "Đã tự động lưu nháp lúc {time}",
+      "error": "Không thể lưu bản nháp trên trình duyệt này",
+      "discard": "Xóa bản nháp",
+      "discardConfirmTitle": "Xóa bản nháp này?",
+      "discardConfirmDesc": "Toàn bộ nội dung và hình ảnh trong bản nháp sẽ bị xóa.",
+      "discardSuccess": "Đã xóa bản nháp"
+    },
     "Keywords": {
       "free_patterns": "Mẫu móc len miễn phí",
       "sewing_patterns": "Mẫu may",

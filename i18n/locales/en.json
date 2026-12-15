@@ -110,6 +110,16 @@
       "submit": "Submit",
       "cancel": "Cancel"
     },
+    "Draft": {
+      "restored": "Restored draft saved at {time}",
+      "saving": "Saving draft...",
+      "saved": "Draft auto-saved at {time}",
+      "error": "Unable to save draft in this browser",
+      "discard": "Discard draft",
+      "discardConfirmTitle": "Discard this draft?",
+      "discardConfirmDesc": "All text and files in this draft will be permanently removed.",
+      "discardSuccess": "Draft discarded"
+    },
     "Keywords": {
       "free_patterns": "Free crochet patterns",
       "sewing_patterns": "Sewing patterns",

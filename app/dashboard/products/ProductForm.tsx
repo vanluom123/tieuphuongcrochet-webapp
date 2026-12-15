@@ -173,10 +173,13 @@ const ProductForm = ({ params }: ProductFormProps) => {
   )
 
   const handleEditorBlur = useCallback(
-    (_event: unknown, editor: { getData: () => string }) => {
-      const content = editor.getData()
-      form.setFieldsValue({ content })
-      setState((prev) => ({ ...prev, editorContent: content }))
+    (content: string) => {
+      if ((form.getFieldValue('content') ?? '') !== content) {
+        form.setFieldsValue({ content })
+      }
+      setState((prev) =>
+        prev.editorContent === content ? prev : { ...prev, editorContent: content },
+      )
     },
     [form],
   )

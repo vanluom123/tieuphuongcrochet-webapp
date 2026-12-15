@@ -15,6 +15,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 import { getSession } from 'next-auth/react'
 
+import { isSafeInternalCallbackPath } from '@/app/lib/api/authHttpClient'
 import { parseAuthIntent, parseAuthView } from '@/app/lib/auth/types'
 import { ROUTE_PATH, USER_ROLES } from '@/app/lib/constants'
 
@@ -170,7 +171,9 @@ function AuthModalUrlBridge({ children }: AuthModalProviderProps): ReactNode {
   const handleLoginSuccess = useCallback(async (): Promise<void> => {
     const currentSearch =
       typeof window !== 'undefined' ? window.location.search : searchParamsRef.current
-    const targetCallback = new URLSearchParams(currentSearch).get('callbackUrl') ?? undefined
+    const rawCallback = new URLSearchParams(currentSearch).get('callbackUrl') ?? undefined
+    const targetCallback =
+      rawCallback && isSafeInternalCallbackPath(rawCallback) ? rawCallback : undefined
 
     if (targetCallback) {
       closeAuth()

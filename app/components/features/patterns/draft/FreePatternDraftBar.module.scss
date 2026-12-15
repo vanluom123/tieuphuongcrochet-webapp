@@ -1,0 +1,58 @@
+@use '@/app/variables.module.scss' as *;
+
+.draftBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border: 1px solid $borderColor;
+  border-radius: 8px;
+  background-color: #fff9fc;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.draftBarError {
+  border-color: $color-warning;
+  background-color: #fffbe6;
+}
+
+.draftMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: $textPrimaryColor;
+  font-size: $fontSize_small;
+}
+
+.draftIcon {
+  flex-shrink: 0;
+  color: $colorPrimary;
+  font-size: $fontSize_middle;
+}
+
+.draftIconError {
+  color: $color-warning;
+}
+
+.draftMessage {
+  line-height: 1.4;
+}
+
+.draftDiscardButton {
+  flex-shrink: 0;
+
+  &:focus-visible {
+    outline: 2px solid $colorPrimary;
+    outline-offset: 2px;
+  }
+}

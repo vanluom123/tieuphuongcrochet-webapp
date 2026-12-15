@@ -5,9 +5,12 @@ import dynamic from 'next/dynamic'
 import { Button, Col, Flex, Form, Input, Row, Spin, Switch, TreeSelect } from 'antd'
 import { useTranslations } from 'next-intl'
 
+import FreePatternDraftBar from '@/app/components/features/patterns/draft/FreePatternDraftBar'
+import { useFreePatternDraft } from '@/app/components/features/patterns/draft/useFreePatternDraft'
 import FreePatternStatus from '@/app/components/features/patterns/TranslationStatusTag'
 import UploadFiles from '@/app/components/ui/file-upload'
 import { ROUTE_PATH, TRANSLATION_STATUS } from '@/app/lib/constants'
+import { notification } from '@/app/lib/notify'
 import { fetchCategories } from '@/app/lib/services/categoryService'
 import {
   createUpdateFreePattern,
@@ -26,7 +29,7 @@ const { TextArea } = Input
 const { Item } = Form
 
 const EMPTY_FILES: FileUpload[] = []
-const EMPTY_PATTERN: Pattern = { name: '', src: '', images: [], files: [] }
+const createEmptyPattern = (): Pattern => ({ name: '', src: '', images: [], files: [] })
 const STATUS_OPTIONS: TranslationStatus[] = [
   { label: 'NONE', value: 'NONE' },
   { label: 'PENDING', value: 'PENDING' },
@@ -37,9 +40,15 @@ interface FreePatternFormProps {
   params?: {
     id: string
   }
+  draftUserId?: string
 }
 
-type FreePatternFormValues = Omit<Pattern, 'category'>
+type FreePatternFormValues = Omit<Pattern, 'category'> & { is_home?: boolean }
+
+const INITIAL_FORM_VALUES: Partial<FreePatternFormValues> = {
+  status: TRANSLATION_STATUS.NONE,
+  is_home: false,
+}
 
 interface FreePatternFormState {
   loading: boolean
@@ -47,7 +56,7 @@ interface FreePatternFormState {
   editorContent: string
 }
 
-const FreePatternForm = ({ params }: FreePatternFormProps) => {
+const FreePatternForm = ({ params, draftUserId }: FreePatternFormProps) => {
   const [form] = Form.useForm<FreePatternFormValues>()
   const t = useTranslations('FreePattern')
   const entityId = params?.id
@@ -55,9 +64,61 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
   const [categories, setCategories] = useState<Category[]>([])
   const [state, setState] = useState<FreePatternFormState>(() => ({
     loading: Boolean(entityId),
-    pattern: EMPTY_PATTERN,
+    pattern: createEmptyPattern(),
     editorContent: '',
   }))
+
+  const handleDraftRestore = useCallback(
+    ({
+      images,
+      files,
+      content,
+    }: {
+      images: FileUpload[]
+      files: FileUpload[]
+      content: string
+    }) => {
+      setState((prev) => ({
+        ...prev,
+        pattern: {
+          ...prev.pattern,
+          images,
+          files,
+        },
+        editorContent: content,
+      }))
+    },
+    [],
+  )
+
+  const handleDraftReset = useCallback(() => {
+    setState({
+      loading: false,
+      pattern: createEmptyPattern(),
+      editorContent: '',
+    })
+    notification.success({
+      message: t('Draft.discardSuccess'),
+    })
+  }, [t])
+
+  const {
+    draftStatus,
+    editorRevision,
+    notifyFieldsChanged,
+    notifyFilesChanged,
+    notifyEditorChanged,
+    flushDraft,
+    clearDraft,
+    discardDraft,
+  } = useFreePatternDraft({
+    scope: 'dashboard',
+    userId: draftUserId,
+    enabled: !entityId,
+    form,
+    onRestoreFiles: handleDraftRestore,
+    onResetFiles: handleDraftReset,
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -132,12 +193,15 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
   )
 
   const handleSuccessReset = useCallback(() => {
+    if (!entityId) {
+      void clearDraft()
+    }
     setState({
       loading: false,
-      pattern: EMPTY_PATTERN,
+      pattern: createEmptyPattern(),
       editorContent: '',
     })
-  }, [])
+  }, [clearDraft, entityId])
 
   const { isSubmitting, handleSubmit, handleCancel } = useEntityFormSubmit<
     FreePatternFormValues,
@@ -153,27 +217,37 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
     onSuccessReset: handleSuccessReset,
   })
 
+  const handleFormCancel = useCallback(async () => {
+    if (!entityId) {
+      await flushDraft()
+    }
+    handleCancel()
+  }, [entityId, flushDraft, handleCancel])
+
   const handleImagesChange = useCallback(
     (files: FileUpload[]) => {
       form.setFieldsValue({ images: files })
+      notifyFilesChanged('images', files)
     },
-    [form],
+    [form, notifyFilesChanged],
   )
 
   const handleFilesChange = useCallback(
     (files: FileUpload[]) => {
       form.setFieldsValue({ files })
+      notifyFilesChanged('files', files)
     },
-    [form],
+    [form, notifyFilesChanged],
   )
 
   const handleEditorBlur = useCallback(
-    (_event: unknown, editor: { getData: () => string }) => {
-      const content = editor.getData()
-      form.setFieldsValue({ content })
-      setState((prev) => ({ ...prev, editorContent: content }))
+    (content: string) => {
+      if ((form.getFieldValue('content') ?? '') !== content) {
+        form.setFieldsValue({ content })
+      }
+      notifyEditorChanged(content)
     },
-    [form],
+    [form, notifyEditorChanged],
   )
 
   const isBusy = state.loading || isSubmitting
@@ -184,10 +258,15 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
         <Flex justify="center">
           <h1>{entityId ? t('updatePattern') : t('createPattern')}</h1>
         </Flex>
+        {!entityId ? (
+          <FreePatternDraftBar status={draftStatus} onDiscard={discardDraft} disabled={isBusy} />
+        ) : null}
         <Form
           layout="vertical"
           name="cUPatternForm"
           form={form}
+          initialValues={INITIAL_FORM_VALUES}
+          onValuesChange={notifyFieldsChanged}
           onFinish={handleSubmit}
           className="form-wrap"
         >
@@ -234,7 +313,7 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
             </Col>
 
             <Col md={12} xs={24}>
-              <Item name="is_home" label={t('Fields.is_home')}>
+              <Item name="is_home" label={t('Fields.is_home')} valuePropName="checked">
                 <Switch />
               </Item>
             </Col>
@@ -242,7 +321,7 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
           <Row gutter={48}>
             <Col xs={24} lg={12}>
               <Item name="status" label={t('Fields.status')}>
-                <FreePatternStatus value={state.pattern.status} options={STATUS_OPTIONS} />
+                <FreePatternStatus options={STATUS_OPTIONS} />
               </Item>
             </Col>
             <Col xs={24} lg={12}>
@@ -264,8 +343,9 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
           </Item>
           <Item name="content" label={t('Fields.content')}>
             <CustomEditor
-              key="editor-form-free-pattern"
+              key={`editor-form-free-pattern-${entityId ?? 'create'}-${editorRevision}`}
               initialData={state.editorContent}
+              onChange={notifyEditorChanged}
               onBlur={handleEditorBlur}
               page="free-pattern"
             />
@@ -274,7 +354,7 @@ const FreePatternForm = ({ params }: FreePatternFormProps) => {
             <Button className="btn-form" type="primary" htmlType="submit" disabled={isBusy}>
               {t('Btn.submit')}
             </Button>
-            <Button className="btn-form" onClick={handleCancel} disabled={isBusy}>
+            <Button className="btn-form" onClick={handleFormCancel} disabled={isBusy}>
               {t('Btn.cancel')}
             </Button>
           </Flex>

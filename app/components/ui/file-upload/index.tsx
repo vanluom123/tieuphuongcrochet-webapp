@@ -57,7 +57,7 @@ const UploadFiles = ({
 
   if (files !== prevFiles) {
     setPrevFiles(files)
-    if (files && files.length > 0) {
+    if (files !== undefined) {
       setFileList(files)
     }
   }
@@ -114,7 +114,9 @@ const UploadFiles = ({
       okText: t('confirm_yes'),
       cancelText: t('confirm_no'),
       async onOk() {
-        const nextFileList = latestFilesRef.current.filter((item) => item.url !== file.url)
+        const nextFileList = latestFilesRef.current.filter((item) =>
+          file.uid ? item.uid !== file.uid : item.url !== file.url,
+        )
         latestFilesRef.current = nextFileList
         setFileList(nextFileList)
         onChangeFile(nextFileList)
