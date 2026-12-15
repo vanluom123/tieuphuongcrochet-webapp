@@ -6,8 +6,8 @@ import { API_ROUTES, ROUTE_PATH } from '@/app/lib/constants'
 import { customOAuth2Provider, emailPasswordProvider } from '@/app/lib/auth/credentialsProviders'
 import { ensureFreshAccessToken } from '@/app/lib/auth/refreshSession'
 
-const SESSION_MAX_AGE_DEFAULT = 86400 // 1 day (seconds)
-const SESSION_MAX_AGE_REMEMBER_ME = 2592000 // 30 days (seconds)
+const SESSION_MAX_AGE_DEFAULT = 2592000 // 30 days (seconds)
+const SESSION_MAX_AGE_REMEMBER_ME = 7776000 // 90 days (seconds)
 
 function nowInSeconds(): number {
   return Math.floor(Date.now() / 1000)
