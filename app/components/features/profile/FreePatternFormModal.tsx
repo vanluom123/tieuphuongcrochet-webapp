@@ -6,6 +6,8 @@ import dynamic from 'next/dynamic'
 import { Col, Flex, Form, Input, Modal, Row, Spin, TreeSelect } from 'antd'
 import { useTranslations } from 'next-intl'
 
+import DraftBar from '@/app/components/features/free-pattern-draft/DraftBar'
+import { useFreePatternDraft } from '@/app/components/features/free-pattern-draft/useFreePatternDraft'
 import FreePatternStatus from '@/app/components/features/patterns/TranslationStatusTag'
 import UploadFiles from '@/app/components/ui/file-upload'
 import { TRANSLATION_STATUS } from '@/app/lib/constants'
@@ -17,9 +19,10 @@ import {
 } from '@/app/lib/services/freePatternService'
 import { uploadMultipleImagesToServer } from '@/app/lib/utils'
 
-import type { Category, FileUpload, Pattern, TranslationStatus } from '@/app/lib/types'
-import type { UploadFile } from 'antd/es/upload'
+import type { ReactElement } from 'react'
 import type { DataNode } from 'rc-tree-select/lib/interface'
+import type { FormValues } from '@/app/components/features/free-pattern-draft/freePatternDraftStorage'
+import type { Category, FileUpload, Pattern, TranslationStatus } from '@/app/lib/types'
 
 const { TextArea } = Input
 const { Item } = Form
@@ -38,6 +41,7 @@ const STATUS_OPTIONS: TranslationStatus[] = [
 const EMPTY_FILES: FileUpload[] = []
 
 interface FreePatternFormProps {
+  draftOwnerId?: string
   modalData: {
     open: boolean
     id: string
@@ -51,18 +55,31 @@ const initialPatternState: { pattern: Pattern; editorContent: string } = {
   editorContent: '',
 }
 
-const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePatternFormProps) => {
-  const [form] = Form.useForm()
+const FreePatternFormModal = ({
+  modalData,
+  setModalData,
+  onRefreshData,
+  draftOwnerId,
+}: FreePatternFormProps): ReactElement => {
+  const [form] = Form.useForm<FormValues>()
   const t = useTranslations('FreePattern')
 
   const [categories, setCategories] = useState<Category[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [loadedPatternId, setLoadedPatternId] = useState<string | null>(null)
   const [patternState, setPatternState] = useState(initialPatternState)
+  const [leaving, setLeaving] = useState(false)
+  const draftKey =
+    draftOwnerId && !modalData.id ? `free-pattern:create:profile:${draftOwnerId}` : undefined
+  const draft = useFreePatternDraft(draftKey, form, (values) => {
+    form.setFieldsValue(values)
+    setPatternState({ pattern: values, editorContent: values.content ?? '' })
+  })
 
   const fetchId = modalData.open && modalData.id ? modalData.id : null
   const isFetching = fetchId !== null && loadedPatternId !== fetchId
-  const loading = isSubmitting || isFetching
+  const loading = isSubmitting || isFetching || draft.status === 'loading'
+  const formLocked = loading || Boolean(draft.pending) || leaving
 
   useEffect(() => {
     if (!modalData.open || categories.length > 0) return
@@ -87,7 +104,7 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
         if (cancelled) return
         const newPattern = {
           ...pattern,
-          category_id: pattern.category?.id,
+          category_id: pattern.category?.id == null ? undefined : String(pattern.category.id),
           is_home: pattern.home,
           status: pattern.status || TRANSLATION_STATUS.NONE,
         }
@@ -114,12 +131,22 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
     setLoadedPatternId(null)
   }
 
-  const onHandleCancel = () => {
-    resetModalState()
+  const closeModal = () => {
     setModalData({ open: false, id: '' })
   }
 
-  const onSubmitForm = async (values: Pattern) => {
+  const onHandleCancel = () => {
+    if (isSubmitting || draft.pending || leaving) return
+    if (draftKey && draft.status !== 'idle' && draft.status !== 'loading') {
+      setLeaving(true)
+      return
+    }
+    closeModal()
+  }
+
+  const onSubmitForm = async (values: FormValues) => {
+    if (formLocked) return
+    if (draftKey) void draft.flush()
     setIsSubmitting(true)
 
     let sendData = {
@@ -145,12 +172,15 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
 
       const res = await createUpdateFreePattern(sendData)
       if (res.success) {
+        if (draftKey && !(await draft.clear(true))) {
+          notification.warning({ message: t('Draft.cleanup') })
+        }
         const action = sendData.id ? 'Update' : 'Create'
         notification.success({
           message: 'Success',
           description: `${action} free pattern successfully`,
         })
-        onHandleCancel()
+        closeModal()
         onRefreshData()
       } else {
         notification.error({
@@ -168,17 +198,17 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
     }
   }
 
-  const onHandleOk = () => {
-    form.submit()
-  }
-
   return (
     <Modal
       centered
       open={modalData.open}
-      onOk={onHandleOk}
+      onOk={() => form.submit()}
+      okButtonProps={{ disabled: formLocked }}
+      cancelButtonProps={{ disabled: isSubmitting }}
+      closable={!isSubmitting}
+      keyboard={!isSubmitting && !draft.pending && !leaving}
+      maskClosable={!isSubmitting}
       onCancel={onHandleCancel}
-      afterClose={resetModalState}
       destroyOnHidden
       confirmLoading={loading}
     >
@@ -187,7 +217,19 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
           <Flex justify="center">
             <h1>{modalData.id ? t('updatePattern') : t('createPattern')}</h1>
           </Flex>
+          {draftKey && (
+            <DraftBar
+              draft={draft}
+              leaving={leaving}
+              disabled={loading}
+              onExit={closeModal}
+              onStay={() => setLeaving(false)}
+              onReset={resetModalState}
+            />
+          )}
           <Form
+            inert={formLocked}
+            onValuesChange={draftKey ? () => draft.change() : undefined}
             layout="vertical"
             name="cUPatternForm"
             form={form}
@@ -201,8 +243,9 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
             >
               <UploadFiles
                 files={patternState.pattern.images || EMPTY_FILES}
-                onChangeFile={(files: UploadFile[]) => {
+                onChangeFile={(files) => {
                   form.setFieldsValue({ images: files })
+                  draft.change(true)
                 }}
                 isShowDirectory={false}
               />
@@ -255,20 +298,29 @@ const FreePatternFormModal = ({ modalData, setModalData, onRefreshData }: FreePa
                 files={patternState.pattern.files || EMPTY_FILES}
                 onChangeFile={(files: FileUpload[]) => {
                   form.setFieldsValue({ files })
+                  draft.change(true)
                 }}
                 defaultImageMode="normal"
               />
             </Item>
-            <Item name="content" label={t('Fields.content')}>
+            <Item
+              name="content"
+              label={t('Fields.content')}
+              trigger={draftKey ? 'onContentChange' : 'onChange'}
+            >
               {modalData.open ? (
                 <CustomEditor
                   key="ckeditor-freepattern-form-use"
                   initialData={patternState.editorContent}
-                  onBlur={(_, editor) => {
-                    const content = editor.getData()
-                    form.setFieldsValue({ content })
-                    setPatternState((prevState) => ({ ...prevState, editorContent: content }))
-                  }}
+                  onBlur={
+                    draftKey
+                      ? undefined
+                      : (_, editor) => {
+                          const content = editor.getData()
+                          form.setFieldsValue({ content })
+                          setPatternState((prevState) => ({ ...prevState, editorContent: content }))
+                        }
+                  }
                   page="free-pattern"
                 />
               ) : null}
