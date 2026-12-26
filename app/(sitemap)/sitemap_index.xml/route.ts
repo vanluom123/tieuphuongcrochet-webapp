@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { fetchProducts } from '@/app/lib/services/productService'
-import { fetchFreePatterns } from '@/app/lib/services/freePatternService'
+import { fetchPublicFreePatterns } from '@/app/lib/services/freePatternService'
 import { PARAMS_FOR_SITEMAP, ROUTE_PATH } from '@/app/lib/constants'
 import { fetchBlogs } from '@/app/lib/services/blogsService'
 
@@ -32,7 +32,7 @@ const generateProductSitemaps = async () => {
 }
 
 const generateFreePatternSitemaps = async () => {
-  const { totalRecords } = await fetchFreePatterns(PARAMS_FOR_SITEMAP)
+  const { totalRecords } = await fetchPublicFreePatterns(PARAMS_FOR_SITEMAP)
   return generateSitemaps({ totalRecords, pathname: ROUTE_PATH.FREEPATTERNS })
 }
 

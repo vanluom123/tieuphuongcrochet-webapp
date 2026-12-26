@@ -202,6 +202,7 @@ const FreePatterns = ({ categories, initialData }: FreePatternProps) => {
           modalData={modalData}
           setModalData={setModalData}
           onRefreshData={handleRefreshData}
+          draftOwnerId={currentUserId}
         />
       ) : null}
     </div>

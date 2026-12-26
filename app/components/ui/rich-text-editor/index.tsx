@@ -39,6 +39,7 @@ import { MyCustomUploadAdapterPluginWithMeta } from './MyUploadAdapter'
 import type { EditorConfig, EventInfo } from 'ckeditor5'
 
 interface EditorProps {
+  onContentChange?: (html: string) => void
   onBlur?: (event: EventInfo, editor: ClassicEditor) => void
   placeholder?: string
   initialData?: string
@@ -114,6 +115,7 @@ const EDITOR_MEDIA_EMBED = {
 }
 
 const CustomEditor = ({
+  onContentChange,
   onBlur,
   placeholder,
   initialData = '',
@@ -139,7 +141,13 @@ const CustomEditor = ({
   )
 
   return (
-    <CKEditor editor={ClassicEditor} data={initialData} config={editorConfig} onBlur={onBlur} />
+    <CKEditor
+      editor={ClassicEditor}
+      data={initialData}
+      config={editorConfig}
+      onBlur={onBlur}
+      onChange={onContentChange ? (_, editor) => onContentChange(editor.getData()) : undefined}
+    />
   )
 }
 
