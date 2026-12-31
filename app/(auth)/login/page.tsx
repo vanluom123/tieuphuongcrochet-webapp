@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.jpg`,
+          url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.png`,
           width: 1200,
           height: 630,
           alt: 'Login Tieu Phuong Crochet',

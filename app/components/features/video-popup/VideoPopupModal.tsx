@@ -144,7 +144,6 @@ export default function VideoPopupModal({ popup, onCompleted }: VideoPopupModalP
             autoPlay
             playsInline
             controls
-            muted
             preload="metadata"
             onEnded={handleClipEnded}
             onError={() => setSecondsLeft(0)}
