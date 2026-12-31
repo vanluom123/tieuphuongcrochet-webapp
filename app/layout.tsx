@@ -51,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: t('title'),
       images: [
         {
-          url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.jpg`,
+          url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.png`,
           width: 1200,
           height: 630,
           alt: t('title'),
@@ -64,7 +64,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t('description'),
       images: [
         {
-          url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.jpg`,
+          url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.png`,
         },
       ],
     },
@@ -74,7 +74,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     icons: {
       icon: '/favicon.ico',
-      apple: '/opengraph-image.jpg',
+      apple: '/opengraph-image.png',
     },
   }
 }

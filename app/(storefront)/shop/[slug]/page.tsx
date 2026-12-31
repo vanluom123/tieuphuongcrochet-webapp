@@ -73,7 +73,7 @@ export default async function Page({ params }: PageProps) {
           name: product.name,
           price: product.price || '',
           inStock: false,
-          images: [product.src || `${baseUrl}/opengraph-image.jpg`],
+          images: [product.src || `${baseUrl}/opengraph-image.png`],
           description: product?.description,
           url: productUrl,
         })}
