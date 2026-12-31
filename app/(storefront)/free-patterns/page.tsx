@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { connection } from 'next/server'
 
 import { getTranslations } from 'next-intl/server'
 import { JsonLd } from 'react-schemaorg'
@@ -65,6 +66,8 @@ const toClientPatternItem = (item: DataType): DataType => {
 }
 
 async function FreePatternsContent() {
+  await connection()
+
   const [freePatterns, categories, t] = await Promise.all([
     fetchFreePatterns(initialListParams, { revalidate: 0 }),
     fetchCategories(),

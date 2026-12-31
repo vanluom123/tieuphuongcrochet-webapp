@@ -1,0 +1,23 @@
+@use '@/app/variables.module.scss' as *;
+
+.bar {
+  margin: 0 auto 1rem;
+  max-width: 64ch;
+  text-align: center;
+}
+
+.summary {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  margin-top: 1.25rem;
+
+  @media (max-width: $xs) {
+    flex-direction: column;
+
+    button {
+      min-height: 44px;
+    }
+  }
+}

@@ -190,8 +190,10 @@ const FreePatterns = ({ isCreator, userId }: FreePatternsProps) => {
           onClick={onAddPattern}
         />
       ) : null}
-      {modalData.open ? (
+      {isCreator && modalData.open ? (
         <FreePatternFormModal
+          key={userId}
+          draftOwnerId={userId}
           modalData={modalData}
           setModalData={setModalData}
           onRefreshData={onRefreshData}

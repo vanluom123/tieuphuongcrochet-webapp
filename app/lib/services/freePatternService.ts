@@ -18,12 +18,28 @@ interface PatternListItem extends Pattern {
   id: string
 }
 
-export const fetchFreePatterns = async (
+interface FreePatternList {
+  data: DataType[]
+  totalRecords: number
+}
+
+export const fetchFreePatterns = (
   params: ListParams,
   next?: NextFetchRequestConfig,
-): Promise<{ data: DataType[]; totalRecords: number }> => {
+): Promise<FreePatternList> => requestFreePatterns(authApiRequest, params, next)
+
+export const fetchPublicFreePatterns = (
+  params: ListParams,
+  next?: NextFetchRequestConfig,
+): Promise<FreePatternList> => requestFreePatterns(apiRequest, params, next)
+
+async function requestFreePatterns(
+  request: typeof apiRequest,
+  params: ListParams,
+  next?: NextFetchRequestConfig,
+): Promise<FreePatternList> {
   try {
-    const res = await authApiRequest<ResponseData<PageResponse<PatternListItem>>>({
+    const res = await request<ResponseData<PageResponse<PatternListItem>>>({
       endpoint: API_ROUTES.FREE_PATTERNS,
       method: 'GET',
       queryParams: {
