@@ -119,7 +119,7 @@ export function resolveVideoEmbedUrl(
     const match = url.pathname.match(GANJING_VIDEO_PATH)
     if (!match) return null
     const id = match[1]
-    return `https://www.ganjingworld.com/embed/${id}${options?.autoplay ? '?autoplay=1&mute=1' : ''}`
+    return `https://www.ganjingworld.com/embed/${id}${options?.autoplay ? '?autoplay=1&mute=0' : ''}`
   }
 
   let youtubeId: string | null = null
@@ -138,7 +138,7 @@ export function resolveVideoEmbedUrl(
 
   if (youtubeId && YOUTUBE_VIDEO_ID.test(youtubeId)) {
     return `https://www.youtube.com/embed/${youtubeId}${
-      options?.autoplay ? '?autoplay=1&mute=1&playsinline=1' : ''
+      options?.autoplay ? '?autoplay=1&mute=0&playsinline=1' : ''
     }`
   }
 
