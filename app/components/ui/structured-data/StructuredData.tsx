@@ -222,7 +222,7 @@ export const createArticleSchema = ({
       name: publisher,
       logo: {
         '@type': 'ImageObject',
-        url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.jpg`,
+        url: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.png`,
       },
     },
   }
@@ -249,7 +249,7 @@ export const createAboutPageSchema = ({ title, description }: AboutPageSchemaPro
     '@type': 'Organization',
     name: 'Tiểu Phương Crochet',
     url: process.env.NEXT_PUBLIC_URL,
-    logo: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.jpg`,
+    logo: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.png`,
   },
 })
 
@@ -268,7 +268,7 @@ export const createContactPageSchema = ({
     '@type': 'Organization',
     name: 'Tiểu Phương Crochet',
     url: process.env.NEXT_PUBLIC_URL,
-    logo: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.jpg`,
+    logo: `${process.env.NEXT_PUBLIC_URL}/opengraph-image.png`,
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: phone,
